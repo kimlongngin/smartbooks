@@ -403,6 +403,7 @@ function AdminOnlyPanel() {
 
 /** Shown instead of a module page the company hasn't paid for (or the member may not open). */
 function ModuleLockedPanel({ label, module: mod, canUpgrade }: { label: string; module: { readAllowed?: boolean; reason: string | null }; canUpgrade: boolean }) {
+  const { t } = useI18n();
   const planLocked = mod.readAllowed === false;
   return (
     <div className="flex min-h-[70vh] items-center justify-center p-6">
@@ -410,17 +411,17 @@ function ModuleLockedPanel({ label, module: mod, canUpgrade }: { label: string; 
         <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-100 text-amber-700">
           <Icon name="lock" className="text-[28px]" />
         </span>
-        <h1 className="mt-4 text-lg font-bold text-on-surface">{planLocked ? `${label} is not in your plan` : `You don't have access to ${label}`}</h1>
+        <h1 className="mt-4 text-lg font-bold text-on-surface">{planLocked ? t(`${label} is not in your plan`, `${label} មិនមានក្នុងគម្រោងរបស់អ្នក`) : t(`You don't have access to ${label}`, `អ្នកមិនមានសិទ្ធិចូល ${label}`)}</h1>
         <p className="mt-1.5 text-sm text-on-surface-variant">
           {planLocked
             ? canUpgrade
-              ? mod.reason || 'Add this module in Billing & Plan to use it. Your data is kept.'
-              : 'Your company has not added this module. Ask your company owner or admin if you need it.'
-            : 'Ask your company admin to give you access on the Members & Roles page.'}
+              ? t(mod.reason || 'Upgrade your plan in Billing & Plan to use it. Your data is kept.', 'សូមដំឡើងគម្រោងនៅ វិក្កយបត្រ និងគម្រោង ដើម្បីប្រើ។ ទិន្នន័យរបស់អ្នកនៅដដែល។')
+              : t('Your company plan does not include this. Ask your company owner or admin if you need it.', 'គម្រោងក្រុមហ៊ុនមិនមានមុខងារនេះទេ។ សូមសួរម្ចាស់ ឬអ្នកគ្រប់គ្រងក្រុមហ៊ុន។')
+            : t('Ask your company admin to give you access on the Members & Roles page.', 'សូមស្នើអ្នកគ្រប់គ្រងក្រុមហ៊ុនផ្ដល់សិទ្ធិនៅទំព័រ សមាជិក និងតួនាទី។')}
         </p>
         {planLocked && canUpgrade && (
           <Link to="/app/billing" className="mt-5 inline-flex items-center gap-1.5 rounded-full bg-primary px-5 py-2.5 text-sm font-bold text-on-primary shadow-sm hover:bg-primary-container">
-            <Icon name="workspace_premium" className="text-[18px]" /> See plans
+            <Icon name="workspace_premium" className="text-[18px]" /> {t('See plans', 'មើលគម្រោង')}
           </Link>
         )}
       </div>
@@ -448,6 +449,7 @@ export function UserShell({ children, breadcrumb }: { children: ReactNode; bread
         subscription: { status: string; trialDaysRemaining: number; readOnly: boolean; planName: string };
         seatClass?: 'BUSINESS' | 'EMPLOYEE_SELF_SERVICE';
         employeeLinked?: boolean;
+        quotas?: { aiVideoFlow?: boolean } & Record<string, unknown>;
         modules: Record<string, { enabled: boolean; readOnly: boolean; readAllowed?: boolean; canRead: boolean; canWrite: boolean; userPermission: string; reason: string | null }>;
       }>('/subscriptions/entitlements'),
     enabled: Boolean(activeCompany?.id),
@@ -490,7 +492,10 @@ export function UserShell({ children, breadcrumb }: { children: ReactNode; bread
     { to: '/app/commerce', label: 'Sales & Commerce', hint: 'Products, stock & orders', icon: 'storefront', iconBg: 'bg-rose-600 text-white', group: 'Sales & Commerce', moduleCode: 'sales_commerce' },
     { to: '/app/sales-inbox', label: 'Sales Inbox', hint: 'Live customer chats & comments', icon: 'forum', iconBg: 'bg-indigo-600 text-white', group: 'Sales & Commerce', moduleCode: 'sales_commerce' },
     { to: '/app/sales/ai-agent', label: 'AI Sales Studio', hint: 'AI sales, RAG, orders & KHQR', icon: 'smart_toy', iconBg: 'bg-indigo-600 text-white', group: 'Sales & Commerce', moduleCode: 'sales_commerce' },
-    { to: '/app/sales/video-flow', label: 'AI Video Flow', hint: 'Node video editor & Gemini ads', icon: 'movie_filter', iconBg: 'bg-emerald-600 text-white', group: 'Sales & Commerce', moduleCode: 'sales_commerce' },
+    // In no plan: shown only to a company whose custom entitlements turn it on
+    ...(entQ.data?.quotas?.aiVideoFlow
+      ? [{ to: '/app/sales/video-flow', label: 'AI Video Flow', hint: 'Node video editor & Gemini ads', icon: 'movie_filter', iconBg: 'bg-emerald-600 text-white', group: 'Sales & Commerce', moduleCode: 'sales_commerce' }]
+      : []),
     { to: '/app/sales-invoices', label: 'Sales Invoices', hint: 'Create & print customer invoices', icon: 'receipt_long', iconBg: 'bg-emerald-600 text-white', group: 'Sales & Commerce', moduleCode: 'sales_commerce' },
     { to: '/app/reports/sales', label: 'Sales Report', hint: 'Sales, profit, products, customers & sellers', icon: 'monitoring', iconBg: 'bg-blue-600 text-white', group: 'Sales & Commerce', moduleCode: 'sales_commerce' },
     { to: '/app/social', label: 'Social Media Posts', hint: 'Publish posts & track comments', icon: 'campaign', iconBg: 'bg-blue-600 text-white', group: 'Sales & Commerce', moduleCode: 'social_commerce' },
@@ -1011,7 +1016,7 @@ export function UserShell({ children, breadcrumb }: { children: ReactNode; bread
               <Icon name="menu" className="text-[20px]" />
             </button>
             {!isEssOnlySeat && Boolean(activeCompany) ? (
-              <TopHorizontalMenu modules={entQ.data?.modules} entitlementsLoaded={entQ.isSuccess} counts={navCounts} alerts={navAlerts} parts={navParts} />
+              <TopHorizontalMenu modules={entQ.data?.modules} entitlementsLoaded={entQ.isSuccess} canUpgrade={isWorkspaceAdmin} features={entQ.data?.quotas} counts={navCounts} alerts={navAlerts} parts={navParts} />
             ) : (
               <span className="hidden min-w-0 truncate text-[16px] font-bold text-slate-800 sm:inline">
                 {km && activeNavItem ? itemLabel(activeNavItem) : (breadcrumb ?? workspaceLabel)}

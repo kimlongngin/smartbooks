@@ -4,6 +4,28 @@ import { cx } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 import { Icon } from "./ui";
 
+
+/** Menu items that need a plan feature (not a whole module), with the cheapest plan that has it. */
+const FEATURE_BY_PATH: Record<string, { feature: string; plan: { en: string; km: string } }> = {
+  "/app/commerce?tab=table_qr": { feature: "tableOrdering", plan: { en: "Starter", km: "ចាប់ផ្តើម" } },
+  "/app/reports/scheduled": { feature: "scheduledReports", plan: { en: "Business", km: "អាជីវកម្ម" } },
+  "/app/reports/statement-writer": { feature: "customReports", plan: { en: "Pro", km: "អាជីវកម្មខ្ពស់" } },
+  "/app/reports/combine": { feature: "customReports", plan: { en: "Pro", km: "អាជីវកម្មខ្ពស់" } },
+};
+
+/** Cheapest plan that includes a module (shown on locked menu items). */
+const MODULE_MIN_PLAN: Record<string, { en: string; km: string }> = {
+  social_commerce: { en: "Starter", km: "ចាប់ផ្តើម" },
+  accounting_finance: { en: "Business", km: "អាជីវកម្ម" },
+  payroll_hr: { en: "Business", km: "អាជីវកម្ម" },
+  crm: { en: "Business", km: "អាជីវកម្ម" },
+  education: { en: "Business", km: "អាជីវកម្ម" },
+  smart_forms: { en: "Business", km: "អាជីវកម្ម" },
+  meetings: { en: "Business", km: "អាជីវកម្ម" },
+  ai_services: { en: "Business", km: "អាជីវកម្ម" },
+  api_integration: { en: "Pro", km: "អាជីវកម្មខ្ពស់" },
+};
+
 type TopMenuKey = "lists" | "sales" | "customers" | "vendors" | "banking" | "reports";
 
 interface MenuEntry {
@@ -321,15 +343,6 @@ const TOP_MENUS: TopMenuDef[] = [
             hint: "AI replies, orders & KHQR",
             hintKm: "AI ឆ្លើយតប ការបញ្ជាទិញ & KHQR",
             icon: "smart_toy",
-            moduleCode: "sales_commerce",
-          },
-          {
-            to: "/app/sales/video-flow",
-            label: "AI Video Flow",
-            labelKm: "វីដេអូ AI",
-            hint: "Make selling videos",
-            hintKm: "បង្កើតវីដេអូលក់",
-            icon: "movie_filter",
             moduleCode: "sales_commerce",
           },
           {
@@ -1196,12 +1209,18 @@ const redPill = (n: number, cls = "") => (
 export function TopHorizontalMenu({
   modules,
   entitlementsLoaded,
+  canUpgrade = false,
+  features,
   counts = {},
   alerts = {},
   parts = {},
 }: {
-  modules?: Record<string, { userPermission?: string; canRead?: boolean }>;
+  modules?: Record<string, { userPermission?: string; canRead?: boolean; enabled?: boolean; readAllowed?: boolean }>;
   entitlementsLoaded: boolean;
+  /** Owner/Admin: a locked item opens Billing & Plan. */
+  canUpgrade?: boolean;
+  /** The plan's on/off features (entitlement quotas). */
+  features?: Record<string, unknown>;
   /** Red badges from /me/nav-counts (work waiting for this person, by page). */
   counts?: Record<string, number>;
   alerts?: Record<string, boolean>;
@@ -1272,13 +1291,18 @@ export function TopHorizontalMenu({
     setOpenKey(null);
   }, [loc.pathname, loc.search]);
 
-  const canUseModule = (code?: string) => {
-    if (!code) return true;
-    if (!entitlementsLoaded || !modules) return false;
+  // Every company gets the full menu. Items the plan does not include stay visible with a lock (and open
+  // Billing & Plan for the owner); only items an admin took away from this member are hidden.
+  const entryState = (code?: string): "open" | "locked" | "hidden" => {
+    if (!code || !entitlementsLoaded || !modules) return "open";
     const mod = modules[code];
-    if (!mod) return false;
-    return (mod.userPermission ?? "NONE") !== "NONE" && mod.canRead !== false;
+    if (!mod) return "locked";
+    const planLocked = mod.enabled === false && mod.readAllowed === false;
+    if (planLocked) return "locked";
+    if ((mod.userPermission ?? "NONE") === "NONE") return "hidden";
+    return mod.canRead === false ? "locked" : "open";
   };
+  const canUseModule = (code?: string) => entryState(code) !== "hidden";
 
   /** Opens a menu under its button, kept inside the window. */
   const open = (key: TopMenuKey) => {
@@ -1426,11 +1450,16 @@ export function TopHorizontalMenu({
                         <div className="space-y-1">
                           {sec.entries.map((entry) => {
                             const active = isEntryActive(entry.to);
+                            const moduleLocked = entryState(entry.moduleCode) === "locked";
+                            const feat = FEATURE_BY_PATH[entry.to];
+                            const featureLocked = !moduleLocked && Boolean(feat && features && features[feat.feature] === false);
+                            const locked = moduleLocked || featureLocked;
+                            const needPlan = moduleLocked ? MODULE_MIN_PLAN[entry.moduleCode ?? ""] : featureLocked ? feat?.plan : undefined;
                             return (
                               <Link
                                 key={`${sec.heading}-${entry.to}-${entry.label}`}
                                 role="menuitem"
-                                to={entry.to}
+                                to={locked && canUpgrade ? "/app/billing" : entry.to}
                                 title={km ? entry.hintKm : entry.hint}
                                 onClick={() => setOpenKey(null)}
                                 className={cx(
@@ -1463,7 +1492,16 @@ export function TopHorizontalMenu({
                                     >
                                       {km ? entry.labelKm : entry.label}
                                     </span>
-                                    {entry.shortcut && (
+                                    {locked && (
+                                      <span
+                                        className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800"
+                                        title={km ? "មិនមានក្នុងគម្រោងរបស់អ្នក — ដំឡើងគម្រោង" : "Not in your plan — upgrade to use it"}
+                                      >
+                                        <Icon name="lock" className="text-[11px]" />
+                                        {needPlan ? (km ? needPlan.km : needPlan.en) : km ? "ដំឡើង" : "Upgrade"}
+                                      </span>
+                                    )}
+                                    {!locked && entry.shortcut && (
                                       <kbd className="shrink-0 rounded border border-slate-200 bg-slate-100 px-1.5 py-0.5 font-code-mono text-[10px] font-bold text-slate-500">
                                         {entry.shortcut}
                                       </kbd>

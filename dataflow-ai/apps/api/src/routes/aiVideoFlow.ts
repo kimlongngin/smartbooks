@@ -8,6 +8,7 @@ import type { Prisma } from '@prisma/client';
 import { prisma, ah, parse, HttpError, notFound, audit } from '../lib/core';
 import { config } from '../config';
 import { resolveActiveCompany, assertCompanyRole } from '../middleware/company';
+import { getPlanEntitlements } from '../lib/subscriptions';
 import {
   VIDEO_FLOW_DIR,
   GEMINI_IMAGE_MODELS,
@@ -64,6 +65,22 @@ aiVideoFlowMediaRouter.get(
 // ───────────────────────── Authenticated Studio Router ─────────────────────────
 
 export const aiVideoFlowRouter = Router();
+
+/**
+ * AI Video Flow spends real Gemini money, so no plan includes it. It works only for a company whose custom entitlements
+ * have aiVideoFlow: true. The workflow list stays readable, so videos made before can still go into social posts.
+ */
+aiVideoFlowRouter.use(
+  ah(async (req, _res, next) => {
+    if (req.method === 'GET' && req.path === '/workflows') return next();
+    const company = await companyOf(req);
+    const { entitlements } = await getPlanEntitlements(company.id);
+    if (entitlements.aiVideoFlow !== true) {
+      throw new HttpError(403, 'AI Video Flow is not available on your plan. វីដេអូ AI មិនមានក្នុងគម្រោងរបស់អ្នកទេ។');
+    }
+    next();
+  }),
+);
 
 aiVideoFlowRouter.get(
   '/status',

@@ -79,6 +79,8 @@ export interface PlanEntitlements {
   voiceInbox: boolean;
   scheduledReports: boolean;
   customReports: boolean;
+  /** AI Video Flow (paid Gemini images and videos). In no plan: turned on for one company with custom entitlements. */
+  aiVideoFlow: boolean;
   /** Receipts carry "Powered by AutoBooks". */
   poweredByBranding: boolean;
 }
@@ -126,6 +128,7 @@ export const DEFAULT_ENTITLEMENTS: PlanEntitlements = {
   voiceInbox: true,
   scheduledReports: true,
   customReports: true,
+  aiVideoFlow: false,
   poweredByBranding: false,
 };
 

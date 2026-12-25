@@ -300,6 +300,39 @@ describe('AI web chat link', () => {
     }
   });
 
+  it('when the AI cannot answer, the visitor is handed to staff instead of waiting on "Typing"', async () => {
+    const handedOver = async (name: string, reason: RegExp) => {
+      const k = (await pub.start({ name })).body.key;
+      expect((await pub.say(k, 'hello')).status).toBe(201);
+      const v = await until(() => pub.view(k), (r) => r.body.chat.handedOff);
+      expect(v.body.chat).toMatchObject({ typing: false, handedOff: true });
+      const { conversationId } = await prisma.webChatSession.findFirstOrThrow({ where: { companyId, customerName: name } });
+      const alerts = () => prisma.appNotification.findMany({ where: { companyId, entityId: conversationId!, title: { contains: 'needs a colleague' } } });
+      expect((await until(alerts, (a) => a.length > 0))[0].body).toMatch(reason);
+
+      // More messages still arrive, without another alert; staff can answer.
+      expect((await pub.say(k, 'are you there?')).status).toBe(201);
+      await wait(300);
+      expect(await alerts()).toHaveLength(1);
+      expect((await staff('post', `/sales/inbox/${conversationId}/reply`, { text: 'Hi, how can I help?' })).status).toBeLessThan(300);
+      expect((await pub.view(k)).body.messages.at(-1)).toMatchObject({ from: 'shop', text: 'Hi, how can I help?' });
+    };
+
+    brain = () => ({ content: 'Hello!' });
+    await prisma.workspaceSubscription.update({ where: { companyId }, data: { customEntitlements: { maxAiRequestsPerMonth: 0 } } });
+    await handedOver('No Replies Left', /used up/);
+    await prisma.workspaceSubscription.update({ where: { companyId }, data: { customEntitlements: { aiSalesAgent: false } } });
+    await handedOver('Agent Not In Plan', /not in your plan/);
+    await prisma.workspaceSubscription.update({ where: { companyId }, data: { customEntitlements: {} } });
+    const url = config.aiAgent.ollamaUrl;
+    config.aiAgent.ollamaUrl = 'http://127.0.0.1:9'; // the model server is down
+    try {
+      await handedOver('AI Is Down', /could not answer/);
+    } finally {
+      config.aiAgent.ollamaUrl = url;
+    }
+  });
+
   it('message limit, ended links and new links', async () => {
     await staff('put', '/sales/ai/settings', { webChatMessageLimit: 5 });
     const k = (await pub.start({})).body.key;

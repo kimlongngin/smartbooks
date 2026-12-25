@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from
 import { useAuth } from '@/stores';
 import { setUnauthorizedHandler } from '@/lib/api';
 import { PageLoader, Toaster } from '@/components/ui';
+import { VideoFlowGate } from '@/components/videoflow/VideoFlowGate';
 import LoginPage from '@/pages/auth/LoginPage';
 import RegisterPage from '@/pages/auth/RegisterPage';
 import UnauthorizedPage from '@/pages/auth/UnauthorizedPage';
@@ -243,7 +244,7 @@ export default function App() {
         <Route path="/app/social" element={u(<SocialMediaPage />)} />
         <Route path="/app/sales-inbox" element={u(<SalesInboxPage />)} />
         <Route path="/app/sales/ai-agent" element={u(<AiSalesAgentPage />)} />
-        <Route path="/app/sales/video-flow" element={u(<AiVideoFlowPage />)} />
+        <Route path="/app/sales/video-flow" element={u(<VideoFlowGate><AiVideoFlowPage /></VideoFlowGate>)} />
         <Route path="/app/meetings" element={u(<MeetingsPage />)} />
         <Route path="/app/meetings/:section" element={u(<MeetingsPage />)} />
         <Route path="/app/crm" element={<Navigate to="/app/crm/overview" replace />} />

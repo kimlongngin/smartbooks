@@ -2645,6 +2645,18 @@ export async function closeInterruptedTurns(olderThanMs = 2 * 60_000) {
     data: { status: 'FAILED', error: 'Stopped before it finished (the server restarted while the AI was answering). Ask AI again if needed.' },
   });
   if (r.count) logger.info({ count: r.count }, '[ai-sales] closed interrupted answers');
+  // A web chat visitor whose answer was cut off is still waiting on the page: a person takes over.
+  const cut = await prisma.aiSalesTurn.findMany({
+    where: { id: { in: ids }, status: 'FAILED', trigger: 'INBOUND', conversationId: { not: null } },
+    select: { conversationId: true },
+  });
+  const waiting = await prisma.salesConversation.findMany({
+    where: { id: { in: cut.map((t) => t.conversationId!) }, channel: 'WEB_CHAT', aiPaused: false },
+  });
+  for (const conv of waiting) {
+    if (isAnswering(conv.id) || (await loadTimeline(conv, 200)).at(-1)?.direction !== 'INBOUND') continue;
+    await handOffWebChat(conv, (await loadAgentSettings(conv.companyId)).agentName, 'NOT_WORKING');
+  }
   return r.count;
 }
 
@@ -2695,7 +2707,10 @@ async function answerOnce(conversationId: string, trigger: 'INBOUND' | 'MANUAL')
   // Plan: the agent is on Business and up; answering customers on its own (Auto) is on Pro and up.
   const { entitlements: plan } = await getPlanEntitlements(conv.companyId);
   if (!plan.aiSalesAgent) {
-    if (trigger === 'INBOUND') return null;
+    if (trigger === 'INBOUND') {
+      if (web) await handOffWebChat(conv, settings.agentName, 'NOT_IN_PLAN');
+      return null;
+    }
     await assertFeatureAllowed(conv.companyId, 'aiSalesAgent');
   }
   const autoAllowed = web || plan.aiAgentAuto;
@@ -2705,7 +2720,9 @@ async function answerOnce(conversationId: string, trigger: 'INBOUND' | 'MANUAL')
     await reserveQuota(conv.companyId, 'ai');
   } catch (err) {
     if (trigger === 'INBOUND') {
-      logger.info({ companyId: conv.companyId }, '[ai-sales] monthly AI replies used up; not answering');
+      const usedUp = err instanceof HttpError && (err.details as { limitKind?: string } | undefined)?.limitKind === 'ai';
+      logger.info({ companyId: conv.companyId, usedUp }, '[ai-sales] no AI reply available; not answering');
+      if (web) await handOffWebChat(conv, settings.agentName, usedUp ? 'REPLIES_USED_UP' : 'NOT_WORKING');
       return null;
     }
     throw err;
@@ -2763,6 +2780,7 @@ async function answerOnce(conversationId: string, trigger: 'INBOUND' | 'MANUAL')
       },
     });
     publishTurn(conv.companyId, conv.id, turn.id, 'FAILED');
+    if (web && trigger === 'INBOUND') await handOffWebChat(conv, settings.agentName, 'NOT_WORKING');
     return failed;
   }
   // Paused (or the chat link ended) while it was writing: an automatic answer is not sent after the seller said stop.
@@ -2887,8 +2905,33 @@ async function saveWebChatOffer(conv: SalesConversation, turnId: string, actions
   });
 }
 
+const WEB_CHAT_HANDOFF = {
+  REPLIES_USED_UP: {
+    en: "This month's AI replies are used up. The customer is waiting for a person.",
+    km: 'ចម្លើយ AI សម្រាប់ខែនេះអស់ហើយ។ អតិថិជនកំពុងរង់ចាំបុគ្គលិកឆ្លើយ។',
+  },
+  NOT_IN_PLAN: {
+    en: 'The AI sales agent is not in your plan. The customer is waiting for a person.',
+    km: 'គម្រោងរបស់អ្នកមិនមាន AI លក់ទេ។ អតិថិជនកំពុងរង់ចាំបុគ្គលិកឆ្លើយ។',
+  },
+  NOT_WORKING: {
+    en: 'The AI could not answer. The customer is waiting for a person.',
+    km: 'AI មិនអាចឆ្លើយបានទេ។ អតិថិជនកំពុងរង់ចាំបុគ្គលិកឆ្លើយ។',
+  },
+} as const;
+
+/**
+ * The visitor waits on the web chat page, which shows "Typing…" until someone answers. When the AI cannot answer,
+ * a person takes over: the page says a staff member will reply, and staff are told once (not for every message).
+ */
+async function handOffWebChat(conv: SalesConversation, agentName: string, why: keyof typeof WEB_CHAT_HANDOFF) {
+  const now = await prisma.salesConversation.findUnique({ where: { id: conv.id } });
+  if (!now || now.aiPaused) return; // a person already has it
+  await handOff(now, WEB_CHAT_HANDOFF[why].en, agentName, WEB_CHAT_HANDOFF[why].km);
+}
+
 /** Stops the agent in this conversation and tells the seller (or the team) a person is needed. */
-async function handOff(conv: SalesConversation, reason: string, agentName: string) {
+async function handOff(conv: SalesConversation, reason: string, agentName: string, reasonKm = reason) {
   const updated = await prisma.salesConversation.update({
     where: { id: conv.id },
     data: {
@@ -2911,7 +2954,7 @@ async function handOff(conv: SalesConversation, reason: string, agentName: strin
     title: `${agentName} needs a colleague: ${conv.customerName}`,
     titleKm: `${agentName} ត្រូវការបុគ្គលិក៖ ${conv.customerName}`,
     body: reason,
-    bodyKm: reason,
+    bodyKm: reasonKm,
     link: `/app/sales-inbox?c=${conv.id}`,
     entityType: 'sales_conversation',
     entityId: conv.id,
