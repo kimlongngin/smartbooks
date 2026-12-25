@@ -1,0 +1,18 @@
+# Option 1 — Run everything in ONE terminal (recommended):
+cd /Users/nginkimlong/SME-Dashboard/dataflow-ai
+npm run dev
+
+# Open in browser:
+# http://127.0.0.1:5173
+# (Press Ctrl+C to stop API, Worker, and Web together)
+
+# -------------------------------------------------------
+# Option 2 — Run in 3 separate terminals (if you want separate logs):
+# Terminal 1:
+#   cd /Users/nginkimlong/SME-Dashboard/dataflow-ai
+#   docker compose up -d postgres redis && npm run dev:api
+# Terminal 2:
+#   cd /Users/nginkimlong/SME-Dashboard/dataflow-ai && npm run dev:worker
+# Terminal 3:
+#   cd /Users/nginkimlong/SME-Dashboard/dataflow-ai && npm run dev:web
+dssdsds

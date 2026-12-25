@@ -1,0 +1,12 @@
+{ "name": "@dataflow/database", "version": "1.0.0", "private": true, "type": "module", "main": "src/index.ts", "types": "src/index.ts",
+  "scripts": {
+    "generate": "prisma generate",
+    "migrate:dev": "prisma migrate dev",
+    "migrate:deploy": "prisma migrate deploy && tsx src/bootstrap-business.ts",
+    "backfill:companies": "tsx src/backfill-companies.ts",
+    "seed": "tsx src/seed.ts",
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "prisma": { "schema": "prisma/schema.prisma" },
+  "dependencies": { "@prisma/client": "^5.22.0", "pg": "^8.13.1", "argon2": "^0.41.1", "@dataflow/shared": "*", "@dataflow/dashboard-engine": "*" },
+  "devDependencies": { "prisma": "^5.22.0", "@types/pg": "^8.11.10" } }

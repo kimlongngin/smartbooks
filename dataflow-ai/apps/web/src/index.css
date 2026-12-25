@@ -1,0 +1,322 @@
+@import '@fontsource/inter/400.css';
+@import '@fontsource/inter/500.css';
+@import '@fontsource/inter/600.css';
+@import '@fontsource/inter/700.css';
+@import '@fontsource/jetbrains-mono/400.css';
+@import '@fontsource/jetbrains-mono/500.css';
+@import 'material-symbols/outlined.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+  }
+  body {
+    overscroll-behavior: none;
+    font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  }
+  /* DESIGN.md: tabular figures for metrics, tables and run times */
+  .tnum,
+  table,
+  .font-metric-display,
+  .font-code-mono {
+    font-feature-settings: 'tnum' 1;
+  }
+  :focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: 2px;
+  }
+}
+
+.material-symbols-outlined {
+  font-variation-settings: 'FILL' 0, 'wght' 350, 'GRAD' 0, 'opsz' 20;
+  line-height: 1;
+  user-select: none;
+}
+.material-symbols-outlined.filled {
+  font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+}
+
+/* Flat white header compatibility: larger, colorful flat action buttons & badges */
+.flat-hero-actions button,
+.flat-hero-actions a {
+  min-height: 2.5rem;
+  padding-left: 1rem;
+  padding-right: 1rem;
+  font-size: 0.875rem !important;
+  font-weight: 600 !important;
+  border-radius: 0.75rem !important;
+  box-shadow: none !important;
+}
+.flat-hero-actions button[class*="bg-white/"],
+.flat-hero-actions a[class*="bg-white/"] {
+  background-color: #eff6ff !important;
+  color: #1d4ed8 !important;
+  border: 1px solid #bfdbfe !important;
+}
+.flat-hero-actions button[class*="bg-white/"]:hover,
+.flat-hero-actions a[class*="bg-white/"]:hover {
+  background-color: #dbeafe !important;
+  border-color: #93c5fd !important;
+  color: #1e40af !important;
+}
+.flat-hero-actions button[class*="text-[#141b2d]"],
+.flat-hero-actions a[class*="text-[#141b2d]"],
+.flat-hero-actions button[class*="text-indigo-900"],
+.flat-hero-actions a[class*="text-indigo-900"] {
+  background-color: #2563eb !important;
+  color: #ffffff !important;
+  border: 1px solid #2563eb !important;
+}
+.flat-hero-actions button[class*="text-[#141b2d]"]:hover,
+.flat-hero-actions a[class*="text-[#141b2d]"]:hover,
+.flat-hero-actions button[class*="text-indigo-900"]:hover,
+.flat-hero-actions a[class*="text-indigo-900"]:hover {
+  background-color: #1d4ed8 !important;
+  border-color: #1d4ed8 !important;
+}
+.flat-hero-actions div[class*="bg-white/10"] {
+  background-color: #f1f5f9 !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 0.75rem !important;
+  padding: 0.25rem !important;
+}
+.flat-hero-actions div[class*="bg-white/10"] button {
+  min-height: 2rem !important;
+  color: #475569 !important;
+  border-radius: 0.5rem !important;
+}
+.flat-hero-actions div[class*="bg-white/10"] button[class*="bg-white"] {
+  background-color: #2563eb !important;
+  color: #ffffff !important;
+}
+.flat-hero-badge > div {
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+}
+.flat-hero-badge span[class*="rounded-"],
+.flat-hero-badge a[class*="rounded-"] {
+  background-color: #eff6ff !important;
+  color: #1d4ed8 !important;
+  border: 1px solid #bfdbfe !important;
+  border-radius: 0.5rem !important;
+}
+.flat-hero-badge span[class*="bg-emerald"],
+.flat-hero-badge span[class*="text-emerald"] {
+  background-color: #ecfdf5 !important;
+  color: #047857 !important;
+  border: 1px solid #a7f3d0 !important;
+}
+.flat-hero-badge span[class*="bg-amber"],
+.flat-hero-badge span[class*="text-amber"] {
+  background-color: #fffbeb !important;
+  color: #b45309 !important;
+  border: 1px solid #fde68a !important;
+}
+.flat-hero-badge span[class*="bg-rose"],
+.flat-hero-badge span[class*="text-rose"],
+.flat-hero-badge span[class*="bg-red"],
+.flat-hero-badge span[class*="text-red"] {
+  background-color: #fff1f2 !important;
+  color: #be123c !important;
+  border: 1px solid #fecdd3 !important;
+}
+.flat-hero-badge span[class*="bg-teal"],
+.flat-hero-badge span[class*="text-teal"] {
+  background-color: #f0fdfa !important;
+  color: #0f766e !important;
+  border: 1px solid #99f6e4 !important;
+}
+/* Keep small status indicator dots inside badges as solid dots */
+.flat-hero-badge span[class*="h-1.5"][class*="w-1.5"],
+.flat-hero-badge span[class*="h-2"][class*="w-2"] {
+  border: none !important;
+  border-radius: 9999px !important;
+  padding: 0 !important;
+}
+.flat-hero-badge span[class*="h-1.5"][class*="bg-emerald"],
+.flat-hero-badge span[class*="h-2"][class*="bg-emerald"] {
+  background-color: #10b981 !important;
+}
+.flat-hero-badge span[class*="h-1.5"][class*="bg-rose"],
+.flat-hero-badge span[class*="h-2"][class*="bg-rose"],
+.flat-hero-badge span[class*="h-1.5"][class*="bg-amber"],
+.flat-hero-badge span[class*="h-2"][class*="bg-amber"] {
+  background-color: #f59e0b !important;
+}
+/* Ensure any dark-hero white/pastel text left inside flat-hero-actions is always high-contrast */
+.flat-hero-actions [class*="text-white/"] {
+  color: #1e293b !important;
+}
+.flat-hero-actions span[class*="text-white"]:not(button *):not(a *) {
+  color: #334155 !important;
+}
+
+/* Global modern flat aesthetic across all workspace menus & pages */
+main#main .rounded-3xl {
+  border-radius: 1rem !important;
+  box-shadow: none !important;
+}
+main#main .rounded-3xl.bg-surface-container-lowest,
+main#main .rounded-3xl.bg-white {
+  border: 1px solid #e2e8f0 !important;
+}
+main#main .shadow-sm,
+main#main .shadow-md {
+  box-shadow: none !important;
+}
+main#main .bg-indigo-600 {
+  background-color: #2563eb !important;
+}
+main#main .hover\:bg-indigo-700:hover {
+  background-color: #1d4ed8 !important;
+}
+main#main .text-indigo-600,
+main#main .text-indigo-700 {
+  color: #2563eb !important;
+}
+
+/* Stitch hides scrollbars; keep them thin but visible for accessibility in dense admin views */
+.scroll-thin {
+  scrollbar-width: thin;
+  scrollbar-color: #c7c4d8 transparent;
+}
+.scroll-thin::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.scroll-thin::-webkit-scrollbar-thumb {
+  background: #c7c4d8;
+  border-radius: 9999px;
+}
+
+.react-flow__attribution {
+  display: none;
+}
+
+.font-khmer,
+.font-khmer * {
+  font-family: 'Kantumruy Pro', 'Kantumruy', Inter, ui-sans-serif, system-ui, sans-serif;
+}
+.font-khmer .material-symbols-outlined {
+  font-family: 'Material Symbols Outlined' !important;
+}
+.font-khmer .font-code-mono {
+  font-family: 'JetBrains Mono', 'Kantumruy Pro', monospace;
+}
+
+/* Course descriptions (rich text from the editor or AI) — shown on the public course page and in the editor */
+.rich-text { line-height: 1.65; }
+.rich-text p { margin: 0 0 0.6em; }
+.rich-text h2 { font-size: 1.15em; font-weight: 800; margin: 1em 0 0.4em; }
+.rich-text h3 { font-size: 1.02em; font-weight: 700; margin: 0.9em 0 0.35em; }
+.rich-text ul { list-style: disc; padding-left: 1.3em; margin: 0 0 0.6em; }
+.rich-text ol { list-style: decimal; padding-left: 1.3em; margin: 0 0 0.6em; }
+.rich-text li { margin: 0.15em 0; }
+.rich-text li p { margin: 0; }
+.rich-text blockquote { border-left: 3px solid #c7d2fe; padding-left: 0.8em; color: #475569; margin: 0 0 0.6em; }
+.rich-text a { color: #4338ca; text-decoration: underline; }
+.rich-text hr { border: 0; border-top: 1px solid #e2e8f0; margin: 1em 0; }
+.rich-text > :last-child { margin-bottom: 0; }
+.rich-editor .ProseMirror { min-height: 9rem; outline: none; padding: 0.75rem; }
+.rich-editor .ProseMirror p.is-editor-empty:first-child::before { content: attr(data-placeholder); color: #94a3b8; float: left; height: 0; pointer-events: none; }
+
+/* Smooth sidebar & menu accordion transitions */
+.sidebar-ease {
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes typingBounce {
+  0%, 80%, 100% { transform: translateY(0); opacity: 0.45; }
+  40% { transform: translateY(-3px); opacity: 1; }
+}
+.typing-dot {
+  animation: typingBounce 1.2s infinite ease-in-out;
+}
+.typing-dot:nth-child(2) { animation-delay: 0.16s; }
+.typing-dot:nth-child(3) { animation-delay: 0.32s; }
+
+/* App pages use the full width between the left rail and the right edge, with the same side margin
+   as the menus above (pages set their own max width; the main app shell overrides it). */
+#main[data-shell="user"] > *:not(.shell-full-bleed) {
+  max-width: none !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  padding-left: 1rem !important;
+  padding-right: 1rem !important;
+}
+#main[data-shell="user"] > .space-y-6 {
+  padding-top: 1.25rem;
+  padding-bottom: 1.5rem;
+}
+@media (min-width: 1024px) {
+  #main[data-shell="user"] > *:not(.shell-full-bleed) {
+    padding-left: 1.5rem !important;
+    padding-right: 1.5rem !important;
+  }
+}
+
+/* Sales report print: hide the app chrome while printing */
+@media print {
+  html.report-printing aside,
+  html.report-printing header,
+  html.report-printing #main[data-shell="user"] ~ *,
+  html.report-printing .print\:hidden { display: none !important; }
+  html.report-printing #main[data-shell="user"] { padding-top: 0 !important; }
+  html.report-printing .fixed { display: none !important; }
+  html.report-printing section, html.report-printing .rounded-2xl { break-inside: avoid; }
+}
+
+/* ── AutoBooks Signature Ledger Table Identity ── */
+@media screen {
+  main#main table {
+    border-collapse: separate;
+    border-spacing: 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  main#main table thead th {
+    background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+    color: #475569;
+    font-weight: 700;
+    letter-spacing: 0.045em;
+    border-bottom: 2px solid rgba(37, 99, 235, 0.22);
+  }
+
+  main#main table tbody tr {
+    transition: background-color 140ms ease;
+  }
+
+  main#main table tbody tr:nth-child(even) {
+    background-color: rgba(248, 250, 252, 0.65);
+  }
+
+  main#main table tbody tr:hover {
+    background-color: rgba(37, 99, 235, 0.045) !important;
+  }
+
+  main#main table tbody tr:hover td:first-child {
+    box-shadow: inset 3px 0 0 #2563eb;
+  }
+
+  main#main table tbody td {
+    border-bottom: 1px solid #f1f5f9;
+    transition: box-shadow 140ms ease;
+  }
+
+  main#main table tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  main#main table tfoot td {
+    background: #eff6ff;
+    color: #0f172a;
+    font-weight: 800;
+    border-top: 2px solid rgba(37, 99, 235, 0.35);
+  }
+}

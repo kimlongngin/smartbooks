@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        "colors": {
+          "secondary-container": "#86f2e4",
+          "surface-tint": "#4d44e3",
+          "surface-container-lowest": "#ffffff",
+          "secondary-fixed": "#89f5e7",
+          "outline-variant": "#c7c4d8",
+          "on-tertiary-fixed": "#141b2c",
+          "surface-container": "#e6eeff",
+          "tertiary-container": "#586073",
+          "on-tertiary-fixed-variant": "#3f4759",
+          "tertiary": "#41485a",
+          "outline": "#777587",
+          "tertiary-fixed": "#dbe2f9",
+          "surface-container-high": "#dde9ff",
+          "surface-container-highest": "#d5e3fd",
+          "surface-variant": "#d5e3fd",
+          "error-container": "#ffdad6",
+          "inverse-primary": "#c3c0ff",
+          "surface": "#f8f9ff",
+          "inverse-on-surface": "#ebf1ff",
+          "surface-dim": "#ccdbf4",
+          "on-tertiary": "#ffffff",
+          "surface-container-low": "#eff4ff",
+          "on-primary-container": "#dad7ff",
+          "on-secondary": "#ffffff",
+          "on-primary-fixed-variant": "#3323cc",
+          "on-primary-fixed": "#0f0069",
+          "surface-bright": "#f8f9ff",
+          "error": "#ba1a1a",
+          "on-surface": "#0d1c2f",
+          "on-secondary-fixed": "#00201d",
+          "secondary-fixed-dim": "#6bd8cb",
+          "primary-container": "#4f46e5",
+          "on-error": "#ffffff",
+          "background": "#f8f9ff",
+          "on-secondary-fixed-variant": "#005049",
+          "on-background": "#0d1c2f",
+          "primary": "#3525cd",
+          "inverse-surface": "#233144",
+          "on-surface-variant": "#464555",
+          "tertiary-fixed-dim": "#bfc6dc",
+          "on-error-container": "#93000a",
+          "on-primary": "#ffffff",
+          "secondary": "#006a61",
+          "primary-fixed-dim": "#c3c0ff",
+          "on-tertiary-container": "#d3dbf1",
+          "on-secondary-container": "#006f66",
+          "primary-fixed": "#e2dfff"
+        },
+        "borderRadius": {
+          "DEFAULT": "0.25rem",
+          "lg": "0.5rem",
+          "xl": "0.75rem",
+          "full": "9999px"
+        },
+        "spacing": {
+          "space-lg": "1rem",
+          "space-xl": "1.5rem",
+          "space-sm": "0.5rem",
+          "margin-collapsed": "0.75rem",
+          "margin": "1.5rem",
+          "gutter": "1rem",
+          "gutter-dense": "0.5rem",
+          "space-md": "0.75rem",
+          "space-xs": "0.25rem"
+        },
+        "fontFamily": {
+          "headline-lg": [
+            "Inter"
+          ],
+          "label-md": [
+            "Inter"
+          ],
+          "headline-sm": [
+            "Inter"
+          ],
+          "code-mono": [
+            "JetBrains Mono"
+          ],
+          "body-md": [
+            "Inter"
+          ],
+          "label-sm": [
+            "Inter"
+          ],
+          "body-lg": [
+            "Inter"
+          ],
+          "metric-display": [
+            "Inter"
+          ],
+          "body-sm": [
+            "Inter"
+          ],
+          "headline-xl": [
+            "Inter"
+          ],
+          "headline-md": [
+            "Inter"
+          ]
+        },
+        "fontSize": {
+          "headline-lg": [
+            "24px",
+            {
+              "lineHeight": "32px",
+              "letterSpacing": "-0.015em",
+              "fontWeight": "600"
+            }
+          ],
+          "label-md": [
+            "12px",
+            {
+              "lineHeight": "16px",
+              "letterSpacing": "0.04em",
+              "fontWeight": "600"
+            }
+          ],
+          "headline-sm": [
+            "16px",
+            {
+              "lineHeight": "24px",
+              "letterSpacing": "-0.005em",
+              "fontWeight": "600"
+            }
+          ],
+          "code-mono": [
+            "12px",
+            {
+              "lineHeight": "18px",
+              "fontWeight": "400"
+            }
+          ],
+          "body-md": [
+            "14px",
+            {
+              "lineHeight": "20px",
+              "fontWeight": "400"
+            }
+          ],
+          "label-sm": [
+            "11px",
+            {
+              "lineHeight": "14px",
+              "letterSpacing": "0.02em",
+              "fontWeight": "500"
+            }
+          ],
+          "body-lg": [
+            "16px",
+            {
+              "lineHeight": "24px",
+              "fontWeight": "400"
+            }
+          ],
+          "metric-display": [
+            "28px",
+            {
+              "lineHeight": "32px",
+              "letterSpacing": "-0.02em",
+              "fontWeight": "700"
+            }
+          ],
+          "body-sm": [
+            "12px",
+            {
+              "lineHeight": "16px",
+              "fontWeight": "400"
+            }
+          ],
+          "headline-xl": [
+            "32px",
+            {
+              "lineHeight": "40px",
+              "letterSpacing": "-0.02em",
+              "fontWeight": "700"
+            }
+          ],
+          "headline-md": [
+            "20px",
+            {
+              "lineHeight": "28px",
+              "letterSpacing": "-0.01em",
+              "fontWeight": "600"
+            }
+          ]
+        }
+      },
+    },
+  }</script></head><body class="bg-surface font-body-md text-body-md text-on-surface"><aside class="fixed left-0 top-0 h-full w-72 bg-inverse-surface z-50 flex flex-col justify-between shadow-[0_1px_8px_rgba(0,0,0,0.08)]"><div class="flex flex-col"><div class="h-16 px-space-xl flex items-center justify-between bg-inverse-surface"><div class="flex items-center gap-space-sm"><img alt="DataFlow AI Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ALJJyrAjwfSkvAsvKP8s7UjoxMkaBgtzQzMSwFJK6ZtXYgUmgNve7IfVsTpGeLtDx7KpqzBkmPo1aasJmY4DodV97CCqHIS7ZLQUUlYaADMbBfr_1V5bHcl1oBGVNKBRfIog7l3Npc-I60gzJ8VaCvzL3a2AL6c9r2ecxN6zSSh9Y9qoe0VaJ0nKoJN-pTdFE7mU87OVx_qD1mWrlE7F4JhFMLYIljUQ5uoAvnTkubsxnzDd"/><span class="font-headline-sm text-headline-sm text-surface-container-lowest font-semibold">DataFlow AI</span></div><span class="material-symbols-outlined text-outline-variant hover:text-surface-container-lowest cursor-pointer text-body-lg">keyboard_double_arrow_left</span></div><div class="px-space-md py-space-sm"><div class="flex items-center justify-between px-space-md py-space-sm rounded-lg bg-surface-variant/10 text-surface-container-lowest cursor-pointer hover:bg-surface-variant/20 transition-all"><div class="flex flex-col min-w-0"><span class="font-label-sm text-label-sm text-outline-variant tracking-wider uppercase">Workspace</span><span class="font-body-sm text-body-sm font-semibold truncate text-surface-container-lowest">Acme Global Retail / Ent...</span></div><span class="material-symbols-outlined text-outline-variant text-body-lg">unfold_more</span></div></div><div class="px-space-md py-space-xs"><span class="px-space-sm font-label-sm text-label-sm text-outline-variant uppercase tracking-wider">Data Platform</span></div><nav class="flex flex-col gap-1 px-space-md mt-space-xs" data-active-classes="bg-primary text-on-primary font-semibold"><a class="flex items-center gap-space-md px-space-md py-2.5 rounded-lg text-inverse-on-surface hover:bg-surface-variant/15 hover:text-surface-container-lowest transition-colors" data-path="overview" href="#"><span class="material-symbols-outlined text-body-lg">space_dashboard</span><span class="font-body-md text-body-md">Overview</span></a><a class="flex items-center gap-space-md px-space-md py-2.5 rounded-lg text-inverse-on-surface hover:bg-surface-variant/15 hover:text-surface-container-lowest transition-colors" data-path="upload-data" href="#"><span class="material-symbols-outlined text-body-lg">cloud_upload</span><span class="font-body-md text-body-md">Upload Data</span></a><a class="flex items-center gap-space-md px-space-md py-2.5 rounded-lg text-inverse-on-surface hover:bg-surface-variant/15 hover:text-surface-container-lowest transition-colors" data-path="my-datasets" href="#"><span class="material-symbols-outlined text-body-lg">database</span><span class="font-body-md text-body-md">My Datasets</span></a><a class="flex items-center gap-space-md px-space-md py-2.5 rounded-lg text-inverse-on-surface hover:bg-surface-variant/15 hover:text-surface-container-lowest transition-colors" data-path="my-dashboards" href="#"><span class="material-symbols-outlined text-body-lg">analytics</span><span class="font-body-md text-body-md">My Dashboards</span></a><a class="flex items-center gap-space-md px-space-md py-2.5 rounded-lg text-inverse-on-surface hover:bg-surface-variant/15 hover:text-surface-container-lowest transition-colors" data-path="processing-history" href="#"><span class="material-symbols-outlined text-body-lg">history_toggle_off</span><span class="font-body-md text-body-md">Processing History</span></a><a class="flex items-center gap-space-md px-space-md py-2.5 rounded-lg text-inverse-on-surface hover:bg-surface-variant/15 hover:text-surface-container-lowest transition-colors" data-path="settings" href="#"><span class="material-symbols-outlined text-body-lg">tune</span><span class="font-body-md text-body-md">Settings</span></a></nav></div><div class="p-space-md flex flex-col gap-space-sm bg-inverse-surface"><div class="flex items-center justify-between px-space-md py-space-sm rounded-lg bg-surface-variant/10 text-inverse-on-surface hover:bg-surface-variant/20 cursor-pointer transition-colors"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-secondary-fixed text-body-lg">admin_panel_settings</span><span class="font-body-sm text-body-sm font-semibold">Admin Portal</span></div><span class="font-label-sm text-label-sm px-1.5 py-0.5 rounded bg-surface-variant/20 text-outline-variant">Switch</span></div><div class="flex items-center gap-space-sm px-space-md py-space-xs rounded-full bg-surface-variant/10"><span class="h-2 w-2 rounded-full bg-secondary-fixed animate-pulse"></span><span class="font-code-mono text-code-mono text-outline-variant truncate">PostgreSQL • 14ms</span></div></div></aside><div class="pl-72"><header class="fixed top-0 left-72 right-0 h-16 bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 flex items-center justify-between px-space-xl"><div class="flex items-center gap-space-md"><div class="flex items-center gap-space-xs text-on-surface-variant font-body-sm text-body-sm"><span class="font-semibold text-on-surface">DataFlow</span><span class="material-symbols-outlined text-label-sm text-outline">chevron_right</span><span class="text-on-surface-variant">Analytics Workbench</span></div><div class="relative ml-space-lg w-96"><span class="material-symbols-outlined absolute left-space-md top-1/2 -translate-y-1/2 text-outline text-body-lg">search</span><input class="w-full h-9 pl-10 pr-16 bg-surface-container-low rounded-lg text-body-sm font-body-sm text-on-surface placeholder:text-outline border-none focus:outline-none focus:ring-1 focus:ring-primary" placeholder="Search datasets, dashboards, columns..." type="text"/><span class="absolute right-space-sm top-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-code-mono text-label-sm">Ctrl+K</span></div></div><div class="flex items-center gap-space-md"><div class="flex items-center gap-1.5 px-space-sm py-1 rounded-full bg-surface-container text-on-surface"><span class="h-1.5 w-1.5 rounded-full bg-primary"></span><span class="font-label-sm text-label-sm font-semibold tracking-wide uppercase">Business User</span></div><a class="flex items-center gap-1 text-on-surface-variant hover:text-on-surface transition-colors p-1.5" href="#"><span class="material-symbols-outlined text-body-lg">menu_book</span></a><div class="relative cursor-pointer p-1.5 text-on-surface-variant hover:text-on-surface transition-colors"><span class="material-symbols-outlined text-body-lg">notifications</span><span class="absolute top-1 right-1 h-2 w-2 rounded-full bg-error"></span></div><div class="h-5 w-px bg-surface-container-high"></div><div class="flex items-center gap-space-sm cursor-pointer"><img alt="Profile" class="w-8 h-8 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAGHm954yhxNCCiMFZmTPkxO3D8OTqWXXgHbQn1aMSDejQ9KBsAK0vQamvQkeLGpZLM32UM9TT2fMdnAqT954lphESMUUCLpHhPnuxMvQ6YiNeCk2iwyQlEMr28Vtgx37SXY0n6PH_iwrPXLrNQtxhO2EZiLH6CGQUsiKKLhgtfAZq_p-cTLqGEKuVRrDQ6zeA3_j31eCNn5hfTkYeLMskU3w91X4nxxtZrSuUf6pQ"/><div class="flex flex-col text-left"><span class="font-body-sm text-body-sm font-semibold text-on-surface leading-none">Alex Morgan</span><span class="font-label-sm text-label-sm text-on-surface-variant">Data Lead</span></div><span class="material-symbols-outlined text-on-surface-variant text-body-md">expand_more</span></div></div></header><main class="relative pt-16 w-full min-h-screen bg-surface"><div class="flex flex-col w-full">
+<div class="p-margin flex flex-col gap-margin">
+<!-- Breadcrumb & Top Bar -->
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center gap-space-xs text-on-surface-variant font-label-sm text-label-sm uppercase tracking-wider">
+<span class="hover:text-primary transition-colors cursor-pointer">Upload Data</span>
+<span class="material-symbols-outlined text-outline text-label-sm">chevron_right</span>
+<span class="text-on-surface font-semibold">Q3_Global_Beverage_Sales.xlsx</span>
+<span class="material-symbols-outlined text-outline text-label-sm">chevron_right</span>
+<span class="text-primary font-semibold">ETL Execution Pipeline</span>
+</div>
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-md mt-space-xs">
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center gap-space-md flex-wrap">
+<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">Automated Ingestion &amp; ETL Execution</h1>
+<div class="flex items-center gap-1.5 px-space-md py-1 rounded-full bg-secondary-fixed/30 text-on-secondary-fixed-variant">
+<span class="relative flex h-2 w-2">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary opacity-75"></span>
+<span class="relative inline-flex rounded-full h-2 w-2 bg-secondary"></span>
+</span>
+<span class="font-code-mono text-code-mono font-semibold">Job ID #ETL-98421 • Running</span>
+</div>
+<div class="flex items-center gap-1 text-on-surface-variant bg-surface-container px-space-md py-1 rounded-full font-code-mono text-code-mono">
+<span class="material-symbols-outlined text-label-sm text-primary">timer</span>
+<span id="live-timer">Elapsed: 00:38s</span>
+</div>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-4xl">
+            DataFlow AI is extracting, sanitizing, transforming, and loading your records into PostgreSQL, then generating your executive BI dashboard.
+          </p>
+</div>
+<div class="flex items-center gap-space-sm shrink-0">
+<button class="flex items-center gap-1.5 px-space-md py-2 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface font-body-sm text-body-sm font-semibold transition-all shadow-sm">
+<span class="material-symbols-outlined text-body-md text-outline">tune</span>
+            Pipeline Config
+          </button>
+<button class="flex items-center gap-1.5 px-space-md py-2 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface font-body-sm text-body-sm font-semibold transition-all shadow-sm">
+<span class="material-symbols-outlined text-body-md text-outline">history</span>
+            Cluster Runs
+          </button>
+</div>
+</div>
+</div>
+<!-- Pipeline Master Stage Tracker -->
+<div class="bg-surface-container-lowest p-space-xl rounded-xl shadow-sm flex flex-col gap-space-lg">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-body-lg">account_tree</span>
+</div>
+<div>
+<span class="font-headline-sm text-headline-sm text-on-surface">Data Orchestration DAG</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant block">Autonomous 6-stage transformation matrix</span>
+</div>
+</div>
+<div class="flex items-baseline gap-space-xs text-right">
+<span class="font-metric-display text-metric-display text-primary">72%</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Overall Progress (~14s remaining)</span>
+</div>
+</div>
+<!-- Stepper Nodes Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-space-md relative">
+<!-- Stage 1 -->
+<div class="flex flex-col bg-surface p-space-md rounded-lg relative overflow-hidden transition-all">
+<div class="flex items-center justify-between mb-space-sm">
+<span class="font-code-mono text-label-sm font-semibold text-secondary">01 / UPLOAD</span>
+<span class="w-5 h-5 rounded-full bg-secondary-fixed/40 text-secondary flex items-center justify-center">
+<span class="material-symbols-outlined text-label-sm font-bold">check</span>
+</span>
+</div>
+<span class="font-headline-sm text-body-md font-semibold text-on-surface">File Ingestion</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant mt-1">18,450 rows ingested</span>
+<div class="mt-space-md flex items-center gap-1 font-code-mono text-label-sm text-outline">
+<span class="material-symbols-outlined text-label-sm">folder_zip</span> 4.2 MB XLSX
+          </div>
+<div class="absolute bottom-0 left-0 right-0 h-1 bg-secondary"></div>
+</div>
+<!-- Stage 2 -->
+<div class="flex flex-col bg-surface p-space-md rounded-lg relative overflow-hidden transition-all">
+<div class="flex items-center justify-between mb-space-sm">
+<span class="font-code-mono text-label-sm font-semibold text-secondary">02 / PARSE</span>
+<span class="w-5 h-5 rounded-full bg-secondary-fixed/40 text-secondary flex items-center justify-center">
+<span class="material-symbols-outlined text-label-sm font-bold">check</span>
+</span>
+</div>
+<span class="font-headline-sm text-body-md font-semibold text-on-surface">Schema Extraction</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant mt-1">14 attributes mapped</span>
+<div class="mt-space-md flex items-center gap-1 font-code-mono text-label-sm text-outline">
+<span class="material-symbols-outlined text-label-sm">data_object</span> Types Validated
+          </div>
+<div class="absolute bottom-0 left-0 right-0 h-1 bg-secondary"></div>
+</div>
+<!-- Stage 3 -->
+<div class="flex flex-col bg-surface p-space-md rounded-lg relative overflow-hidden transition-all">
+<div class="flex items-center justify-between mb-space-sm">
+<span class="font-code-mono text-label-sm font-semibold text-secondary">03 / PROFILE</span>
+<span class="w-5 h-5 rounded-full bg-secondary-fixed/40 text-secondary flex items-center justify-center">
+<span class="material-symbols-outlined text-label-sm font-bold">check</span>
+</span>
+</div>
+<span class="font-headline-sm text-body-md font-semibold text-on-surface">Data Quality Check</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant mt-1">94/100 Health Score</span>
+<div class="mt-space-md flex items-center gap-1 font-code-mono text-label-sm text-secondary">
+<span class="material-symbols-outlined text-label-sm">build_circle</span> 3 Patches Applied
+          </div>
+<div class="absolute bottom-0 left-0 right-0 h-1 bg-secondary"></div>
+</div>
+<!-- Stage 4: Active Stage -->
+<div class="flex flex-col bg-surface-container-high/60 p-space-md rounded-lg relative overflow-hidden shadow-md">
+<div class="flex items-center justify-between mb-space-sm">
+<span class="font-code-mono text-label-sm font-bold text-primary">04 / TRANSFORM</span>
+<span class="w-5 h-5 rounded-full bg-primary text-on-primary flex items-center justify-center animate-spin">
+<span class="material-symbols-outlined text-label-sm">sync</span>
+</span>
+</div>
+<span class="font-headline-sm text-body-md font-semibold text-primary">AI Sanitization</span>
+<span class="font-body-sm text-body-sm text-on-surface mt-1">14,210 / 18,450 rows</span>
+<div class="mt-space-md flex items-center justify-between font-code-mono text-label-sm text-primary font-semibold">
+<span>77% Batch</span>
+<span>2.4k r/s</span>
+</div>
+<div class="absolute bottom-0 left-0 right-0 h-1 bg-primary"></div>
+</div>
+<!-- Stage 5 -->
+<div class="flex flex-col bg-surface p-space-md rounded-lg relative overflow-hidden opacity-75">
+<div class="flex items-center justify-between mb-space-sm">
+<span class="font-code-mono text-label-sm font-medium text-outline">05 / LOAD</span>
+<span class="w-5 h-5 rounded-full bg-surface-container text-outline flex items-center justify-center">
+<span class="material-symbols-outlined text-label-sm">hourglass_empty</span>
+</span>
+</div>
+<span class="font-headline-sm text-body-md font-semibold text-on-surface">PostgreSQL Warehouse</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant mt-1">Target: q3_beverage_sales</span>
+<div class="mt-space-md flex items-center gap-1 font-code-mono text-label-sm text-outline">
+<span class="material-symbols-outlined text-label-sm">dns</span> Queued Next
+          </div>
+<div class="absolute bottom-0 left-0 right-0 h-1 bg-surface-container-high"></div>
+</div>
+<!-- Stage 6 -->
+<div class="flex flex-col bg-surface p-space-md rounded-lg relative overflow-hidden opacity-75">
+<div class="flex items-center justify-between mb-space-sm">
+<span class="font-code-mono text-label-sm font-medium text-outline">06 / BI REPORT</span>
+<span class="w-5 h-5 rounded-full bg-surface-container text-outline flex items-center justify-center">
+<span class="material-symbols-outlined text-label-sm">auto_graph</span>
+</span>
+</div>
+<span class="font-headline-sm text-body-md font-semibold text-on-surface">Auto-Dashboard</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant mt-1">6 KPIs &amp; 6 Visual Charts</span>
+<div class="mt-space-md flex items-center gap-1 font-code-mono text-label-sm text-outline">
+<span class="material-symbols-outlined text-label-sm">insights</span> Pending Sync
+          </div>
+<div class="absolute bottom-0 left-0 right-0 h-1 bg-surface-container-high"></div>
+</div>
+</div>
+<!-- Master Progress Bar -->
+<div class="flex flex-col gap-space-xs pt-space-xs">
+<div class="w-full h-3 bg-surface-container-high rounded-full overflow-hidden flex">
+<div class="bg-secondary h-full transition-all duration-500" style="width: 50%;"></div>
+<div class="bg-primary h-full transition-all duration-500 animate-pulse" style="width: 22%;"></div>
+</div>
+<div class="flex justify-between items-center text-on-surface-variant font-label-sm text-label-sm">
+<div class="flex items-center gap-space-md">
+<span class="flex items-center gap-1 text-secondary font-semibold">
+<span class="h-2 w-2 rounded-full bg-secondary"></span> 3 Stages Done
+            </span>
+<span class="flex items-center gap-1 text-primary font-semibold">
+<span class="h-2 w-2 rounded-full bg-primary animate-ping"></span> Active: AI Sanitization
+            </span>
+<span class="flex items-center gap-1 text-outline">
+<span class="h-2 w-2 rounded-full bg-surface-container-highest"></span> 2 Queued
+            </span>
+</div>
+<span class="font-code-mono">14,210 of 18,450 records processed</span>
+</div>
+</div>
+</div>
+<!-- Execution Operations & Live Telemetry Grid -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg">
+<!-- Left Column: Terminal / Console Log -->
+<div class="lg:col-span-7 flex flex-col bg-inverse-surface rounded-xl shadow-md overflow-hidden">
+<div class="px-space-lg py-space-md bg-inverse-surface flex items-center justify-between border-b border-surface-variant/10">
+<div class="flex items-center gap-space-sm">
+<div class="flex gap-1.5">
+<span class="w-3 h-3 rounded-full bg-error"></span>
+<span class="w-3 h-3 rounded-full bg-secondary-fixed"></span>
+<span class="w-3 h-3 rounded-full bg-secondary"></span>
+</div>
+<div class="h-4 w-px bg-surface-variant/20 mx-1"></div>
+<span class="font-code-mono text-label-sm text-inverse-on-surface font-semibold tracking-wide">Real-Time Pipeline Execution Log</span>
+<span class="font-label-sm text-label-sm px-2 py-0.5 rounded-full bg-surface-variant/20 text-secondary-fixed font-code-mono">Live Stream</span>
+</div>
+<div class="flex items-center gap-space-sm text-outline-variant">
+<label class="flex items-center gap-1.5 cursor-pointer text-label-sm font-label-sm select-none hover:text-inverse-on-surface">
+<input checked="" class="rounded bg-surface-variant/20 accent-primary w-3.5 h-3.5" type="checkbox"/>
+<span>Auto-scroll</span>
+</label>
+<button class="p-1 hover:text-inverse-on-surface transition-colors rounded hover:bg-surface-variant/15 flex items-center gap-1 text-label-sm">
+<span class="material-symbols-outlined text-body-md">download</span>
+<span>Raw</span>
+</button>
+</div>
+</div>
+<!-- Log Content Container -->
+<div class="p-space-lg font-code-mono text-code-mono flex flex-col gap-space-sm h-[380px] overflow-y-auto text-inverse-on-surface/90" id="terminal-log">
+<div class="flex gap-space-md items-start">
+<span class="text-outline-variant shrink-0 select-none">[00:02]</span>
+<div class="flex flex-col">
+<span class="text-secondary-fixed font-medium">INFO: Initialized worker thread pool (4 virtual executors).</span>
+<span class="text-outline-variant">Target database: PostgreSQL 16 Cluster (sales_analytics_dw:5432).</span>
+</div>
+</div>
+<div class="flex gap-space-md items-start">
+<span class="text-outline-variant shrink-0 select-none">[00:08]</span>
+<div class="flex flex-col">
+<span class="text-inverse-on-surface">Ingested 18,450 records from sheet <span class="text-primary-fixed">'Sales_Data'</span>. Checksum verified: sha256:d8f921...</span>
+<span class="text-secondary-fixed-dim">Schema match confirmed across 14 target dimensions.</span>
+</div>
+</div>
+<div class="flex gap-space-md items-start">
+<span class="text-outline-variant shrink-0 select-none">[00:16]</span>
+<div class="flex flex-col">
+<span class="text-secondary-fixed"><span class="bg-secondary-container/20 text-secondary-fixed px-1.5 py-0.5 rounded font-bold">Rule #1 Applied</span> Imputed 22 missing Retailer_Store_ID records.</span>
+<span class="text-outline-variant">Fallback token: 'Unknown Store' applied safely without referential violation.</span>
+</div>
+</div>
+<div class="flex gap-space-md items-start">
+<span class="text-outline-variant shrink-0 select-none">[00:23]</span>
+<div class="flex flex-col">
+<span class="text-secondary-fixed"><span class="bg-secondary-container/20 text-secondary-fixed px-1.5 py-0.5 rounded font-bold">Rule #2 Applied</span> Deduped 14 repeated POS sync records.</span>
+<span class="text-outline-variant">Method: ROW_NUMBER() OVER(PARTITION BY Transaction_UUID ORDER BY Timestamp_UTC DESC).</span>
+</div>
+</div>
+<div class="flex gap-space-md items-start">
+<span class="text-outline-variant shrink-0 select-none">[00:31]</span>
+<div class="flex flex-col">
+<span class="text-secondary-fixed"><span class="bg-secondary-container/20 text-secondary-fixed px-1.5 py-0.5 rounded font-bold">Rule #3 Applied</span> Standardized 42 mixed date strings to ISO-8601 (YYYY-MM-DD).</span>
+<span class="text-outline-variant">All timestamps aligned to UTC timezone. Zero truncation detected.</span>
+</div>
+</div>
+<div class="flex gap-space-md items-start bg-primary/10 p-2 rounded">
+<span class="text-primary-fixed shrink-0 select-none font-bold">[00:37]</span>
+<div class="flex flex-col w-full">
+<div class="flex items-center justify-between">
+<span class="text-primary-fixed font-bold"><span class="bg-primary-container text-on-primary px-1.5 py-0.5 rounded">Rule #4 In Progress</span> Casting currency fields to NUMERIC(12,2)...</span>
+<span class="text-primary-fixed font-bold">77%</span>
+</div>
+<span class="text-inverse-on-surface/80 mt-1">Fields: Unit_Price, Total_Sales, Operating_Margin. Validated 14,210 of 18,450 rows.</span>
+<div class="w-full h-1.5 bg-surface-variant/20 rounded-full mt-2 overflow-hidden">
+<div class="bg-primary-container h-full rounded-full animate-pulse" style="width: 77%"></div>
+</div>
+</div>
+</div>
+<div class="flex gap-space-md items-center text-outline-variant italic">
+<span class="h-2 w-2 rounded-full bg-secondary-fixed animate-ping"></span>
+<span>Streaming worker stdout • Worker pool latency: 0.8ms • Zero pipeline locks</span>
+</div>
+</div>
+<!-- Terminal Footer Diagnostic Bar -->
+<div class="px-space-lg py-space-sm bg-surface-variant/10 flex items-center justify-between font-code-mono text-label-sm text-outline-variant">
+<div class="flex items-center gap-space-md">
+<span>Buffer: 4.8MB/16MB</span>
+<span>Garbage Collection: Normal</span>
+</div>
+<span class="text-secondary-fixed">Status: HEALTHY</span>
+</div>
+</div>
+<!-- Right Column: Live Metrics & Safeguards -->
+<div class="lg:col-span-5 flex flex-col gap-space-md">
+<!-- Card 1: Data Throughput & Performance -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-primary text-body-lg">speed</span>
+<span class="font-headline-sm text-headline-sm text-on-surface">Execution Telemetry</span>
+</div>
+<span class="px-2 py-0.5 rounded bg-secondary-fixed/40 text-on-secondary-fixed text-label-sm font-label-sm font-semibold uppercase">Cluster Active</span>
+</div>
+<div class="grid grid-cols-2 gap-space-sm">
+<div class="bg-surface p-space-md rounded-lg flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Ingestion Speed</span>
+<span class="font-headline-md text-headline-md font-bold text-on-surface mt-1">2,450 <span class="font-body-sm text-body-sm font-normal text-outline">rows/s</span></span>
+<div class="flex items-center gap-1 text-secondary font-label-sm text-label-sm mt-1">
+<span class="material-symbols-outlined text-label-sm">trending_up</span> Peak: 2,820 r/s
+              </div>
+</div>
+<div class="bg-surface p-space-md rounded-lg flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Memory Allocation</span>
+<span class="font-headline-md text-headline-md font-bold text-on-surface mt-1">142 <span class="font-body-sm text-body-sm font-normal text-outline">MB</span></span>
+<div class="flex items-center gap-1 text-secondary font-label-sm text-label-sm mt-1">
+<span class="material-symbols-outlined text-label-sm">check_circle</span> Heap Stable
+              </div>
+</div>
+<div class="bg-surface p-space-md rounded-lg flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Target Database</span>
+<span class="font-headline-sm text-body-md font-semibold text-on-surface mt-1">PostgreSQL 16</span>
+<div class="flex items-center gap-1 text-secondary font-label-sm text-label-sm mt-1">
+<span class="material-symbols-outlined text-label-sm">bolt</span> Latency: 14ms
+              </div>
+</div>
+<div class="bg-surface p-space-md rounded-lg flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Anomalies Detected</span>
+<span class="font-headline-md text-headline-md font-bold text-on-surface mt-1">0 <span class="font-body-sm text-body-sm font-normal text-outline">critical</span></span>
+<div class="flex items-center gap-1 text-secondary font-label-sm text-label-sm mt-1">
+<span class="material-symbols-outlined text-label-sm">verified_user</span> Strict Rules Active
+              </div>
+</div>
+</div>
+<!-- Micro throughput sparkline -->
+<div class="flex flex-col gap-1 mt-space-xs">
+<div class="flex items-center justify-between text-label-sm font-label-sm text-on-surface-variant">
+<span>Throughput Dynamics (Last 40 seconds)</span>
+<span class="font-code-mono text-primary font-semibold">Avg 2,340 r/s</span>
+</div>
+<div class="h-10 w-full flex items-end gap-1 pt-2">
+<div class="flex-1 bg-surface-container rounded-t h-[40%]"></div>
+<div class="flex-1 bg-surface-container rounded-t h-[55%]"></div>
+<div class="flex-1 bg-surface-container rounded-t h-[75%]"></div>
+<div class="flex-1 bg-surface-container rounded-t h-[65%]"></div>
+<div class="flex-1 bg-primary/40 rounded-t h-[82%]"></div>
+<div class="flex-1 bg-primary/60 rounded-t h-[90%]"></div>
+<div class="flex-1 bg-primary/70 rounded-t h-[85%]"></div>
+<div class="flex-1 bg-primary/80 rounded-t h-[94%]"></div>
+<div class="flex-1 bg-primary h-full rounded-t"></div>
+<div class="flex-1 bg-primary h-[88%] rounded-t animate-pulse"></div>
+</div>
+</div>
+</div>
+<!-- Card 2: AI Transformation Summary -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-secondary text-body-lg">auto_fix_high</span>
+<span class="font-headline-sm text-headline-sm text-on-surface">Transformation Rules</span>
+</div>
+<span class="font-code-mono text-label-sm text-on-surface-variant">ANSI SQL Compliant</span>
+</div>
+<div class="flex flex-col gap-space-xs text-body-sm font-body-sm">
+<div class="flex items-center justify-between p-2 rounded bg-surface">
+<span class="text-on-surface font-medium">Projected Row Balance</span>
+<span class="font-code-mono font-semibold text-on-surface">18,450 → <span class="text-primary font-bold">18,436</span> (-14 deduped)</span>
+</div>
+<div class="flex items-center justify-between p-2 rounded bg-surface">
+<span class="text-on-surface font-medium">Destination Table</span>
+<span class="font-code-mono text-on-surface-variant font-semibold">public.q3_beverage_sales</span>
+</div>
+<div class="flex items-center justify-between p-2 rounded bg-surface">
+<span class="text-on-surface font-medium">Schema Integrity Verification</span>
+<span class="text-secondary font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-label-sm">check_circle</span> 100% Passed
+              </span>
+</div>
+</div>
+</div>
+<!-- Card 3: Next Action Preview & Safeguards -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-primary text-body-lg">rocket_launch</span>
+<span class="font-headline-sm text-headline-sm text-on-surface">Downstream Automation</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+            Upon 100% ingestion and health verification, DataFlow will automatically synthesize schema entities into 6 dynamic KPI cards and launch the executive dashboard.
+          </p>
+<div class="p-space-md rounded-lg bg-surface-container-low flex items-start gap-space-sm">
+<input class="mt-1 accent-primary rounded cursor-pointer" id="pause-check" type="checkbox"/>
+<label class="font-body-sm text-body-sm text-on-surface cursor-pointer select-none" for="pause-check">
+<span class="font-semibold block">Inspection Checkpoint</span>
+<span class="text-on-surface-variant text-label-sm">Pause automatically prior to final loading to review sanitized rows.</span>
+</label>
+</div>
+</div>
+</div>
+</div>
+<!-- Sticky Operations Footer / Control Bar -->
+<div class="sticky bottom-4 z-30 bg-surface-container-lowest p-space-lg rounded-xl shadow-xl flex flex-col sm:flex-row items-center justify-between gap-space-md">
+<div class="flex items-center gap-space-md flex-wrap w-full sm:w-auto">
+<button class="flex items-center gap-1.5 px-space-md py-2.5 rounded-lg bg-surface hover:bg-error-container text-error font-body-sm text-body-sm font-semibold transition-all">
+<span class="material-symbols-outlined text-body-md">stop_circle</span>
+          Cancel Pipeline
+        </button>
+<button class="flex items-center gap-1.5 px-space-md py-2.5 rounded-lg bg-surface hover:bg-surface-container text-on-surface font-body-sm text-body-sm font-semibold transition-all">
+<span class="material-symbols-outlined text-body-md text-outline">pause</span>
+          Pause Execution
+        </button>
+<button class="flex items-center gap-1.5 px-space-md py-2.5 rounded-lg bg-surface hover:bg-surface-container text-on-surface font-body-sm text-body-sm font-semibold transition-all">
+<span class="material-symbols-outlined text-body-md text-outline">visibility</span>
+          View Full Schema Rules
+        </button>
+</div>
+<div class="flex items-center gap-space-md w-full sm:w-auto justify-end">
+<div class="hidden md:flex flex-col text-right font-label-sm text-label-sm text-on-surface-variant">
+<span class="font-semibold text-on-surface">Auto-redirecting enabled</span>
+<span>Switching to executive view</span>
+</div>
+<button class="flex items-center gap-space-sm px-space-xl py-3 rounded-lg bg-primary-container/40 text-on-primary cursor-not-allowed opacity-80 font-body-sm text-body-sm font-semibold shadow-sm transition-all" disabled="" id="open-dashboard-btn">
+<span class="relative flex h-2 w-2">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary-fixed opacity-75"></span>
+<span class="relative inline-flex rounded-full h-2 w-2 bg-secondary-fixed"></span>
+</span>
+<span>Open Generated Dashboard (Ready in ~14s)</span>
+<span class="material-symbols-outlined text-body-md">arrow_forward</span>
+</button>
+</div>
+</div>
+</div>
+<script>
+    // Live timer simulation & scroll maintenance
+    let seconds = 38;
+    const timerElement = document.getElementById('live-timer');
+    if (timerElement) {
+      setInterval(() => {
+        seconds++;
+        const mins = String(Math.floor(seconds / 60)).padStart(2, '0');
+        const secs = String(seconds % 60).padStart(2, '0');
+        timerElement.textContent = `Elapsed: ${mins}:${secs}s`;
+      }, 1000);
+    }
+  </script>
+</div></main></div></body></html>

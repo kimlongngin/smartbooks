@@ -1,0 +1,36 @@
+{
+  "name": "dataflow-ai",
+  "private": true,
+  "version": "1.0.0",
+  "workspaces": ["apps/*", "packages/*"],
+  "scripts": {
+    "dev": "docker compose up -d postgres redis && bash -c 'trap \"kill 0\" EXIT; npm run dev:api & npm run dev:worker & npm run dev:web & wait'",
+    "dev:api": "npm run dev -w @dataflow/api",
+    "dev:worker": "npm run dev -w @dataflow/worker",
+    "dev:web": "npm run dev -w @dataflow/web",
+    "db:generate": "npm run generate -w @dataflow/database",
+    "db:migrate": "npm run migrate:deploy -w @dataflow/database",
+    "db:seed": "npm run seed -w @dataflow/database",
+    "sample:generate": "tsx tests/fixtures/generate-sample.ts",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "build:web": "npm run build -w @dataflow/web",
+    "ai:datasets:discover": "node --env-file=.env scripts/ai/datasets.mjs discover",
+    "ai:datasets:download": "node --env-file=.env scripts/ai/datasets.mjs download",
+    "ai:datasets:validate": "node --env-file=.env scripts/ai/datasets.mjs validate",
+    "ai:knowledge:prepare": "node --env-file=.env scripts/ai/knowledge_pipeline.mjs prepare",
+    "ai:knowledge:index": "node --env-file=.env scripts/ai/knowledge_pipeline.mjs index",
+    "ai:knowledge:refresh": "npm run ai:datasets:discover && npm run ai:datasets:download && npm run ai:knowledge:prepare && npm run ai:knowledge:index",
+    "ai:evaluate": "node --env-file=.env scripts/ai/knowledge_pipeline.mjs evaluate"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.48.2",
+    "@types/node": "^22.9.0",
+    "@types/supertest": "^6.0.2",
+    "supertest": "^7.0.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.6.3",
+    "vitest": "^2.1.5"
+  }
+}

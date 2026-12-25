@@ -1,0 +1,20 @@
+node_modules/
+dist/
+storage/
+.env
+*.log
+test-results/
+playwright-report/
+tests/e2e/.artifacts/
+.DS_Store
+
+# Local speech/translation models and the Python environment for Meetings (large, machine-specific)
+model_AI/
+.local/
+
+# AI Knowledge Acquisition Engine (large datasets & embeddings kept out of Git)
+knowledge_AI/raw/
+knowledge_AI/processed/
+knowledge_AI/embeddings/
+knowledge_AI/rejected/
+knowledge_AI/training/*.jsonl

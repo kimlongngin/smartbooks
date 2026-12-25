@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        "colors": {
+          "secondary-container": "#86f2e4",
+          "surface-tint": "#4d44e3",
+          "surface-container-lowest": "#ffffff",
+          "secondary-fixed": "#89f5e7",
+          "outline-variant": "#c7c4d8",
+          "on-tertiary-fixed": "#141b2c",
+          "surface-container": "#e6eeff",
+          "tertiary-container": "#586073",
+          "on-tertiary-fixed-variant": "#3f4759",
+          "tertiary": "#41485a",
+          "outline": "#777587",
+          "tertiary-fixed": "#dbe2f9",
+          "surface-container-high": "#dde9ff",
+          "surface-container-highest": "#d5e3fd",
+          "surface-variant": "#d5e3fd",
+          "error-container": "#ffdad6",
+          "inverse-primary": "#c3c0ff",
+          "surface": "#f8f9ff",
+          "inverse-on-surface": "#ebf1ff",
+          "surface-dim": "#ccdbf4",
+          "on-tertiary": "#ffffff",
+          "surface-container-low": "#eff4ff",
+          "on-primary-container": "#dad7ff",
+          "on-secondary": "#ffffff",
+          "on-primary-fixed-variant": "#3323cc",
+          "on-primary-fixed": "#0f0069",
+          "surface-bright": "#f8f9ff",
+          "error": "#ba1a1a",
+          "on-surface": "#0d1c2f",
+          "on-secondary-fixed": "#00201d",
+          "secondary-fixed-dim": "#6bd8cb",
+          "primary-container": "#4f46e5",
+          "on-error": "#ffffff",
+          "background": "#f8f9ff",
+          "on-secondary-fixed-variant": "#005049",
+          "on-background": "#0d1c2f",
+          "primary": "#3525cd",
+          "inverse-surface": "#233144",
+          "on-surface-variant": "#464555",
+          "tertiary-fixed-dim": "#bfc6dc",
+          "on-error-container": "#93000a",
+          "on-primary": "#ffffff",
+          "secondary": "#006a61",
+          "primary-fixed-dim": "#c3c0ff",
+          "on-tertiary-container": "#d3dbf1",
+          "on-secondary-container": "#006f66",
+          "primary-fixed": "#e2dfff"
+        },
+        "borderRadius": {
+          "DEFAULT": "0.25rem",
+          "lg": "0.5rem",
+          "xl": "0.75rem",
+          "full": "9999px"
+        },
+        "spacing": {
+          "space-lg": "1rem",
+          "space-xl": "1.5rem",
+          "space-sm": "0.5rem",
+          "margin-collapsed": "0.75rem",
+          "margin": "1.5rem",
+          "gutter": "1rem",
+          "gutter-dense": "0.5rem",
+          "space-md": "0.75rem",
+          "space-xs": "0.25rem"
+        },
+        "fontFamily": {
+          "headline-lg": [
+            "Inter"
+          ],
+          "label-md": [
+            "Inter"
+          ],
+          "headline-sm": [
+            "Inter"
+          ],
+          "code-mono": [
+            "JetBrains Mono"
+          ],
+          "body-md": [
+            "Inter"
+          ],
+          "label-sm": [
+            "Inter"
+          ],
+          "body-lg": [
+            "Inter"
+          ],
+          "metric-display": [
+            "Inter"
+          ],
+          "body-sm": [
+            "Inter"
+          ],
+          "headline-xl": [
+            "Inter"
+          ],
+          "headline-md": [
+            "Inter"
+          ]
+        },
+        "fontSize": {
+          "headline-lg": [
+            "24px",
+            {
+              "lineHeight": "32px",
+              "letterSpacing": "-0.015em",
+              "fontWeight": "600"
+            }
+          ],
+          "label-md": [
+            "12px",
+            {
+              "lineHeight": "16px",
+              "letterSpacing": "0.04em",
+              "fontWeight": "600"
+            }
+          ],
+          "headline-sm": [
+            "16px",
+            {
+              "lineHeight": "24px",
+              "letterSpacing": "-0.005em",
+              "fontWeight": "600"
+            }
+          ],
+          "code-mono": [
+            "12px",
+            {
+              "lineHeight": "18px",
+              "fontWeight": "400"
+            }
+          ],
+          "body-md": [
+            "14px",
+            {
+              "lineHeight": "20px",
+              "fontWeight": "400"
+            }
+          ],
+          "label-sm": [
+            "11px",
+            {
+              "lineHeight": "14px",
+              "letterSpacing": "0.02em",
+              "fontWeight": "500"
+            }
+          ],
+          "body-lg": [
+            "16px",
+            {
+              "lineHeight": "24px",
+              "fontWeight": "400"
+            }
+          ],
+          "metric-display": [
+            "28px",
+            {
+              "lineHeight": "32px",
+              "letterSpacing": "-0.02em",
+              "fontWeight": "700"
+            }
+          ],
+          "body-sm": [
+            "12px",
+            {
+              "lineHeight": "16px",
+              "fontWeight": "400"
+            }
+          ],
+          "headline-xl": [
+            "32px",
+            {
+              "lineHeight": "40px",
+              "letterSpacing": "-0.02em",
+              "fontWeight": "700"
+            }
+          ],
+          "headline-md": [
+            "20px",
+            {
+              "lineHeight": "28px",
+              "letterSpacing": "-0.01em",
+              "fontWeight": "600"
+            }
+          ]
+        }
+      },
+    },
+  }</script></head><body class="bg-surface font-body-md text-body-md text-on-surface"><aside class="fixed left-0 top-0 h-full w-72 bg-inverse-surface z-50 flex flex-col justify-between shadow-[0_1px_8px_rgba(0,0,0,0.08)]"><div class="flex flex-col"><div class="h-16 px-space-xl flex items-center justify-between bg-inverse-surface"><div class="flex items-center gap-space-sm"><img alt="DataFlow AI Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ALJJyrAjwfSkvAsvKP8s7UjoxMkaBgtzQzMSwFJK6ZtXYgUmgNve7IfVsTpGeLtDx7KpqzBkmPo1aasJmY4DodV97CCqHIS7ZLQUUlYaADMbBfr_1V5bHcl1oBGVNKBRfIog7l3Npc-I60gzJ8VaCvzL3a2AL6c9r2ecxN6zSSh9Y9qoe0VaJ0nKoJN-pTdFE7mU87OVx_qD1mWrlE7F4JhFMLYIljUQ5uoAvnTkubsxnzDd"/><span class="font-headline-sm text-headline-sm text-surface-container-lowest font-semibold">DataFlow AI</span></div><span class="material-symbols-outlined text-outline-variant hover:text-surface-container-lowest cursor-pointer text-body-lg">keyboard_double_arrow_left</span></div><div class="px-space-md py-space-sm"><div class="flex items-center justify-between px-space-md py-space-sm rounded-lg bg-surface-variant/10 text-surface-container-lowest cursor-pointer hover:bg-surface-variant/20 transition-all"><div class="flex flex-col min-w-0"><span class="font-label-sm text-label-sm text-outline-variant tracking-wider uppercase">Workspace</span><span class="font-body-sm text-body-sm font-semibold truncate text-surface-container-lowest">Acme Global Retail / Ent...</span></div><span class="material-symbols-outlined text-outline-variant text-body-lg">unfold_more</span></div></div><div class="px-space-md py-space-xs"><span class="px-space-sm font-label-sm text-label-sm text-outline-variant uppercase tracking-wider">Data Platform</span></div><nav class="flex flex-col gap-1 px-space-md mt-space-xs" data-active-classes="bg-primary text-on-primary font-semibold"><a class="flex items-center gap-space-md px-space-md py-2.5 rounded-lg text-inverse-on-surface hover:bg-surface-variant/15 hover:text-surface-container-lowest transition-colors" data-path="overview" href="#"><span class="material-symbols-outlined text-body-lg">space_dashboard</span><span class="font-body-md text-body-md">Overview</span></a><a class="flex items-center gap-space-md px-space-md py-2.5 rounded-lg text-inverse-on-surface hover:bg-surface-variant/15 hover:text-surface-container-lowest transition-colors" data-path="upload-data" href="#"><span class="material-symbols-outlined text-body-lg">cloud_upload</span><span class="font-body-md text-body-md">Upload Data</span></a><a class="flex items-center gap-space-md px-space-md py-2.5 rounded-lg text-inverse-on-surface hover:bg-surface-variant/15 hover:text-surface-container-lowest transition-colors" data-path="my-datasets" href="#"><span class="material-symbols-outlined text-body-lg">database</span><span class="font-body-md text-body-md">My Datasets</span></a><a class="flex items-center gap-space-md px-space-md py-2.5 rounded-lg text-inverse-on-surface hover:bg-surface-variant/15 hover:text-surface-container-lowest transition-colors" data-path="my-dashboards" href="#"><span class="material-symbols-outlined text-body-lg">analytics</span><span class="font-body-md text-body-md">My Dashboards</span></a><a class="flex items-center gap-space-md px-space-md py-2.5 rounded-lg text-inverse-on-surface hover:bg-surface-variant/15 hover:text-surface-container-lowest transition-colors" data-path="processing-history" href="#"><span class="material-symbols-outlined text-body-lg">history_toggle_off</span><span class="font-body-md text-body-md">Processing History</span></a><a class="flex items-center gap-space-md px-space-md py-2.5 rounded-lg text-inverse-on-surface hover:bg-surface-variant/15 hover:text-surface-container-lowest transition-colors" data-path="settings" href="#"><span class="material-symbols-outlined text-body-lg">tune</span><span class="font-body-md text-body-md">Settings</span></a></nav></div><div class="p-space-md flex flex-col gap-space-sm bg-inverse-surface"><div class="flex items-center justify-between px-space-md py-space-sm rounded-lg bg-surface-variant/10 text-inverse-on-surface hover:bg-surface-variant/20 cursor-pointer transition-colors"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-secondary-fixed text-body-lg">admin_panel_settings</span><span class="font-body-sm text-body-sm font-semibold">Admin Portal</span></div><span class="font-label-sm text-label-sm px-1.5 py-0.5 rounded bg-surface-variant/20 text-outline-variant">Switch</span></div><div class="flex items-center gap-space-sm px-space-md py-space-xs rounded-full bg-surface-variant/10"><span class="h-2 w-2 rounded-full bg-secondary-fixed animate-pulse"></span><span class="font-code-mono text-code-mono text-outline-variant truncate">PostgreSQL • 14ms</span></div></div></aside><div class="pl-72"><header class="fixed top-0 left-72 right-0 h-16 bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 flex items-center justify-between px-space-xl"><div class="flex items-center gap-space-md"><div class="flex items-center gap-space-xs text-on-surface-variant font-body-sm text-body-sm"><span class="font-semibold text-on-surface">DataFlow</span><span class="material-symbols-outlined text-label-sm text-outline">chevron_right</span><span class="text-on-surface-variant">Analytics Workbench</span></div><div class="relative ml-space-lg w-96"><span class="material-symbols-outlined absolute left-space-md top-1/2 -translate-y-1/2 text-outline text-body-lg">search</span><input class="w-full h-9 pl-10 pr-16 bg-surface-container-low rounded-lg text-body-sm font-body-sm text-on-surface placeholder:text-outline border-none focus:outline-none focus:ring-1 focus:ring-primary" placeholder="Search datasets, dashboards, columns..." type="text"/><span class="absolute right-space-sm top-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-code-mono text-label-sm">Ctrl+K</span></div></div><div class="flex items-center gap-space-md"><div class="flex items-center gap-1.5 px-space-sm py-1 rounded-full bg-surface-container text-on-surface"><span class="h-1.5 w-1.5 rounded-full bg-primary"></span><span class="font-label-sm text-label-sm font-semibold tracking-wide uppercase">Business User</span></div><a class="flex items-center gap-1 text-on-surface-variant hover:text-on-surface transition-colors p-1.5" href="#"><span class="material-symbols-outlined text-body-lg">menu_book</span></a><div class="relative cursor-pointer p-1.5 text-on-surface-variant hover:text-on-surface transition-colors"><span class="material-symbols-outlined text-body-lg">notifications</span><span class="absolute top-1 right-1 h-2 w-2 rounded-full bg-error"></span></div><div class="h-5 w-px bg-surface-container-high"></div><div class="flex items-center gap-space-sm cursor-pointer"><img alt="Profile" class="w-8 h-8 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAGHm954yhxNCCiMFZmTPkxO3D8OTqWXXgHbQn1aMSDejQ9KBsAK0vQamvQkeLGpZLM32UM9TT2fMdnAqT954lphESMUUCLpHhPnuxMvQ6YiNeCk2iwyQlEMr28Vtgx37SXY0n6PH_iwrPXLrNQtxhO2EZiLH6CGQUsiKKLhgtfAZq_p-cTLqGEKuVRrDQ6zeA3_j31eCNn5hfTkYeLMskU3w91X4nxxtZrSuUf6pQ"/><div class="flex flex-col text-left"><span class="font-body-sm text-body-sm font-semibold text-on-surface leading-none">Alex Morgan</span><span class="font-label-sm text-label-sm text-on-surface-variant">Data Lead</span></div><span class="material-symbols-outlined text-on-surface-variant text-body-md">expand_more</span></div></div></header><main class="relative pt-16 w-full min-h-screen bg-surface"><div class="flex flex-col w-full pb-16">
+<!-- Top Command & Breadcrumb Bar -->
+<section class="w-full px-space-xl py-space-md bg-surface-container-lowest shadow-sm flex flex-col gap-space-sm">
+<div class="flex flex-wrap items-center justify-between gap-y-space-sm">
+<nav class="flex items-center gap-space-xs font-body-sm text-body-sm text-on-surface-variant">
+<a class="hover:text-primary transition-colors" href="#">My Dashboards</a>
+<span class="material-symbols-outlined text-outline text-label-sm">chevron_right</span>
+<a class="hover:text-primary transition-colors" href="#">Beverage Operations</a>
+<span class="material-symbols-outlined text-outline text-label-sm">chevron_right</span>
+<span class="font-semibold text-on-surface">Q3 Global Beverage Sales &amp; Profit</span>
+</nav>
+<div class="flex items-center gap-space-sm">
+<span class="inline-flex items-center gap-1.5 px-space-sm py-1 rounded-full bg-secondary-fixed/20 text-on-secondary-fixed font-code-mono text-label-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+          Auto-synced PostgreSQL • 14ms
+        </span>
+<button class="flex items-center gap-1 px-space-md py-1.5 rounded-lg bg-surface-container-low text-on-surface hover:bg-surface-container text-body-sm font-semibold transition-colors" id="refreshBtn">
+<span class="material-symbols-outlined text-body-sm" id="refreshIcon">sync</span>
+<span>Refresh Data</span>
+<span class="font-label-sm text-label-sm text-outline ml-1">Just now</span>
+</button>
+</div>
+</div>
+<!-- Header Main Info and Action Strip -->
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-md mt-space-xs">
+<div>
+<div class="flex items-center gap-space-sm">
+<h1 class="font-headline-lg text-headline-lg text-on-surface">Executive Beverage Sales &amp; Profit Analytics</h1>
+<span class="px-2 py-0.5 rounded-md bg-primary/10 text-primary font-label-sm text-label-sm uppercase tracking-wide">Automated V3</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
+          Source: <span class="font-code-mono text-code-mono font-medium text-on-surface">Q3_Global_Beverage_Sales.xlsx</span> • Auto-refreshed from PostgreSQL • 18,436 verified rows
+        </p>
+</div>
+<div class="flex flex-wrap items-center gap-space-sm">
+<!-- Date Selector -->
+<div class="relative">
+<button class="flex items-center gap-space-sm px-space-md py-2 bg-surface-container-lowest shadow-sm rounded-lg text-body-sm text-on-surface hover:bg-surface-container-low transition-colors">
+<span class="material-symbols-outlined text-outline text-body-md">calendar_month</span>
+<span class="font-semibold">Q3 2024 (Jul 1 – Sep 30, 2024)</span>
+<span class="material-symbols-outlined text-outline text-body-sm">expand_more</span>
+</button>
+</div>
+<!-- AI Insights Toggle -->
+<button class="flex items-center gap-1.5 px-space-md py-2 rounded-lg bg-primary-container text-on-primary font-body-sm text-body-sm font-semibold hover:bg-primary transition-all shadow-sm" id="aiToggleBtn">
+<span class="material-symbols-outlined text-body-md">auto_awesome</span>
+<span>AI Insights (3)</span>
+</button>
+<!-- Export Dropdown Trigger -->
+<div class="relative group">
+<button class="flex items-center gap-1 px-space-md py-2 rounded-lg bg-surface-container-lowest shadow-sm hover:bg-surface-container-low text-on-surface font-body-sm text-body-sm font-medium transition-colors">
+<span class="material-symbols-outlined text-body-md">download</span>
+<span>Export</span>
+<span class="material-symbols-outlined text-outline text-body-sm">expand_more</span>
+</button>
+<div class="absolute right-0 top-full mt-1 w-48 bg-surface-container-lowest rounded-xl shadow-xl p-1 z-30 hidden group-hover:block">
+<a class="flex items-center gap-2 px-space-md py-2 rounded-lg hover:bg-surface-container text-body-sm text-on-surface transition-colors" href="#">
+<span class="material-symbols-outlined text-body-md text-error">picture_as_pdf</span>
+<span>Export PDF Summary</span>
+</a>
+<a class="flex items-center gap-2 px-space-md py-2 rounded-lg hover:bg-surface-container text-body-sm text-on-surface transition-colors" href="#">
+<span class="material-symbols-outlined text-body-md text-secondary">table_view</span>
+<span>Export Excel / CSV</span>
+</a>
+</div>
+</div>
+<!-- Dashboard Builder Action -->
+<button class="flex items-center gap-1.5 px-space-md py-2 rounded-lg bg-surface-container-high text-on-surface hover:bg-surface-container-highest font-body-sm text-body-sm font-medium transition-colors">
+<span class="material-symbols-outlined text-body-md">dashboard_customize</span>
+<span>Edit Dashboard</span>
+</button>
+</div>
+</div>
+</section>
+<!-- Collapsible AI Insights Panel -->
+<div class="w-full px-space-xl pt-space-lg transition-all duration-300" id="aiBanner">
+<div class="relative overflow-hidden rounded-xl bg-gradient-to-r from-primary/10 via-secondary-container/20 to-surface-container-high p-space-lg shadow-sm">
+<div class="flex items-start justify-between gap-space-md">
+<div class="flex items-start gap-space-md">
+<div class="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-on-primary shadow-sm flex-shrink-0">
+<span class="material-symbols-outlined text-headline-sm">neurology</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-space-sm">
+<span class="font-headline-sm text-headline-sm text-on-surface">DataFlow AI Synthesis</span>
+<span class="px-2 py-0.5 rounded-full bg-secondary text-on-secondary font-label-sm text-label-sm">High Confidence (99.2%)</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Automated deep scan across 18,436 records and regional dimension indices.</p>
+</div>
+</div>
+<div class="flex items-center gap-space-sm">
+<button class="text-primary hover:underline font-label-md text-label-md">View All 8 Insights</button>
+<button class="p-1 rounded-lg text-outline hover:text-on-surface hover:bg-surface-container-highest transition-colors" id="dismissAiBanner">
+<span class="material-symbols-outlined text-body-md">close</span>
+</button>
+</div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-space-md mt-space-md">
+<div class="bg-surface-container-lowest/80 backdrop-blur-md rounded-xl p-space-md flex flex-col justify-between shadow-sm">
+<div class="flex items-center gap-space-xs text-primary font-semibold font-label-md text-label-md mb-1">
+<span class="material-symbols-outlined text-body-md">trending_up</span>
+<span>Margin Leader</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface">
+<strong class="font-semibold text-on-surface">Nitro Cold Brew 12oz</strong> delivered the highest profit margin (<span class="text-secondary font-semibold">62.4%</span>), outperforming conventional ready-to-drink energy products by 21.8pp.
+          </p>
+<div class="mt-2 text-right">
+<span class="font-code-mono text-label-sm text-outline">Cluster: SKU-772</span>
+</div>
+</div>
+<div class="bg-surface-container-lowest/80 backdrop-blur-md rounded-xl p-space-md flex flex-col justify-between shadow-sm">
+<div class="flex items-center gap-space-xs text-secondary font-semibold font-label-md text-label-md mb-1">
+<span class="material-symbols-outlined text-body-md">storefront</span>
+<span>Channel Concentration</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface">
+<strong class="font-semibold text-on-surface">Costco Wholesale</strong> accounted for <span class="text-primary font-semibold">38.6% of gross revenue</span> across West and Midwest hubs, driven by bulk 24-can multipacks.
+          </p>
+<div class="mt-2 text-right">
+<span class="font-code-mono text-label-sm text-outline">Channel: Warehouse Club</span>
+</div>
+</div>
+<div class="bg-surface-container-lowest/80 backdrop-blur-md rounded-xl p-space-md flex flex-col justify-between shadow-sm">
+<div class="flex items-center gap-space-xs text-on-tertiary-fixed-variant font-semibold font-label-md text-label-md mb-1">
+<span class="material-symbols-outlined text-body-md">insights</span>
+<span>Campaign Correlation</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface">
+            Detected an anomaly spike (<span class="text-secondary font-semibold">+18.2%</span>) during <strong class="font-semibold text-on-surface">Week 34</strong> directly matching the national Summer Heat Wave promo activation.
+          </p>
+<div class="mt-2 text-right">
+<span class="font-code-mono text-label-sm text-outline">Period: Aug 19–25</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Global Filter Controls -->
+<section class="w-full px-space-xl pt-space-lg">
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-wrap items-center justify-between gap-space-md">
+<div class="flex flex-wrap items-center gap-space-sm">
+<span class="flex items-center gap-1 font-label-md text-label-md uppercase tracking-wider text-outline">
+<span class="material-symbols-outlined text-body-sm">filter_alt</span>
+          Filters:
+        </span>
+<!-- Region Dropdown -->
+<div class="relative">
+<select class="appearance-none pl-3 pr-8 py-1.5 bg-surface-container rounded-lg font-body-sm text-body-sm text-on-surface font-medium focus:ring-1 focus:ring-primary focus:outline-none cursor-pointer">
+<option>Region: All Regions</option>
+<option>West Territory (38%)</option>
+<option>Midwest Territory (28%)</option>
+<option>East Territory (20%)</option>
+<option>South Territory (14%)</option>
+</select>
+<span class="material-symbols-outlined pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-outline text-body-sm">expand_more</span>
+</div>
+<!-- Beverage Brand Dropdown -->
+<div class="relative">
+<select class="appearance-none pl-3 pr-8 py-1.5 bg-surface-container rounded-lg font-body-sm text-body-sm text-on-surface font-medium focus:ring-1 focus:ring-primary focus:outline-none cursor-pointer">
+<option>Brand: All Brands</option>
+<option>Nitro Cold Brew</option>
+<option>ElectroHydrate Spark</option>
+<option>Matcha Sparkling Tea</option>
+<option>Organic Kombucha Raw</option>
+<option>Prebiotic Ginger Tonic</option>
+</select>
+<span class="material-symbols-outlined pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-outline text-body-sm">expand_more</span>
+</div>
+<!-- Retailer Dropdown -->
+<div class="relative">
+<select class="appearance-none pl-3 pr-8 py-1.5 bg-surface-container rounded-lg font-body-sm text-body-sm text-on-surface font-medium focus:ring-1 focus:ring-primary focus:outline-none cursor-pointer">
+<option>Retailer: All Retailers</option>
+<option>Costco Wholesale</option>
+<option>Walmart Supercenter</option>
+<option>Target Corporation</option>
+<option>Kroger Markets</option>
+<option>Whole Foods Market</option>
+<option>Albertsons Safeway</option>
+</select>
+<span class="material-symbols-outlined pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-outline text-body-sm">expand_more</span>
+</div>
+<!-- Active Filter Chip -->
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-primary/10 text-primary font-body-sm text-body-sm">
+          Status: Settled Orders
+          <span class="material-symbols-outlined text-label-sm cursor-pointer hover:opacity-75">cancel</span>
+</span>
+</div>
+<div class="flex items-center gap-space-sm">
+<button class="font-body-sm text-body-sm text-outline hover:text-error transition-colors flex items-center gap-1">
+<span class="material-symbols-outlined text-body-sm">restart_alt</span>
+          Reset Filters
+        </button>
+<span class="text-outline-variant font-code-mono text-label-sm">|</span>
+<span class="font-code-mono text-label-sm text-outline">18,436 of 18,436 match</span>
+</div>
+</div>
+</section>
+<!-- KPI Row: 6 Cards -->
+<section class="w-full px-space-xl pt-space-lg grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-space-md">
+<!-- Card 1 -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md uppercase tracking-wider text-outline">Total Sales</span>
+<span class="material-symbols-outlined text-primary text-body-lg">payments</span>
+</div>
+<div class="mt-space-sm">
+<div class="font-metric-display text-metric-display text-on-surface">$1,482,920</div>
+<div class="flex items-center justify-between mt-1">
+<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-secondary-fixed/40 text-on-secondary-fixed text-label-sm font-semibold">
+<span class="material-symbols-outlined text-label-sm">arrow_drop_up</span>
+            +14.8%
+          </span>
+<span class="font-body-sm text-body-sm text-outline">vs Q2</span>
+</div>
+</div>
+<!-- Sparkline SVG -->
+<div class="w-full h-7 mt-2">
+<svg class="w-full h-full text-primary" fill="none" stroke="currentColor" viewbox="0 0 100 24">
+<path d="M0 20 L15 17 L30 19 L45 12 L60 14 L75 8 L90 10 L100 4" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path>
+<path d="M0 20 L15 17 L30 19 L45 12 L60 14 L75 8 L90 10 L100 4 L100 24 L0 24 Z" fill="currentColor" fill-opacity="0.1"></path>
+</svg>
+</div>
+</div>
+<!-- Card 2 -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md uppercase tracking-wider text-outline">Total Profit</span>
+<span class="material-symbols-outlined text-secondary text-body-lg">account_balance_wallet</span>
+</div>
+<div class="mt-space-sm">
+<div class="font-metric-display text-metric-display text-on-surface">$498,340</div>
+<div class="flex items-center justify-between mt-1">
+<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-secondary-fixed/40 text-on-secondary-fixed text-label-sm font-semibold">
+<span class="material-symbols-outlined text-label-sm">arrow_drop_up</span>
+            +18.2%
+          </span>
+<span class="font-body-sm text-body-sm text-outline">Net OP</span>
+</div>
+</div>
+<div class="w-full h-7 mt-2">
+<svg class="w-full h-full text-secondary" fill="none" stroke="currentColor" viewbox="0 0 100 24">
+<path d="M0 22 L20 18 L35 15 L50 16 L65 9 L80 11 L100 3" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path>
+<path d="M0 22 L20 18 L35 15 L50 16 L65 9 L80 11 L100 3 L100 24 L0 24 Z" fill="currentColor" fill-opacity="0.12"></path>
+</svg>
+</div>
+</div>
+<!-- Card 3 -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md uppercase tracking-wider text-outline">Units Sold</span>
+<span class="material-symbols-outlined text-tertiary text-body-lg">inventory_2</span>
+</div>
+<div class="mt-space-sm">
+<div class="font-metric-display text-metric-display text-on-surface">342,850</div>
+<div class="flex items-center justify-between mt-1">
+<span class="font-code-mono text-body-sm text-on-surface-variant font-medium">3,726 / day</span>
+<span class="text-label-sm text-secondary font-semibold">+9.3%</span>
+</div>
+</div>
+<div class="w-full bg-surface-container-high rounded-full h-2 mt-4 overflow-hidden">
+<div class="bg-primary h-full rounded-full" style="width: 82%"></div>
+</div>
+</div>
+<!-- Card 4 -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md uppercase tracking-wider text-outline">Avg Order Value</span>
+<span class="material-symbols-outlined text-surface-tint text-body-lg">shopping_basket</span>
+</div>
+<div class="mt-space-sm">
+<div class="font-metric-display text-metric-display text-on-surface">$80.42</div>
+<div class="flex items-center justify-between mt-1">
+<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-secondary-fixed/40 text-on-secondary-fixed text-label-sm font-semibold">
+<span class="material-symbols-outlined text-label-sm">arrow_drop_up</span>
+            +4.1%
+          </span>
+<span class="font-body-sm text-body-sm text-outline">Ticket size</span>
+</div>
+</div>
+<div class="mt-3 flex items-center justify-between font-code-mono text-label-sm text-outline">
+<span>Median: $64.00</span>
+<span>Max: $2,840</span>
+</div>
+</div>
+<!-- Card 5 -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md uppercase tracking-wider text-outline">Profit Margin</span>
+<span class="material-symbols-outlined text-secondary text-body-lg">percent</span>
+</div>
+<div class="mt-space-sm">
+<div class="font-metric-display text-metric-display text-on-surface">33.6%</div>
+<div class="flex items-center justify-between mt-1">
+<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-secondary-fixed/40 text-on-secondary-fixed text-label-sm font-semibold">
+            +2.1pp
+          </span>
+<span class="font-body-sm text-body-sm text-outline">Expansion</span>
+</div>
+</div>
+<div class="w-full bg-surface-container-high rounded-full h-2 mt-4 overflow-hidden">
+<div class="bg-secondary h-full rounded-full" style="width: 67%"></div>
+</div>
+</div>
+<!-- Card 6 -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md uppercase tracking-wider text-outline">Transactions</span>
+<span class="material-symbols-outlined text-primary text-body-lg">receipt_long</span>
+</div>
+<div class="mt-space-sm">
+<div class="font-metric-display text-metric-display text-on-surface">18,436</div>
+<div class="flex items-center justify-between mt-1">
+<span class="inline-flex items-center gap-1 text-label-sm font-code-mono text-secondary font-semibold">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+            100% Quality
+          </span>
+<span class="font-label-sm text-label-sm text-outline">0 Nulls</span>
+</div>
+</div>
+<div class="mt-3 flex items-center justify-between font-code-mono text-label-sm text-outline">
+<span>Postgres Staged</span>
+<span class="text-primary font-medium">Valid</span>
+</div>
+</div>
+</section>
+<!-- Section 5: Visual Analytics Charts Grid -->
+<section class="w-full px-space-xl pt-space-lg grid grid-cols-1 lg:grid-cols-12 gap-space-lg">
+<!-- Chart 1: Sales & Margin Trend (Combo Bar & Line) - 8 cols -->
+<div class="lg:col-span-8 bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col justify-between">
+<div class="flex flex-wrap items-center justify-between gap-space-sm mb-space-md">
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Sales &amp; Operating Profit Trend</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Weekly aggregation: Total gross sales (bars) vs. profit margin % (line)</p>
+</div>
+<div class="flex items-center gap-space-md font-body-sm text-body-sm">
+<div class="flex items-center gap-1.5">
+<span class="w-3 h-3 rounded-sm bg-primary"></span>
+<span class="text-on-surface font-medium">Gross Sales ($)</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="w-3 h-1 bg-secondary rounded"></span>
+<span class="text-on-surface font-medium">Margin %</span>
+</div>
+</div>
+</div>
+<!-- Scaled SVG Combination Chart -->
+<div class="w-full h-72 relative">
+<svg class="w-full h-full" preserveaspectratio="none" viewbox="0 0 760 260">
+<!-- Grid lines -->
+<line class="text-surface-container-high" stroke="currentColor" stroke-dasharray="4 4" stroke-width="1" x1="40" x2="740" y1="20" y2="20"></line>
+<line class="text-surface-container-high" stroke="currentColor" stroke-dasharray="4 4" stroke-width="1" x1="40" x2="740" y1="70" y2="70"></line>
+<line class="text-surface-container-high" stroke="currentColor" stroke-dasharray="4 4" stroke-width="1" x1="40" x2="740" y1="120" y2="120"></line>
+<line class="text-surface-container-high" stroke="currentColor" stroke-dasharray="4 4" stroke-width="1" x1="40" x2="740" y1="170" y2="170"></line>
+<line class="text-surface-container" stroke="currentColor" stroke-width="1.5" x1="40" x2="740" y1="220" y2="220"></line>
+<!-- Y-Axis Labels (Sales Left) -->
+<text class="fill-outline font-code-mono text-[10px]" text-anchor="end" x="32" y="24">$180k</text>
+<text class="fill-outline font-code-mono text-[10px]" text-anchor="end" x="32" y="74">$140k</text>
+<text class="fill-outline font-code-mono text-[10px]" text-anchor="end" x="32" y="124">$100k</text>
+<text class="fill-outline font-code-mono text-[10px]" text-anchor="end" x="32" y="174">$60k</text>
+<text class="fill-outline font-code-mono text-[10px]" text-anchor="end" x="32" y="224">$0</text>
+<!-- Y-Axis Labels (Margin Right) -->
+<text class="fill-secondary font-code-mono text-[10px]" text-anchor="start" x="748" y="24">50%</text>
+<text class="fill-secondary font-code-mono text-[10px]" text-anchor="start" x="748" y="74">40%</text>
+<text class="fill-secondary font-code-mono text-[10px]" text-anchor="start" x="748" y="124">30%</text>
+<text class="fill-secondary font-code-mono text-[10px]" text-anchor="start" x="748" y="174">20%</text>
+<text class="fill-secondary font-code-mono text-[10px]" text-anchor="start" x="748" y="224">0%</text>
+<!-- Bars: 12 Weeks of Q3 -->
+<!-- W27 (Jul 1) -->
+<rect class="fill-primary/80 hover:fill-primary transition-colors cursor-pointer" height="110" rx="4" width="34" x="58" y="110"></rect>
+<!-- W28 -->
+<rect class="fill-primary/80 hover:fill-primary transition-colors cursor-pointer" height="122" rx="4" width="34" x="114" y="98"></rect>
+<!-- W29 -->
+<rect class="fill-primary/80 hover:fill-primary transition-colors cursor-pointer" height="135" rx="4" width="34" x="170" y="85"></rect>
+<!-- W30 -->
+<rect class="fill-primary/80 hover:fill-primary transition-colors cursor-pointer" height="128" rx="4" width="34" x="226" y="92"></rect>
+<!-- W31 (Aug 1) -->
+<rect class="fill-primary/80 hover:fill-primary transition-colors cursor-pointer" height="148" rx="4" width="34" x="282" y="72"></rect>
+<!-- W32 -->
+<rect class="fill-primary/80 hover:fill-primary transition-colors cursor-pointer" height="155" rx="4" width="34" x="338" y="65"></rect>
+<!-- W33 -->
+<rect class="fill-primary/80 hover:fill-primary transition-colors cursor-pointer" height="162" rx="4" width="34" x="394" y="58"></rect>
+<!-- W34 Spike -->
+<rect class="fill-primary hover:fill-primary-fixed-variant transition-colors cursor-pointer" height="188" rx="4" width="34" x="450" y="32"></rect>
+<!-- W35 (Sep 1) -->
+<rect class="fill-primary/80 hover:fill-primary transition-colors cursor-pointer" height="145" rx="4" width="34" x="506" y="75"></rect>
+<!-- W36 -->
+<rect class="fill-primary/80 hover:fill-primary transition-colors cursor-pointer" height="140" rx="4" width="34" x="562" y="80"></rect>
+<!-- W37 -->
+<rect class="fill-primary/80 hover:fill-primary transition-colors cursor-pointer" height="152" rx="4" width="34" x="618" y="68"></rect>
+<!-- W38 -->
+<rect class="fill-primary/80 hover:fill-primary transition-colors cursor-pointer" height="170" rx="4" width="34" x="674" y="50"></rect>
+<!-- Trend Line: Profit Margin % -->
+<path d="M75 140 L131 132 L187 122 L243 125 L299 105 L355 98 L411 92 L467 62 L523 99 L579 102 L635 88 L691 76" fill="none" stroke="#006a61" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"></path>
+<!-- Trend Dots -->
+<circle class="fill-secondary-container stroke-secondary" cx="75" cy="140" r="4" stroke-width="2"></circle>
+<circle class="fill-secondary-container stroke-secondary" cx="131" cy="132" r="4" stroke-width="2"></circle>
+<circle class="fill-secondary-container stroke-secondary" cx="187" cy="122" r="4" stroke-width="2"></circle>
+<circle class="fill-secondary-container stroke-secondary" cx="243" cy="125" r="4" stroke-width="2"></circle>
+<circle class="fill-secondary-container stroke-secondary" cx="299" cy="105" r="4" stroke-width="2"></circle>
+<circle class="fill-secondary-container stroke-secondary" cx="355" cy="98" r="4" stroke-width="2"></circle>
+<circle class="fill-secondary-container stroke-secondary" cx="411" cy="92" r="4" stroke-width="2"></circle>
+<circle class="fill-surface-container-lowest stroke-secondary" cx="467" cy="62" r="5" stroke-width="3"></circle>
+<circle class="fill-secondary-container stroke-secondary" cx="523" cy="99" r="4" stroke-width="2"></circle>
+<circle class="fill-secondary-container stroke-secondary" cx="579" cy="102" r="4" stroke-width="2"></circle>
+<circle class="fill-secondary-container stroke-secondary" cx="635" cy="88" r="4" stroke-width="2"></circle>
+<circle class="fill-secondary-container stroke-secondary" cx="691" cy="76" r="4" stroke-width="2"></circle>
+<!-- Spike Annotation Indicator -->
+<line stroke="#3525cd" stroke-dasharray="2 2" stroke-width="1.5" x1="467" x2="467" y1="28" y2="58"></line>
+<text class="fill-primary font-code-mono font-semibold text-[11px]" text-anchor="middle" x="467" y="24">+18.2% Spike</text>
+<!-- X-Axis Labels -->
+<text class="fill-outline font-code-mono text-[10px]" text-anchor="middle" x="75" y="242">W27 (Jul)</text>
+<text class="fill-outline font-code-mono text-[10px]" text-anchor="middle" x="187" y="242">W29</text>
+<text class="fill-outline font-code-mono text-[10px]" text-anchor="middle" x="299" y="242">W31 (Aug)</text>
+<text class="fill-outline font-code-mono text-[10px]" text-anchor="middle" x="411" y="242">W33</text>
+<text class="fill-on-surface font-code-mono font-semibold text-[10px]" text-anchor="middle" x="467" y="242">W34</text>
+<text class="fill-outline font-code-mono text-[10px]" text-anchor="middle" x="523" y="242">W35 (Sep)</text>
+<text class="fill-outline font-code-mono text-[10px]" text-anchor="middle" x="635" y="242">W37</text>
+<text class="fill-outline font-code-mono text-[10px]" text-anchor="middle" x="691" y="242">W38</text>
+</svg>
+</div>
+<div class="flex items-center justify-between text-outline font-body-sm text-body-sm mt-space-sm pt-space-xs">
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-body-md text-secondary">trending_up</span>
+          Q3 Gross Velocity: <strong class="text-on-surface font-semibold">$123,576 / wk</strong> avg
+        </span>
+<button class="text-primary hover:underline font-label-md text-label-md">Open Lineage Graph</button>
+</div>
+</div>
+<!-- Chart 2: Revenue Distribution by Beverage Brand (Donut) - 4 cols -->
+<div class="lg:col-span-4 bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Revenue by Brand</h2>
+<span class="material-symbols-outlined text-outline text-body-lg cursor-pointer hover:text-on-surface">more_horiz</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Contribution across 5 key beverage families</p>
+</div>
+<!-- Donut Chart & Center Metric -->
+<div class="relative w-48 h-48 mx-auto my-4 flex items-center justify-center">
+<svg class="w-full h-full -rotate-90" viewbox="0 0 100 100">
+<!-- Background circle track -->
+<circle class="text-surface-container" cx="50" cy="50" fill="none" r="38" stroke="currentColor" stroke-width="12"></circle>
+<!-- Segment 1: Nitro Cold Brew 34% (circumference ~ 238.76) 34% = 81.18 -->
+<circle cx="50" cy="50" fill="none" r="38" stroke="#3525cd" stroke-dasharray="81.18 238.76" stroke-dashoffset="0" stroke-width="12"></circle>
+<!-- Segment 2: ElectroHydrate 26% = 62.08 -->
+<circle cx="50" cy="50" fill="none" r="38" stroke="#006a61" stroke-dasharray="62.08 238.76" stroke-dashoffset="-81.18" stroke-width="12"></circle>
+<!-- Segment 3: Matcha Sparkling 18% = 42.98 -->
+<circle cx="50" cy="50" fill="none" r="38" stroke="#4f46e5" stroke-dasharray="42.98 238.76" stroke-dashoffset="-143.26" stroke-width="12"></circle>
+<!-- Segment 4: Organic Kombucha 14% = 33.43 -->
+<circle cx="50" cy="50" fill="none" r="38" stroke="#86f2e4" stroke-dasharray="33.43 238.76" stroke-dashoffset="-186.24" stroke-width="12"></circle>
+<!-- Segment 5: Prebiotic Ginger 8% = 19.10 -->
+<circle cx="50" cy="50" fill="none" r="38" stroke="#586073" stroke-dasharray="19.10 238.76" stroke-dashoffset="-219.67" stroke-width="12"></circle>
+</svg>
+<!-- Center Label -->
+<div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline">Top SKU</span>
+<span class="font-headline-md text-headline-md text-on-surface">34%</span>
+<span class="font-body-sm text-body-sm text-primary font-semibold">Nitro Brew</span>
+</div>
+</div>
+<!-- Legend -->
+<div class="flex flex-col gap-2 font-body-sm text-body-sm pt-2">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-full bg-primary"></span>
+<span class="text-on-surface font-medium truncate max-w-[140px]">Nitro Cold Brew</span>
+</div>
+<span class="font-code-mono font-semibold text-on-surface">$504,192 (34%)</span>
+</div>
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-full bg-secondary"></span>
+<span class="text-on-surface font-medium truncate max-w-[140px]">ElectroHydrate</span>
+</div>
+<span class="font-code-mono font-semibold text-on-surface">$385,559 (26%)</span>
+</div>
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-full bg-primary-container"></span>
+<span class="text-on-surface font-medium truncate max-w-[140px]">Matcha Sparkling</span>
+</div>
+<span class="font-code-mono font-semibold text-on-surface">$266,925 (18%)</span>
+</div>
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-full bg-secondary-container"></span>
+<span class="text-on-surface font-medium truncate max-w-[140px]">Organic Kombucha</span>
+</div>
+<span class="font-code-mono font-semibold text-on-surface">$207,608 (14%)</span>
+</div>
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-full bg-tertiary-container"></span>
+<span class="text-on-surface font-medium truncate max-w-[140px]">Prebiotic Ginger</span>
+</div>
+<span class="font-code-mono font-semibold text-on-surface">$118,636 (8%)</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Section 5 Continued: Horizontal Bar & Regional Grouped Column Charts Grid -->
+<section class="w-full px-space-xl pt-space-lg grid grid-cols-1 lg:grid-cols-12 gap-space-lg">
+<!-- Chart 3: Retailer Performance Benchmark (Horizontal Bar Chart) - 6 cols -->
+<div class="lg:col-span-6 bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between mb-space-md">
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Retailer Performance Benchmark</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Total revenue ($) and unit volume by commercial key accounts</p>
+</div>
+<span class="font-code-mono text-label-sm text-outline">Ranked by Sales</span>
+</div>
+<div class="flex flex-col gap-4 mt-2">
+<!-- Costco -->
+<div class="flex flex-col gap-1">
+<div class="flex justify-between font-body-sm text-body-sm">
+<span class="font-semibold text-on-surface flex items-center gap-2">
+<span class="w-5 text-outline font-code-mono">01</span> Costco Wholesale
+            </span>
+<span class="font-code-mono font-semibold text-on-surface">$572,407 <span class="text-outline text-label-sm font-normal">(132,400 units)</span></span>
+</div>
+<div class="w-full h-3 bg-surface-container rounded-full overflow-hidden flex">
+<div class="h-full bg-primary rounded-full" style="width: 88%"></div>
+</div>
+</div>
+<!-- Walmart -->
+<div class="flex flex-col gap-1">
+<div class="flex justify-between font-body-sm text-body-sm">
+<span class="font-semibold text-on-surface flex items-center gap-2">
+<span class="w-5 text-outline font-code-mono">02</span> Walmart Supercenter
+            </span>
+<span class="font-code-mono font-semibold text-on-surface">$385,559 <span class="text-outline text-label-sm font-normal">(89,200 units)</span></span>
+</div>
+<div class="w-full h-3 bg-surface-container rounded-full overflow-hidden flex">
+<div class="h-full bg-primary/85 rounded-full" style="width: 62%"></div>
+</div>
+</div>
+<!-- Target -->
+<div class="flex flex-col gap-1">
+<div class="flex justify-between font-body-sm text-body-sm">
+<span class="font-semibold text-on-surface flex items-center gap-2">
+<span class="w-5 text-outline font-code-mono">03</span> Target Corporation
+            </span>
+<span class="font-code-mono font-semibold text-on-surface">$222,438 <span class="text-outline text-label-sm font-normal">(51,400 units)</span></span>
+</div>
+<div class="w-full h-3 bg-surface-container rounded-full overflow-hidden flex">
+<div class="h-full bg-primary/70 rounded-full" style="width: 38%"></div>
+</div>
+</div>
+<!-- Kroger -->
+<div class="flex flex-col gap-1">
+<div class="flex justify-between font-body-sm text-body-sm">
+<span class="font-semibold text-on-surface flex items-center gap-2">
+<span class="w-5 text-outline font-code-mono">04</span> Kroger Markets
+            </span>
+<span class="font-code-mono font-semibold text-on-surface">$148,292 <span class="text-outline text-label-sm font-normal">(34,300 units)</span></span>
+</div>
+<div class="w-full h-3 bg-surface-container rounded-full overflow-hidden flex">
+<div class="h-full bg-primary/55 rounded-full" style="width: 26%"></div>
+</div>
+</div>
+<!-- Whole Foods -->
+<div class="flex flex-col gap-1">
+<div class="flex justify-between font-body-sm text-body-sm">
+<span class="font-semibold text-on-surface flex items-center gap-2">
+<span class="w-5 text-outline font-code-mono">05</span> Whole Foods Market
+            </span>
+<span class="font-code-mono font-semibold text-on-surface">$96,390 <span class="text-outline text-label-sm font-normal">(22,300 units)</span></span>
+</div>
+<div class="w-full h-3 bg-surface-container rounded-full overflow-hidden flex">
+<div class="h-full bg-secondary rounded-full" style="width: 17%"></div>
+</div>
+</div>
+<!-- Albertsons -->
+<div class="flex flex-col gap-1">
+<div class="flex justify-between font-body-sm text-body-sm">
+<span class="font-semibold text-on-surface flex items-center gap-2">
+<span class="w-5 text-outline font-code-mono">06</span> Albertsons Safeway
+            </span>
+<span class="font-code-mono font-semibold text-on-surface">$57,834 <span class="text-outline text-label-sm font-normal">(13,250 units)</span></span>
+</div>
+<div class="w-full h-3 bg-surface-container rounded-full overflow-hidden flex">
+<div class="h-full bg-tertiary-container rounded-full" style="width: 10%"></div>
+</div>
+</div>
+</div>
+<div class="mt-space-md pt-space-xs flex items-center justify-between text-body-sm text-outline">
+<span>Warehouse vs Grocery split: <strong>38.6%</strong> vs <strong>61.4%</strong></span>
+<button class="text-primary hover:underline font-label-md text-label-md">Channel Deep-dive</button>
+</div>
+</div>
+<!-- Chart 4: Regional Sales Breakdown & Margin (Grouped Column Chart) - 6 cols -->
+<div class="lg:col-span-6 bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col justify-between">
+<div class="flex flex-wrap items-center justify-between gap-space-sm mb-space-md">
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Regional Sales &amp; Operating Profit</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Side-by-side volume comparison across 4 territory hubs</p>
+</div>
+<div class="flex items-center gap-space-sm text-body-sm font-body-sm">
+<span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-primary"></span>Sales</span>
+<span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-secondary"></span>Profit</span>
+</div>
+</div>
+<!-- Grouped Column SVG Chart -->
+<div class="w-full h-64 relative">
+<svg class="w-full h-full" preserveaspectratio="none" viewbox="0 0 500 220">
+<line class="text-surface-container-high" stroke="currentColor" stroke-dasharray="3 3" x1="30" x2="480" y1="20" y2="20"></line>
+<line class="text-surface-container-high" stroke="currentColor" stroke-dasharray="3 3" x1="30" x2="480" y1="70" y2="70"></line>
+<line class="text-surface-container-high" stroke="currentColor" stroke-dasharray="3 3" x1="30" x2="480" y1="120" y2="120"></line>
+<line class="text-surface-container" stroke="currentColor" stroke-width="1.5" x1="30" x2="480" y1="170" y2="170"></line>
+<!-- Y scale labels -->
+<text class="fill-outline font-code-mono text-[9px]" text-anchor="end" x="25" y="24">$600k</text>
+<text class="fill-outline font-code-mono text-[9px]" text-anchor="end" x="25" y="74">$400k</text>
+<text class="fill-outline font-code-mono text-[9px]" text-anchor="end" x="25" y="124">$200k</text>
+<text class="fill-outline font-code-mono text-[9px]" text-anchor="end" x="25" y="174">$0</text>
+<!-- Group 1: West Territory -->
+<rect class="fill-primary hover:opacity-90 cursor-pointer" height="138" rx="3" width="34" x="65" y="32"></rect>
+<rect class="fill-secondary hover:opacity-90 cursor-pointer" height="58" rx="3" width="34" x="103" y="112"></rect>
+<text class="fill-on-surface font-body-sm font-semibold text-[11px]" text-anchor="middle" x="101" y="188">West</text>
+<text class="fill-outline font-code-mono text-[9px]" text-anchor="middle" x="101" y="202">Margin: 35.8%</text>
+<!-- Group 2: Midwest Territory -->
+<rect class="fill-primary hover:opacity-90 cursor-pointer" height="105" rx="3" width="34" x="175" y="65"></rect>
+<rect class="fill-secondary hover:opacity-90 cursor-pointer" height="45" rx="3" width="34" x="213" y="125"></rect>
+<text class="fill-on-surface font-body-sm font-semibold text-[11px]" text-anchor="middle" x="211" y="188">Midwest</text>
+<text class="fill-outline font-code-mono text-[9px]" text-anchor="middle" x="211" y="202">Margin: 32.4%</text>
+<!-- Group 3: East Territory -->
+<rect class="fill-primary hover:opacity-90 cursor-pointer" height="72" rx="3" width="34" x="285" y="98"></rect>
+<rect class="fill-secondary hover:opacity-90 cursor-pointer" height="32" rx="3" width="34" x="323" y="138"></rect>
+<text class="fill-on-surface font-body-sm font-semibold text-[11px]" text-anchor="middle" x="321" y="188">East</text>
+<text class="fill-outline font-code-mono text-[9px]" text-anchor="middle" x="321" y="202">Margin: 31.0%</text>
+<!-- Group 4: South Territory -->
+<rect class="fill-primary hover:opacity-90 cursor-pointer" height="52" rx="3" width="34" x="395" y="118"></rect>
+<rect class="fill-secondary hover:opacity-90 cursor-pointer" height="22" rx="3" width="34" x="433" y="148"></rect>
+<text class="fill-on-surface font-body-sm font-semibold text-[11px]" text-anchor="middle" x="431" y="188">South</text>
+<text class="fill-outline font-code-mono text-[9px]" text-anchor="middle" x="431" y="202">Margin: 34.2%</text>
+</svg>
+</div>
+<div class="mt-space-md pt-space-xs flex items-center justify-between text-body-sm text-outline">
+<span>Highest ROI Market: <strong class="text-secondary font-semibold">West ($201,400 Profit)</strong></span>
+<button class="text-primary hover:underline font-label-md text-label-md">Audit Map Lineage</button>
+</div>
+</div>
+</section>
+<!-- Section 6: Detailed Transaction Records Table -->
+<section class="w-full px-space-xl pt-space-lg">
+<div class="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden flex flex-col">
+<!-- Table Header & Controls Strip -->
+<div class="p-space-lg flex flex-col md:flex-row md:items-center justify-between gap-space-md bg-surface-container-lowest">
+<div>
+<div class="flex items-center gap-space-sm">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Verified Transaction Registry</h2>
+<span class="px-2 py-0.5 rounded-full bg-secondary-fixed/30 text-on-secondary-fixed font-code-mono text-label-sm font-semibold">
+              Postgres Staged: 18,436 rows
+            </span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Granular raw sales records mapped to SKU cost profiles</p>
+</div>
+<div class="flex flex-wrap items-center gap-space-sm">
+<!-- Search in table -->
+<div class="relative w-64">
+<span class="material-symbols-outlined absolute left-2.5 top-1/2 -translate-y-1/2 text-outline text-body-md">search</span>
+<input class="w-full h-8 pl-8 pr-3 bg-surface-container-low rounded-lg text-body-sm font-body-sm text-on-surface placeholder:text-outline focus:outline-none focus:ring-1 focus:ring-primary" id="tableSearch" placeholder="Search ID, Retailer, SKU..." type="text"/>
+</div>
+<!-- Column Visibility Selector -->
+<button class="flex items-center gap-1 px-space-md py-1.5 rounded-lg bg-surface-container-low hover:bg-surface-container text-body-sm text-on-surface transition-colors font-medium">
+<span class="material-symbols-outlined text-body-md text-outline">view_column</span>
+<span>Columns (10)</span>
+</button>
+<!-- Export Table View -->
+<button class="flex items-center gap-1 px-space-md py-1.5 rounded-lg bg-surface-container-low hover:bg-surface-container text-body-sm text-on-surface transition-colors font-medium">
+<span class="material-symbols-outlined text-body-md text-outline">file_download</span>
+<span>CSV</span>
+</button>
+</div>
+</div>
+<!-- Responsive Table Container -->
+<div class="w-full overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low/70 text-outline font-label-sm text-label-sm uppercase tracking-wider">
+<th class="py-3 px-space-lg font-semibold cursor-pointer hover:text-on-surface">
+<div class="flex items-center gap-1">Transaction ID <span class="material-symbols-outlined text-[13px]">swap_vert</span></div>
+</th>
+<th class="py-3 px-space-md font-semibold cursor-pointer hover:text-on-surface">Sale Date</th>
+<th class="py-3 px-space-md font-semibold cursor-pointer hover:text-on-surface">Retailer Name</th>
+<th class="py-3 px-space-md font-semibold cursor-pointer hover:text-on-surface">Beverage Brand</th>
+<th class="py-3 px-space-md font-semibold cursor-pointer hover:text-on-surface">Region</th>
+<th class="py-3 px-space-md font-semibold text-right cursor-pointer hover:text-on-surface">Units Sold</th>
+<th class="py-3 px-space-md font-semibold text-right cursor-pointer hover:text-on-surface">Unit Price</th>
+<th class="py-3 px-space-md font-semibold text-right cursor-pointer hover:text-on-surface">Total Sales</th>
+<th class="py-3 px-space-md font-semibold text-right cursor-pointer hover:text-on-surface">Op. Profit</th>
+<th class="py-3 px-space-lg font-semibold text-right cursor-pointer hover:text-on-surface">Margin</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-surface-container text-body-sm font-body-sm text-on-surface" id="transactionBody">
+<!-- Row 1 -->
+<tr class="hover:bg-surface-container-low/50 transition-colors">
+<td class="py-3.5 px-space-lg font-code-mono font-medium text-primary">TR-90412</td>
+<td class="py-3.5 px-space-md font-code-mono text-outline">2024-07-02</td>
+<td class="py-3.5 px-space-md font-semibold">Walmart Supercenter</td>
+<td class="py-3.5 px-space-md">
+<span class="inline-flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-primary"></span>
+                  Nitro Cold Brew 12oz
+                </span>
+</td>
+<td class="py-3.5 px-space-md">
+<span class="px-2 py-0.5 rounded-full bg-surface-container font-label-sm text-label-sm font-medium">West</span>
+</td>
+<td class="py-3.5 px-space-md text-right font-code-mono">420</td>
+<td class="py-3.5 px-space-md text-right font-code-mono">$3.50</td>
+<td class="py-3.5 px-space-md text-right font-code-mono font-semibold">$1,470.00</td>
+<td class="py-3.5 px-space-md text-right font-code-mono text-secondary font-semibold">$588.00</td>
+<td class="py-3.5 px-space-lg text-right font-code-mono">
+<span class="px-2 py-0.5 rounded bg-secondary-fixed/20 text-on-secondary-fixed font-semibold">40.0%</span>
+</td>
+</tr>
+<!-- Row 2 -->
+<tr class="hover:bg-surface-container-low/50 transition-colors">
+<td class="py-3.5 px-space-lg font-code-mono font-medium text-primary">TR-90413</td>
+<td class="py-3.5 px-space-md font-code-mono text-outline">2024-07-02</td>
+<td class="py-3.5 px-space-md font-semibold">Costco Wholesale</td>
+<td class="py-3.5 px-space-md">
+<span class="inline-flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+                  ElectroHydrate 24pk
+                </span>
+</td>
+<td class="py-3.5 px-space-md">
+<span class="px-2 py-0.5 rounded-full bg-surface-container font-label-sm text-label-sm font-medium">Midwest</span>
+</td>
+<td class="py-3.5 px-space-md text-right font-code-mono">850</td>
+<td class="py-3.5 px-space-md text-right font-code-mono">$18.99</td>
+<td class="py-3.5 px-space-md text-right font-code-mono font-semibold">$16,141.50</td>
+<td class="py-3.5 px-space-md text-right font-code-mono text-secondary font-semibold">$5,165.28</td>
+<td class="py-3.5 px-space-lg text-right font-code-mono">
+<span class="px-2 py-0.5 rounded bg-secondary-fixed/20 text-on-secondary-fixed font-semibold">32.0%</span>
+</td>
+</tr>
+<!-- Row 3 -->
+<tr class="hover:bg-surface-container-low/50 transition-colors">
+<td class="py-3.5 px-space-lg font-code-mono font-medium text-primary">TR-90414</td>
+<td class="py-3.5 px-space-md font-code-mono text-outline">2024-07-03</td>
+<td class="py-3.5 px-space-md font-semibold">Target Corporation</td>
+<td class="py-3.5 px-space-md">
+<span class="inline-flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-primary-container"></span>
+                  Matcha Sparkling Can
+                </span>
+</td>
+<td class="py-3.5 px-space-md">
+<span class="px-2 py-0.5 rounded-full bg-surface-container font-label-sm text-label-sm font-medium">East</span>
+</td>
+<td class="py-3.5 px-space-md text-right font-code-mono">210</td>
+<td class="py-3.5 px-space-md text-right font-code-mono">$4.25</td>
+<td class="py-3.5 px-space-md text-right font-code-mono font-semibold">$892.50</td>
+<td class="py-3.5 px-space-md text-right font-code-mono text-secondary font-semibold">$339.15</td>
+<td class="py-3.5 px-space-lg text-right font-code-mono">
+<span class="px-2 py-0.5 rounded bg-secondary-fixed/20 text-on-secondary-fixed font-semibold">38.0%</span>
+</td>
+</tr>
+<!-- Row 4 -->
+<tr class="hover:bg-surface-container-low/50 transition-colors">
+<td class="py-3.5 px-space-lg font-code-mono font-medium text-primary">TR-90415</td>
+<td class="py-3.5 px-space-md font-code-mono text-outline">2024-07-03</td>
+<td class="py-3.5 px-space-md font-semibold">Whole Foods Market</td>
+<td class="py-3.5 px-space-md">
+<span class="inline-flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-secondary-container"></span>
+                  Organic Kombucha Raw
+                </span>
+</td>
+<td class="py-3.5 px-space-md">
+<span class="px-2 py-0.5 rounded-full bg-surface-container font-label-sm text-label-sm font-medium">West</span>
+</td>
+<td class="py-3.5 px-space-md text-right font-code-mono">310</td>
+<td class="py-3.5 px-space-md text-right font-code-mono">$4.80</td>
+<td class="py-3.5 px-space-md text-right font-code-mono font-semibold">$1,488.00</td>
+<td class="py-3.5 px-space-md text-right font-code-mono text-secondary font-semibold">$595.20</td>
+<td class="py-3.5 px-space-lg text-right font-code-mono">
+<span class="px-2 py-0.5 rounded bg-secondary-fixed/20 text-on-secondary-fixed font-semibold">40.0%</span>
+</td>
+</tr>
+<!-- Row 5 -->
+<tr class="hover:bg-surface-container-low/50 transition-colors">
+<td class="py-3.5 px-space-lg font-code-mono font-medium text-primary">TR-90416</td>
+<td class="py-3.5 px-space-md font-code-mono text-outline">2024-07-04</td>
+<td class="py-3.5 px-space-md font-semibold">Kroger Markets</td>
+<td class="py-3.5 px-space-md">
+<span class="inline-flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-tertiary-container"></span>
+                  Prebiotic Ginger Tonic
+                </span>
+</td>
+<td class="py-3.5 px-space-md">
+<span class="px-2 py-0.5 rounded-full bg-surface-container font-label-sm text-label-sm font-medium">South</span>
+</td>
+<td class="py-3.5 px-space-md text-right font-code-mono">180</td>
+<td class="py-3.5 px-space-md text-right font-code-mono">$3.99</td>
+<td class="py-3.5 px-space-md text-right font-code-mono font-semibold">$718.20</td>
+<td class="py-3.5 px-space-md text-right font-code-mono text-secondary font-semibold">$208.28</td>
+<td class="py-3.5 px-space-lg text-right font-code-mono">
+<span class="px-2 py-0.5 rounded bg-surface-container font-semibold text-outline">29.0%</span>
+</td>
+</tr>
+<!-- Row 6 -->
+<tr class="hover:bg-surface-container-low/50 transition-colors">
+<td class="py-3.5 px-space-lg font-code-mono font-medium text-primary">TR-90417</td>
+<td class="py-3.5 px-space-md font-code-mono text-outline">2024-07-04</td>
+<td class="py-3.5 px-space-md font-semibold">Albertsons Safeway</td>
+<td class="py-3.5 px-space-md">
+<span class="inline-flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-primary"></span>
+                  Nitro Cold Brew 12oz
+                </span>
+</td>
+<td class="py-3.5 px-space-md">
+<span class="px-2 py-0.5 rounded-full bg-surface-container font-label-sm text-label-sm font-medium">West</span>
+</td>
+<td class="py-3.5 px-space-md text-right font-code-mono">140</td>
+<td class="py-3.5 px-space-md text-right font-code-mono">$3.50</td>
+<td class="py-3.5 px-space-md text-right font-code-mono font-semibold">$490.00</td>
+<td class="py-3.5 px-space-md text-right font-code-mono text-secondary font-semibold">$196.00</td>
+<td class="py-3.5 px-space-lg text-right font-code-mono">
+<span class="px-2 py-0.5 rounded bg-secondary-fixed/20 text-on-secondary-fixed font-semibold">40.0%</span>
+</td>
+</tr>
+<!-- Row 7 -->
+<tr class="hover:bg-surface-container-low/50 transition-colors">
+<td class="py-3.5 px-space-lg font-code-mono font-medium text-primary">TR-90418</td>
+<td class="py-3.5 px-space-md font-code-mono text-outline">2024-07-05</td>
+<td class="py-3.5 px-space-md font-semibold">Costco Wholesale</td>
+<td class="py-3.5 px-space-md">
+<span class="inline-flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-primary"></span>
+                  Nitro Cold Brew 24pk
+                </span>
+</td>
+<td class="py-3.5 px-space-md">
+<span class="px-2 py-0.5 rounded-full bg-surface-container font-label-sm text-label-sm font-medium">Midwest</span>
+</td>
+<td class="py-3.5 px-space-md text-right font-code-mono">1,120</td>
+<td class="py-3.5 px-space-md text-right font-code-mono">$24.50</td>
+<td class="py-3.5 px-space-md text-right font-code-mono font-semibold">$27,440.00</td>
+<td class="py-3.5 px-space-md text-right font-code-mono text-secondary font-semibold">$9,604.00</td>
+<td class="py-3.5 px-space-lg text-right font-code-mono">
+<span class="px-2 py-0.5 rounded bg-secondary-fixed/20 text-on-secondary-fixed font-semibold">35.0%</span>
+</td>
+</tr>
+<!-- Row 8 -->
+<tr class="hover:bg-surface-container-low/50 transition-colors">
+<td class="py-3.5 px-space-lg font-code-mono font-medium text-primary">TR-90419</td>
+<td class="py-3.5 px-space-md font-code-mono text-outline">2024-07-05</td>
+<td class="py-3.5 px-space-md font-semibold">Walmart Supercenter</td>
+<td class="py-3.5 px-space-md">
+<span class="inline-flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+                  ElectroHydrate 12pk
+                </span>
+</td>
+<td class="py-3.5 px-space-md">
+<span class="px-2 py-0.5 rounded-full bg-surface-container font-label-sm text-label-sm font-medium">South</span>
+</td>
+<td class="py-3.5 px-space-md text-right font-code-mono">530</td>
+<td class="py-3.5 px-space-md text-right font-code-mono">$9.99</td>
+<td class="py-3.5 px-space-md text-right font-code-mono font-semibold">$5,294.70</td>
+<td class="py-3.5 px-space-md text-right font-code-mono text-secondary font-semibold">$1,641.36</td>
+<td class="py-3.5 px-space-lg text-right font-code-mono">
+<span class="px-2 py-0.5 rounded bg-secondary-fixed/20 text-on-secondary-fixed font-semibold">31.0%</span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Pagination Footer -->
+<div class="px-space-lg py-space-md bg-surface-container-lowest flex flex-col sm:flex-row items-center justify-between gap-space-sm border-t border-surface-container">
+<div class="flex items-center gap-space-sm font-body-sm text-body-sm text-outline">
+<span>Showing <strong class="text-on-surface">1 - 8</strong> of <strong class="text-on-surface">18,436</strong> records</span>
+<span class="text-outline-variant font-code-mono">|</span>
+<span>Page size:</span>
+<select class="bg-surface-container-low px-2 py-1 rounded text-body-sm text-on-surface font-medium focus:outline-none">
+<option>8 rows</option>
+<option>25 rows</option>
+<option>50 rows</option>
+<option>100 rows</option>
+</select>
+</div>
+<div class="flex items-center gap-1">
+<button class="px-3 py-1.5 rounded-lg bg-surface-container-low text-outline hover:text-on-surface hover:bg-surface-container disabled:opacity-40 transition-colors text-body-sm flex items-center" disabled="">
+<span class="material-symbols-outlined text-body-md">chevron_left</span>
+<span>Prev</span>
+</button>
+<button class="w-8 h-8 rounded-lg bg-primary text-on-primary font-semibold text-body-sm">1</button>
+<button class="w-8 h-8 rounded-lg text-on-surface hover:bg-surface-container-low font-semibold text-body-sm transition-colors">2</button>
+<button class="w-8 h-8 rounded-lg text-on-surface hover:bg-surface-container-low font-semibold text-body-sm transition-colors">3</button>
+<span class="px-1 text-outline font-code-mono">...</span>
+<button class="w-8 h-8 rounded-lg text-on-surface hover:bg-surface-container-low font-semibold text-body-sm transition-colors">2,305</button>
+<button class="px-3 py-1.5 rounded-lg bg-surface-container-low text-on-surface hover:bg-surface-container transition-colors text-body-sm flex items-center">
+<span>Next</span>
+<span class="material-symbols-outlined text-body-md">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+</section>
+<!-- Interactive Dashboard Script -->
+<script>
+    // Refresh button rotation micro-interaction
+    const refreshBtn = document.getElementById('refreshBtn');
+    const refreshIcon = document.getElementById('refreshIcon');
+    if (refreshBtn && refreshIcon) {
+      refreshBtn.addEventListener('click', () => {
+        refreshIcon.classList.add('animate-spin');
+        setTimeout(() => {
+          refreshIcon.classList.remove('animate-spin');
+        }, 800);
+      });
+    }
+
+    // Toggle AI Insights Banner
+    const aiToggleBtn = document.getElementById('aiToggleBtn');
+    const aiBanner = document.getElementById('aiBanner');
+    const dismissAiBanner = document.getElementById('dismissAiBanner');
+
+    if (aiToggleBtn && aiBanner) {
+      aiToggleBtn.addEventListener('click', () => {
+        if (aiBanner.classList.contains('hidden')) {
+          aiBanner.classList.remove('hidden');
+        } else {
+          aiBanner.classList.add('hidden');
+        }
+      });
+    }
+
+    if (dismissAiBanner && aiBanner) {
+      dismissAiBanner.addEventListener('click', () => {
+        aiBanner.classList.add('hidden');
+      });
+    }
+
+    // Simple table row search filter
+    const tableSearch = document.getElementById('tableSearch');
+    const transactionBody = document.getElementById('transactionBody');
+    if (tableSearch && transactionBody) {
+      tableSearch.addEventListener('input', (e) => {
+        const query = e.target.value.toLowerCase();
+        const rows = transactionBody.querySelectorAll('tr');
+        rows.forEach(row => {
+          const text = row.innerText.toLowerCase();
+          row.style.display = text.includes(query) ? '' : 'none';
+        });
+      });
+    }
+  </script>
+</div></main></div></body></html>

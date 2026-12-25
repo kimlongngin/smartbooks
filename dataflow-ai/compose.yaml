@@ -1,0 +1,86 @@
+name: dataflow-ai
+
+# Local development & demo stack.
+#   docker compose up -d postgres redis          -> infrastructure only (run apps with npm)
+#   docker compose --profile app up -d --build   -> full stack (api, worker, web)
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-sale_etl_db}
+      POSTGRES_USER: ${POSTGRES_USER:-root}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-root}
+      READER_PASSWORD: ${READER_PASSWORD:-reader_change_me}
+    ports:
+      - "${POSTGRES_HOST_PORT:-5440}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "${REDIS_HOST_PORT:-6380}:6379"
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    profiles: ["app"]
+    build: { context: ., dockerfile: docker/node.Dockerfile }
+    env_file: .env
+    environment: &container_env
+      DATABASE_URL: postgresql://${POSTGRES_USER:-root}:${POSTGRES_PASSWORD:-root}@postgres:5432/${POSTGRES_DB:-sale_etl_db}?schema=app
+      BUSINESS_DATABASE_URL: postgresql://${POSTGRES_USER:-root}:${POSTGRES_PASSWORD:-root}@postgres:5432/${POSTGRES_DB:-sale_etl_db}
+      READER_DATABASE_URL: postgresql://dataflow_reader:${READER_PASSWORD:-reader_change_me}@postgres:5432/${POSTGRES_DB:-sale_etl_db}
+      REDIS_URL: redis://redis:6379
+      UPLOAD_DIR: /data/uploads
+    command: ["sh", "-c", "npm run db:migrate && npm run db:seed"]
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  api:
+    profiles: ["app"]
+    build: { context: ., dockerfile: docker/node.Dockerfile }
+    env_file: .env
+    environment: *container_env
+    command: ["npm", "run", "start", "-w", "@dataflow/api"]
+    ports: ["${API_PORT:-4000}:4000"]
+    volumes: [uploads:/data/uploads]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+
+  worker:
+    profiles: ["app"]
+    build: { context: ., dockerfile: docker/node.Dockerfile }
+    env_file: .env
+    environment: *container_env
+    command: ["npm", "run", "start", "-w", "@dataflow/worker"]
+    volumes: [uploads:/data/uploads]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+
+  web:
+    profiles: ["app"]
+    build: { context: ., dockerfile: docker/web.Dockerfile }
+    ports: ["${WEB_PORT:-8088}:80"]
+    depends_on: [api]
+
+volumes:
+  pgdata:
+  redisdata:
+  uploads:

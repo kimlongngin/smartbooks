@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"primary-fixed":"#e2dfff","on-error":"#ffffff","surface-tint":"#4d44e3","on-secondary":"#ffffff","secondary-fixed-dim":"#6bd8cb","on-background":"#0d1c2f","surface-bright":"#f8f9ff","on-primary-fixed":"#0f0069","surface-variant":"#d5e3fd","surface-container":"#e6eeff","surface-container-lowest":"#ffffff","on-secondary-fixed-variant":"#005049","tertiary-fixed":"#dbe2f9","on-tertiary-container":"#d3dbf1","outline":"#777587","tertiary-fixed-dim":"#bfc6dc","error-container":"#ffdad6","primary-container":"#4f46e5","on-tertiary-fixed":"#141b2c","surface":"#f8f9ff","outline-variant":"#c7c4d8","background":"#f8f9ff","on-secondary-container":"#006f66","surface-container-low":"#eff4ff","on-secondary-fixed":"#00201d","secondary":"#006a61","error":"#ba1a1a","secondary-container":"#86f2e4","primary-fixed-dim":"#c3c0ff","inverse-primary":"#c3c0ff","inverse-on-surface":"#ebf1ff","surface-container-highest":"#d5e3fd","on-tertiary":"#ffffff","on-primary-container":"#dad7ff","surface-dim":"#ccdbf4","tertiary-container":"#586073","primary":"#3525cd","on-surface":"#0d1c2f","tertiary":"#41485a","surface-container-high":"#dde9ff","on-primary-fixed-variant":"#3323cc","secondary-fixed":"#89f5e7","on-error-container":"#93000a","on-primary":"#ffffff","on-surface-variant":"#464555","inverse-surface":"#233144","on-tertiary-fixed-variant":"#3f4759"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"space-xs":"0.25rem","space-lg":"1rem","gutter-dense":"0.5rem","gutter":"1rem","space-md":"0.75rem","space-sm":"0.5rem","margin":"1.5rem","space-xl":"1.5rem","margin-collapsed":"0.75rem"},"fontFamily":{"headline-sm":["Inter"],"code-mono":["JetBrains Mono"],"label-md":["Inter"],"body-sm":["Inter"],"metric-display":["Inter"],"headline-lg":["Inter"],"body-lg":["Inter"],"body-md":["Inter"],"headline-md":["Inter"],"headline-xl":["Inter"],"label-sm":["Inter"]},"fontSize":{"headline-sm":["16px",{"lineHeight":"24px","letterSpacing":"-0.005em","fontWeight":"600"}],"code-mono":["12px",{"lineHeight":"18px","fontWeight":"400"}],"label-md":["12px",{"lineHeight":"16px","letterSpacing":"0.04em","fontWeight":"600"}],"body-sm":["12px",{"lineHeight":"16px","fontWeight":"400"}],"metric-display":["28px",{"lineHeight":"32px","letterSpacing":"-0.02em","fontWeight":"700"}],"headline-lg":["24px",{"lineHeight":"32px","letterSpacing":"-0.015em","fontWeight":"600"}],"body-lg":["16px",{"lineHeight":"24px","fontWeight":"400"}],"body-md":["14px",{"lineHeight":"20px","fontWeight":"400"}],"headline-md":["20px",{"lineHeight":"28px","letterSpacing":"-0.01em","fontWeight":"600"}],"headline-xl":["32px",{"lineHeight":"40px","letterSpacing":"-0.02em","fontWeight":"700"}],"label-sm":["11px",{"lineHeight":"14px","letterSpacing":"0.02em","fontWeight":"500"}]}}}};</script></head><body class="bg-surface font-body-md text-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-screen w-72 bg-inverse-surface text-inverse-on-surface z-50 flex flex-col justify-between shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex flex-col flex-1 min-h-0"><div class="h-16 px-space-xl flex items-center justify-between bg-inverse-surface"><div class="flex items-center gap-space-sm"><div class="w-8 h-8 rounded-lg bg-primary-container flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[20px]">hub</span></div><div class="flex flex-col"><span class="font-headline-sm text-headline-sm text-surface-bright tracking-tight leading-none">DataFlow AI</span><span class="font-label-sm text-label-sm text-tertiary-fixed-dim uppercase tracking-wider mt-0.5">Admin Core</span></div></div><span class="px-space-xs py-0.5 rounded bg-primary text-on-primary font-label-sm text-label-sm">v3.4</span></div><div class="px-space-lg py-space-sm"><div class="bg-on-background/30 rounded-lg p-space-sm flex items-center justify-between"><div class="flex items-center gap-space-xs"><span class="w-2 h-2 rounded-full bg-secondary-fixed animate-pulse"></span><span class="font-label-sm text-label-sm text-tertiary-fixed font-code-mono text-code-mono">PROD-US-EAST</span></div><span class="font-label-sm text-label-sm text-secondary-fixed-dim font-code-mono text-code-mono">99.98%</span></div></div><div class="px-space-xl pt-space-sm pb-space-xs"><span class="font-label-sm text-label-sm uppercase tracking-wider text-outline-variant font-semibold">Console Navigation</span></div><nav class="flex-1 px-space-md space-y-1 overflow-y-auto" data-active-classes="bg-primary-container text-on-primary font-semibold shadow-sm"><a class="flex items-center px-space-md py-space-sm rounded-lg text-tertiary-fixed-dim hover:bg-tertiary-container hover:text-on-tertiary transition-colors" data-path="admin-overview" href="#"><span class="font-body-md text-body-md">Admin Overview</span></a><a class="flex items-center px-space-md py-space-sm rounded-lg text-tertiary-fixed-dim hover:bg-tertiary-container hover:text-on-tertiary transition-colors" data-path="user-management" href="#"><span class="font-body-md text-body-md">User Management</span></a><a class="flex items-center px-space-md py-space-sm rounded-lg text-tertiary-fixed-dim hover:bg-tertiary-container hover:text-on-tertiary transition-colors" data-path="dataset-management" href="#"><span class="font-body-md text-body-md">Dataset Management</span></a><a class="flex items-center px-space-md py-space-sm rounded-lg text-tertiary-fixed-dim hover:bg-tertiary-container hover:text-on-tertiary transition-colors" data-path="etl-pipeline-monitor" href="#"><span class="font-body-md text-body-md">ETL Pipeline Monitor</span></a><a class="flex items-center px-space-md py-space-sm rounded-lg text-tertiary-fixed-dim hover:bg-tertiary-container hover:text-on-tertiary transition-colors" data-path="database-schema" href="#"><span class="font-body-md text-body-md">Database Schema</span></a><a class="flex items-center px-space-md py-space-sm rounded-lg text-tertiary-fixed-dim hover:bg-tertiary-container hover:text-on-tertiary transition-colors" data-path="dashboard-management" href="#"><span class="font-body-md text-body-md">Dashboard Management</span></a><a class="flex items-center px-space-md py-space-sm rounded-lg text-tertiary-fixed-dim hover:bg-tertiary-container hover:text-on-tertiary transition-colors" data-path="dashboard-templates" href="#"><span class="font-body-md text-body-md">Dashboard Templates</span></a><a class="flex items-center px-space-md py-space-sm rounded-lg text-tertiary-fixed-dim hover:bg-tertiary-container hover:text-on-tertiary transition-colors" data-path="reports-and-logs" href="#"><span class="font-body-md text-body-md">Reports &amp; Logs</span></a><a class="flex items-center px-space-md py-space-sm rounded-lg text-tertiary-fixed-dim hover:bg-tertiary-container hover:text-on-tertiary transition-colors" data-path="system-settings" href="#"><span class="font-body-md text-body-md">System Settings</span></a><a class="flex items-center px-space-md py-space-sm rounded-lg text-tertiary-fixed-dim hover:bg-tertiary-container hover:text-on-tertiary transition-colors" data-path="system-settings-and-logs" href="#"><span class="font-body-md text-body-md">System Settings &amp; Logs</span></a></nav></div><div class="p-space-lg space-y-space-md bg-on-background/20"><div class="flex items-center justify-between px-space-sm py-space-xs rounded bg-inverse-surface"><div class="flex items-center gap-space-xs"><span class="w-2 h-2 rounded-full bg-secondary-fixed"></span><span class="font-label-sm text-label-sm text-tertiary-fixed font-code-mono text-code-mono">Cluster Telemetry</span></div><span class="font-label-sm text-label-sm text-secondary-fixed uppercase tracking-wider font-semibold">Active</span></div><button class="w-full flex items-center justify-center gap-space-sm py-space-sm px-space-md rounded-lg bg-tertiary text-on-tertiary hover:bg-tertiary-container hover:text-on-tertiary-container transition-colors text-body-sm font-body-sm font-medium" type="button"><span class="material-symbols-outlined text-[18px]">swap_horiz</span><span>Switch to User Portal</span></button></div></aside><div class="pl-72 flex flex-col min-h-screen"><header class="fixed top-0 left-72 right-0 h-16 bg-surface/85 backdrop-blur-xl z-40 shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="w-full h-16 px-space-xl flex items-center justify-between"><div class="flex items-center gap-space-lg"><div class="flex items-center gap-space-xs text-body-sm font-body-sm"><span class="text-on-surface-variant font-medium">DataFlow Admin Portal</span><span class="text-outline-variant font-code-mono text-code-mono">/</span><span class="text-on-surface font-semibold">System Operations</span></div><div class="hidden xl:flex items-center gap-space-xs px-space-sm py-1 rounded-full bg-surface-container-high text-body-sm font-body-sm text-on-surface"><span class="w-2 h-2 rounded-full bg-secondary"></span><span class="font-label-sm text-label-sm font-code-mono text-code-mono">Postgres Primary</span><span class="text-outline-variant">•</span><span class="font-label-sm text-label-sm text-secondary font-semibold">Healthy 99.98%</span><span class="text-outline-variant">•</span><span class="font-label-sm text-label-sm font-code-mono text-code-mono text-on-surface-variant">12ms</span></div></div><div class="flex items-center gap-space-md"><div class="relative hidden md:flex items-center"><span class="material-symbols-outlined absolute left-space-sm text-outline text-[18px]">search</span><input class="h-9 w-64 lg:w-80 pl-9 pr-14 rounded-lg bg-surface-container-lowest text-body-sm font-body-sm text-on-surface placeholder:text-outline focus:outline-none shadow-sm" placeholder="Search pipelines, tables, users..." readonly="" type="text"/><kbd class="absolute right-space-sm px-1.5 py-0.5 rounded bg-surface-container font-code-mono text-[10px] text-on-surface-variant shadow-sm">⌘K</kbd></div><div class="px-space-sm py-1 rounded bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm font-semibold tracking-wide">SYSTEM ADMINISTRATOR</div><div class="flex items-center gap-space-xs"><button aria-label="Documentation" class="w-9 h-9 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" type="button"><span class="material-symbols-outlined text-[20px]">menu_book</span></button><button aria-label="Notifications" class="relative w-9 h-9 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" type="button"><span class="material-symbols-outlined text-[20px]">notifications</span><span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-error ring-2 ring-surface"></span></button></div><div class="h-6 w-px bg-surface-container-highest"></div><div class="flex items-center gap-space-sm pl-space-xs"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><div class="hidden lg:flex flex-col text-left"><span class="font-headline-sm text-[13px] leading-tight text-on-surface font-semibold">Alex Morgan</span><span class="font-label-sm text-label-sm text-on-surface-variant leading-none">Principal Architect</span></div></div></div></div></header><main class="w-full pt-16 bg-surface"><div class="flex flex-col w-full">
+<!-- Top Command & Breadcrumb Context Bar -->
+<div class="px-space-xl py-space-md bg-surface-container-lowest shadow-sm flex flex-col gap-space-sm">
+<div class="flex flex-wrap items-center justify-between gap-space-md">
+<div class="flex items-center gap-space-xs text-body-sm font-body-sm">
+<span class="text-on-surface-variant font-medium">Admin Portal</span>
+<span class="text-outline-variant font-code-mono text-code-mono">/</span>
+<span class="text-on-surface-variant font-medium">Dataset Management</span>
+<span class="text-outline-variant font-code-mono text-code-mono">/</span>
+<span class="text-on-surface font-semibold flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-[18px] text-primary">account_tree</span>
+          AI Data Catalog &amp; Lineage Explorer
+        </span>
+</div>
+<!-- Action Buttons -->
+<div class="flex items-center gap-space-sm">
+<button class="h-9 px-space-md rounded-lg bg-surface-container-low text-on-surface hover:bg-surface-container font-label-md text-label-md flex items-center gap-space-xs transition-colors shadow-sm" id="btn-export-dag" type="button">
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant">download</span>
+          Export Lineage DAG (JSON/SVG)
+        </button>
+<button class="h-9 px-space-md rounded-lg bg-primary-fixed text-on-primary-fixed-variant hover:bg-primary-fixed-dim font-label-md text-label-md flex items-center gap-space-xs transition-colors shadow-sm" id="btn-ai-discovery" type="button">
+<span class="material-symbols-outlined text-[16px] text-primary">auto_awesome</span>
+          Re-run AI Discovery
+        </button>
+<button class="h-9 px-space-md rounded-lg bg-primary text-on-primary hover:bg-primary-container font-label-md text-label-md flex items-center gap-space-xs transition-colors shadow-sm" type="button">
+<span class="material-symbols-outlined text-[16px]">add_circle</span>
+          Register Data Asset
+        </button>
+</div>
+</div>
+<!-- Sub-status & Warehouse Link Line -->
+<div class="flex flex-wrap items-center justify-between pt-space-xs text-body-sm font-body-sm">
+<div class="flex items-center gap-space-md">
+<span class="flex items-center gap-space-xs font-code-mono text-code-mono text-[11px] px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse"></span>
+          GRAPH v2.8 LIVE
+        </span>
+<span class="text-on-surface-variant text-[12px] flex items-center gap-1 font-body-sm">
+<span class="material-symbols-outlined text-[15px] text-outline">sync</span>
+          Sync: 45s ago
+        </span>
+<span class="text-outline-variant">•</span>
+<div class="flex items-center gap-1.5 text-on-surface font-code-mono text-[11px]">
+<span class="material-symbols-outlined text-[15px] text-primary">database</span>
+<span>dw.beverage_sales</span>
+<span class="text-outline-variant font-sans">+</span>
+<span class="material-symbols-outlined text-[15px] text-secondary">cloud_done</span>
+<span>s3://lakehouse-tier0-prod</span>
+</div>
+</div>
+<div class="flex items-center gap-space-xs">
+<span class="font-label-sm text-label-sm text-secondary uppercase font-semibold">Postgres Primary</span>
+<span class="text-outline-variant">•</span>
+<span class="font-code-mono text-[11px] text-on-surface-variant">Replication Latency: 14ms</span>
+</div>
+</div>
+</div>
+<!-- Telemetry Metric Row -->
+<div class="px-space-xl py-space-md grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-md">
+<!-- Stat 1 -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant">Cataloged Entities</span>
+<span class="material-symbols-outlined text-primary text-[20px]">table_chart</span>
+</div>
+<div class="my-space-xs">
+<div class="font-metric-display text-metric-display text-on-surface">42</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">Tables, Views &amp; Partitions</div>
+</div>
+<div class="flex items-center gap-1.5 text-[11px] font-code-mono text-on-surface-variant pt-1">
+<span class="px-1.5 py-0.5 rounded bg-surface-container text-primary font-semibold">18 Raw</span>
+<span class="px-1.5 py-0.5 rounded bg-surface-container text-secondary font-semibold">8 Dims</span>
+<span class="px-1.5 py-0.5 rounded bg-surface-container text-tertiary font-semibold">4 Facts</span>
+<span class="px-1.5 py-0.5 rounded bg-surface-container text-on-surface-variant font-semibold">12 Views</span>
+</div>
+</div>
+<!-- Stat 2 -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant">Lineage Depth</span>
+<span class="material-symbols-outlined text-secondary text-[20px]">hub</span>
+</div>
+<div class="my-space-xs">
+<div class="font-metric-display text-metric-display text-on-surface">6 <span class="font-body-md text-body-md text-on-surface-variant font-normal">Tiers</span></div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">Source File to BI Visual Canvas</div>
+</div>
+<div class="flex items-center gap-1 text-[11px] font-code-mono text-on-surface-variant pt-1 truncate">
+<span class="text-secondary font-medium">S3 File</span>
+<span>→</span>
+<span>Worker</span>
+<span>→</span>
+<span class="text-primary font-semibold">Fact</span>
+<span>→</span>
+<span>Marts</span>
+<span>→</span>
+<span class="text-secondary-fixed-dim">BI</span>
+</div>
+</div>
+<!-- Stat 3 -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant">AI Metadata Coverage</span>
+<span class="material-symbols-outlined text-primary text-[20px]">psychology</span>
+</div>
+<div class="my-space-xs flex items-baseline gap-space-xs">
+<div class="font-metric-display text-metric-display text-primary">98.4%</div>
+<span class="px-1.5 py-0.5 rounded bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm font-bold">+2.1% w/w</span>
+</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant pt-1 flex items-center justify-between">
+<span>PII Auto-Masked &amp; Classified</span>
+<span class="font-code-mono text-primary font-semibold">1,492 cols</span>
+</div>
+</div>
+<!-- Stat 4 -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant">Schema Drift Status</span>
+<span class="material-symbols-outlined text-secondary text-[20px]">verified</span>
+</div>
+<div class="my-space-xs">
+<div class="font-metric-display text-metric-display text-secondary">0 <span class="font-body-md text-body-md text-on-surface-variant font-normal">Drifts</span></div>
+<div class="font-body-sm text-body-sm text-secondary font-medium">All 42 contracts strictly verified</div>
+</div>
+<div class="flex items-center justify-between text-[11px] font-code-mono text-on-surface-variant pt-1">
+<span>Auto-Audit Pipeline: Active</span>
+<span class="text-secondary font-semibold">PASSED</span>
+</div>
+</div>
+</div>
+<!-- Filter & Asset Search Strip -->
+<div class="px-space-xl py-space-sm flex flex-wrap items-center justify-between gap-space-md">
+<div class="flex flex-wrap items-center gap-space-sm">
+<div class="relative flex items-center">
+<span class="material-symbols-outlined absolute left-3 text-outline text-[18px]">search</span>
+<input class="h-9 w-72 lg:w-96 pl-9 pr-4 rounded-lg bg-surface-container-lowest text-body-sm font-body-sm text-on-surface placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-primary shadow-sm" id="catalog-search-input" placeholder="Search tables, columns, semantic tags, metrics..." type="text"/>
+</div>
+<!-- Layer Filters -->
+<div class="flex items-center rounded-lg bg-surface-container p-0.5 shadow-sm">
+<button class="px-3 py-1 text-label-sm font-label-sm rounded-md bg-surface-container-lowest text-on-surface font-semibold shadow-xs" type="button">All Tiers</button>
+<button class="px-3 py-1 text-label-sm font-label-sm rounded-md text-on-surface-variant hover:text-on-surface" type="button">Bronze / Raw</button>
+<button class="px-3 py-1 text-label-sm font-label-sm rounded-md text-on-surface-variant hover:text-on-surface" type="button">Silver / Star</button>
+<button class="px-3 py-1 text-label-sm font-label-sm rounded-md text-on-surface-variant hover:text-on-surface" type="button">Gold / Marts</button>
+</div>
+<!-- Classification Dropdown -->
+<div class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container-lowest text-body-sm font-body-sm text-on-surface shadow-sm cursor-pointer hover:bg-surface-container-low">
+<span class="material-symbols-outlined text-[16px] text-outline">verified_user</span>
+<span>Class: <strong>PII &amp; Financial</strong></span>
+<span class="material-symbols-outlined text-[16px] text-outline">arrow_drop_down</span>
+</div>
+</div>
+<!-- Graph Mode Controls -->
+<div class="flex items-center gap-space-sm">
+<div class="flex items-center rounded-lg bg-surface-container p-0.5 shadow-sm">
+<button class="px-3 py-1 text-label-sm font-label-sm rounded-md bg-surface-container-lowest text-primary font-semibold shadow-xs flex items-center gap-1" id="btn-mode-table" type="button">
+<span class="material-symbols-outlined text-[14px]">grid_view</span>
+          Table Level
+        </button>
+<button class="px-3 py-1 text-label-sm font-label-sm rounded-md text-on-surface-variant hover:text-on-surface flex items-center gap-1" id="btn-mode-col" type="button">
+<span class="material-symbols-outlined text-[14px]">table_rows</span>
+          Column / Field
+        </button>
+</div>
+<button class="h-9 px-3 rounded-lg bg-surface-container-lowest hover:bg-surface-container-low text-on-surface text-label-md font-label-md flex items-center gap-1.5 shadow-sm" id="btn-impact-toggle" type="button">
+<span class="material-symbols-outlined text-[16px] text-error">target</span>
+<span>Impact Simulation</span>
+</button>
+</div>
+</div>
+<!-- Interactive Lineage Canvas Section -->
+<div class="px-space-xl py-space-sm">
+<div class="relative w-full rounded-2xl bg-surface-container-low overflow-hidden shadow-sm flex flex-col" style="min-height: 520px;">
+<!-- Canvas Controls Header Overlay -->
+<div class="absolute top-4 left-4 z-20 flex items-center gap-2">
+<div class="flex items-center bg-surface-container-lowest/90 backdrop-blur-md px-3 py-1.5 rounded-xl shadow-md gap-2">
+<span class="w-2.5 h-2.5 rounded-full bg-secondary animate-pulse"></span>
+<span class="font-headline-sm text-[13px] text-on-surface font-semibold">Active Lineage View:</span>
+<span class="font-code-mono text-code-mono text-primary font-medium">dw.beverage_sales.fact_sales_transactions</span>
+</div>
+<span class="px-2.5 py-1 rounded-lg bg-surface-container-lowest/80 backdrop-blur-sm text-[11px] font-label-sm text-on-surface-variant shadow-xs">
+          Upstream: 3 nodes • Downstream: 6 nodes
+        </span>
+</div>
+<!-- Zoom & Pan Floating Controls -->
+<div class="absolute top-4 right-4 z-20 flex flex-col gap-1.5">
+<div class="flex flex-col bg-surface-container-lowest/90 backdrop-blur-md rounded-xl p-1 shadow-md">
+<button class="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-on-surface" id="btn-zoom-in" title="Zoom In">
+<span class="material-symbols-outlined text-[18px]">add</span>
+</button>
+<button class="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-on-surface" id="btn-zoom-out" title="Zoom Out">
+<span class="material-symbols-outlined text-[18px]">remove</span>
+</button>
+<button class="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-on-surface" id="btn-zoom-fit" title="Fit to Screen">
+<span class="material-symbols-outlined text-[18px]">fit_screen</span>
+</button>
+<button class="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-on-surface" id="btn-center-focus" title="Center Focus">
+<span class="material-symbols-outlined text-[18px]">filter_center_focus</span>
+</button>
+</div>
+</div>
+<!-- Main Visual DAG Graph Viewport -->
+<div class="relative w-full h-[520px] overflow-auto select-none p-6 pt-16 flex items-center justify-between min-w-[1140px]" id="dag-container">
+<!-- Connecting SVG Paths Overlay -->
+<svg class="absolute inset-0 w-full h-full pointer-events-none z-0" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<lineargradient id="gradient-flow-primary" x1="0%" x2="100%" y1="0%" y2="0%">
+<stop offset="0%" stop-color="#3525cd" stop-opacity="0.3"></stop>
+<stop offset="100%" stop-color="#4f46e5" stop-opacity="0.9"></stop>
+</lineargradient>
+<lineargradient id="gradient-flow-teal" x1="0%" x2="100%" y1="0%" y2="0%">
+<stop offset="0%" stop-color="#006a61" stop-opacity="0.4"></stop>
+<stop offset="100%" stop-color="#006f66" stop-opacity="0.85"></stop>
+</lineargradient>
+<filter height="140%" id="glow-indigo" width="140%" x="-20%" y="-20%">
+<fedropshadow dx="0" dy="0" flood-color="#4f46e5" flood-opacity="0.4" stddeviation="3"></fedropshadow>
+</filter>
+</defs>
+<!-- Path 1: S3 File -> Spark Worker -->
+<path class="text-outline-variant" d="M 230 140 C 270 140, 270 200, 310 200" fill="none" stroke="currentColor" stroke-dasharray="4,4" stroke-width="2"></path>
+<!-- Path 2: POS Feed -> Spark Worker -->
+<path class="text-outline-variant" d="M 230 260 C 270 260, 270 200, 310 200" fill="none" stroke="currentColor" stroke-dasharray="4,4" stroke-width="2"></path>
+<!-- Path 3: Spark Worker -> Dim Retailers -->
+<path d="M 480 200 C 520 200, 520 120, 560 120" fill="none" opacity="0.6" stroke="#4f46e5" stroke-width="2.5"></path>
+<!-- Path 4: Spark Worker -> Fact Sales (Active Highlight) -->
+<path d="M 480 200 C 520 200, 520 250, 560 250" fill="none" filter="url(#glow-indigo)" stroke="url(#gradient-flow-primary)" stroke-width="3"></path>
+<circle cx="520" cy="225" fill="#4f46e5" r="3.5">
+<animate attributename="opacity" dur="2s" repeatcount="indefinite" values="0.3;1;0.3"></animate>
+</circle>
+<!-- Path 5: Fact Sales -> MV Daily Revenue -->
+<path d="M 780 250 C 810 250, 810 160, 840 160" fill="none" opacity="0.8" stroke="#006a61" stroke-width="2.5"></path>
+<!-- Path 6: Fact Sales -> Agg Margin Q3 -->
+<path d="M 780 250 C 810 250, 810 320, 840 320" fill="none" opacity="0.8" stroke="#006a61" stroke-width="2.5"></path>
+<!-- Path 7: MV Daily Revenue -> Executive Dashboard -->
+<path d="M 1030 160 C 1060 160, 1060 180, 1090 180" fill="none" stroke="#4f46e5" stroke-width="2.5"></path>
+<!-- Path 8: Agg Margin Q3 -> Inventory Risk Monitor -->
+<path d="M 1030 320 C 1060 320, 1060 290, 1090 290" fill="none" stroke="#4f46e5" stroke-width="2.5"></path>
+</svg>
+<!-- COLUMN 1: TIER 1 - RAW SOURCE INGEST -->
+<div class="relative z-10 flex flex-col gap-6 w-56">
+<div class="text-[10px] font-label-sm uppercase tracking-wider text-on-surface-variant font-bold px-1 flex items-center gap-1">
+<span class="w-2 h-2 rounded-full bg-outline"></span>
+            Tier 1 • Raw Ingestion
+          </div>
+<!-- Node: S3 Raw File -->
+<div class="group bg-surface-container-lowest rounded-xl p-3.5 shadow-sm hover:shadow-md transition-all cursor-pointer">
+<div class="flex items-center justify-between mb-1.5">
+<span class="px-1.5 py-0.5 rounded bg-secondary-fixed text-on-secondary-fixed font-code-mono text-[10px] font-semibold">S3 TIER-0</span>
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+</div>
+<div class="font-headline-sm text-[13px] text-on-surface font-semibold truncate flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-outline">description</span>
+              Q3_Sales.xlsx
+            </div>
+<div class="font-code-mono text-[11px] text-on-surface-variant mt-1">#BAT-98432 (18.4K rows)</div>
+<div class="mt-2 pt-2 flex items-center justify-between text-[11px] text-on-surface-variant">
+<span>S3 Lake Bucket</span>
+<span class="text-secondary font-medium">99.8% Sync</span>
+</div>
+</div>
+<!-- Node: SFTP POS Logs -->
+<div class="group bg-surface-container-lowest rounded-xl p-3.5 shadow-sm hover:shadow-md transition-all cursor-pointer">
+<div class="flex items-center justify-between mb-1.5">
+<span class="px-1.5 py-0.5 rounded bg-surface-container text-on-surface-variant font-code-mono text-[10px] font-semibold">SFTP POS</span>
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+</div>
+<div class="font-headline-sm text-[13px] text-on-surface font-semibold truncate flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-outline">receipt_long</span>
+              POS_Raw_Logs.csv
+            </div>
+<div class="font-code-mono text-[11px] text-on-surface-variant mt-1">Stream (142K events/h)</div>
+<div class="mt-2 pt-2 flex items-center justify-between text-[11px] text-on-surface-variant">
+<span>Hourly Batch</span>
+<span class="text-secondary font-medium">Healthy</span>
+</div>
+</div>
+</div>
+<!-- COLUMN 2: TIER 2 - PIPELINE TRANSFORMATION -->
+<div class="relative z-10 flex flex-col gap-6 w-52 justify-center">
+<div class="text-[10px] font-label-sm uppercase tracking-wider text-on-surface-variant font-bold px-1 flex items-center gap-1">
+<span class="w-2 h-2 rounded-full bg-primary-fixed-dim"></span>
+            Tier 2 • Worker DAG
+          </div>
+<!-- Node: Spark Ingest Worker DAG -->
+<div class="group bg-surface-container-lowest rounded-xl p-3.5 shadow-sm hover:shadow-md transition-all cursor-pointer">
+<div class="flex items-center justify-between mb-1.5">
+<span class="px-2 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed font-code-mono text-[10px] font-bold">SPARK #4492</span>
+<span class="material-symbols-outlined text-primary text-[16px] animate-spin">refresh</span>
+</div>
+<div class="font-headline-sm text-[13px] text-on-surface font-semibold flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-primary">precision_manufacturing</span>
+              ETL Cleansing
+            </div>
+<div class="font-code-mono text-[11px] text-on-surface-variant mt-1">Python Filter &amp; Quarantine</div>
+<div class="mt-2 pt-2 flex items-center justify-between text-[11px] text-on-surface-variant">
+<span class="text-secondary font-semibold">45k rows/s</span>
+<span>120ms Lat</span>
+</div>
+</div>
+</div>
+<!-- COLUMN 3: TIER 3 - STAR SCHEMA (CENTER ACTIVE) -->
+<div class="relative z-10 flex flex-col gap-5 w-60">
+<div class="text-[10px] font-label-sm uppercase tracking-wider text-primary font-bold px-1 flex items-center gap-1">
+<span class="w-2 h-2 rounded-full bg-primary"></span>
+            Tier 3 • Star Schema Warehouse
+          </div>
+<!-- Dimension Node -->
+<div class="group bg-surface-container-lowest rounded-xl p-3 shadow-sm hover:shadow-md transition-all cursor-pointer">
+<div class="flex items-center justify-between mb-1">
+<span class="px-1.5 py-0.5 rounded bg-surface-container text-on-surface-variant font-code-mono text-[10px] font-semibold">DIMENSION</span>
+<span class="text-[11px] font-code-mono text-on-surface-variant">420 rows</span>
+</div>
+<div class="font-headline-sm text-[12px] text-on-surface font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px] text-secondary">domain</span>
+              dim_retailers
+            </div>
+</div>
+<!-- PRIMARY ACTIVE SELECTED NODE: fact_sales_transactions -->
+<div class="bg-surface-container-lowest rounded-xl p-4 shadow-xl ring-2 ring-primary relative cursor-pointer scale-105 transition-all" id="node-fact-sales">
+<div class="absolute -top-2.5 right-3 px-2 py-0.5 rounded-full bg-primary text-on-primary font-label-sm text-[10px] font-bold shadow-sm uppercase tracking-wider">
+              Selected Asset
+            </div>
+<div class="flex items-center justify-between mb-2">
+<span class="px-2 py-0.5 rounded bg-primary-fixed text-on-primary-fixed font-code-mono text-[10px] font-bold">FACT TABLE</span>
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+</div>
+<div class="font-headline-sm text-[14px] text-on-surface font-bold flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[18px] text-primary">table_chart</span>
+              fact_sales_transactions
+            </div>
+<div class="font-code-mono text-[11px] text-on-surface-variant mt-1">dw.beverage_sales</div>
+<div class="mt-3 pt-2 bg-surface-container-low rounded-lg p-2 flex items-center justify-between text-[11px]">
+<div>
+<span class="text-on-surface-variant block text-[10px]">Volume</span>
+<span class="font-code-mono font-bold text-on-surface">1,248,390</span>
+</div>
+<div class="text-right">
+<span class="text-on-surface-variant block text-[10px]">Partitions</span>
+<span class="font-code-mono font-bold text-primary">Daily (90d)</span>
+</div>
+</div>
+</div>
+<!-- Another Dimension -->
+<div class="group bg-surface-container-lowest rounded-xl p-3 shadow-sm hover:shadow-md transition-all cursor-pointer">
+<div class="flex items-center justify-between mb-1">
+<span class="px-1.5 py-0.5 rounded bg-surface-container text-on-surface-variant font-code-mono text-[10px] font-semibold">DIMENSION</span>
+<span class="text-[11px] font-code-mono text-on-surface-variant">1,250 SKUs</span>
+</div>
+<div class="font-headline-sm text-[12px] text-on-surface font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px] text-secondary">category</span>
+              dim_products
+            </div>
+</div>
+</div>
+<!-- COLUMN 4: TIER 4 - AGGREGATIONS & MARTS -->
+<div class="relative z-10 flex flex-col gap-6 w-56">
+<div class="text-[10px] font-label-sm uppercase tracking-wider text-on-surface-variant font-bold px-1 flex items-center gap-1">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+            Tier 4 • Aggregate Marts
+          </div>
+<!-- Node: MV Daily Regional -->
+<div class="group bg-surface-container-lowest rounded-xl p-3.5 shadow-sm hover:shadow-md transition-all cursor-pointer">
+<div class="flex items-center justify-between mb-1.5">
+<span class="px-1.5 py-0.5 rounded bg-secondary-fixed text-on-secondary-fixed font-code-mono text-[10px] font-semibold">MATERIALIZED</span>
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+</div>
+<div class="font-headline-sm text-[13px] text-on-surface font-semibold truncate flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-secondary">layers</span>
+              mv_daily_regional_revenue
+            </div>
+<div class="font-code-mono text-[11px] text-on-surface-variant mt-1">365 daily rows • 28ms</div>
+<div class="mt-2 pt-2 flex items-center justify-between text-[11px] text-on-surface-variant">
+<span>Refresh: 04:15 UTC</span>
+<span class="text-secondary font-medium">Ready</span>
+</div>
+</div>
+<!-- Node: Agg Margins Q3 -->
+<div class="group bg-surface-container-lowest rounded-xl p-3.5 shadow-sm hover:shadow-md transition-all cursor-pointer">
+<div class="flex items-center justify-between mb-1.5">
+<span class="px-1.5 py-0.5 rounded bg-surface-container text-on-surface-variant font-code-mono text-[10px] font-semibold">AGGREGATION</span>
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+</div>
+<div class="font-headline-sm text-[13px] text-on-surface font-semibold truncate flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-secondary">calculate</span>
+              agg_retailer_margins_q3
+            </div>
+<div class="font-code-mono text-[11px] text-on-surface-variant mt-1">84 retailers • weekly sum</div>
+<div class="mt-2 pt-2 flex items-center justify-between text-[11px] text-on-surface-variant">
+<span>Auto-Incremental</span>
+<span class="text-secondary font-medium">Live</span>
+</div>
+</div>
+</div>
+<!-- COLUMN 5: TIER 5 - DOWNSTREAM CONSUMPTION -->
+<div class="relative z-10 flex flex-col gap-6 w-56">
+<div class="text-[10px] font-label-sm uppercase tracking-wider text-on-surface-variant font-bold px-1 flex items-center gap-1">
+<span class="w-2 h-2 rounded-full bg-primary"></span>
+            Tier 5 • BI Consumers
+          </div>
+<!-- Node: Exec Sales & Profit BI -->
+<div class="group bg-surface-container-lowest rounded-xl p-3.5 shadow-sm hover:shadow-md transition-all cursor-pointer">
+<div class="flex items-center justify-between mb-1.5">
+<span class="px-1.5 py-0.5 rounded bg-primary-fixed text-on-primary-fixed font-code-mono text-[10px] font-bold">POWER BI / APP</span>
+<span class="material-symbols-outlined text-[14px] text-secondary">check_circle</span>
+</div>
+<div class="font-headline-sm text-[13px] text-on-surface font-semibold truncate flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-primary">insights</span>
+              Executive Sales &amp; Profit
+            </div>
+<div class="font-code-mono text-[11px] text-on-surface-variant mt-1">42 Daily Active Viewers</div>
+<div class="mt-2 pt-2 flex items-center justify-between text-[11px] text-on-surface-variant">
+<span>Direct Lake Query</span>
+<span class="text-primary font-medium">Synced</span>
+</div>
+</div>
+<!-- Node: Store Inventory Risk Monitor -->
+<div class="group bg-surface-container-lowest rounded-xl p-3.5 shadow-sm hover:shadow-md transition-all cursor-pointer">
+<div class="flex items-center justify-between mb-1.5">
+<span class="px-1.5 py-0.5 rounded bg-surface-container text-on-surface-variant font-code-mono text-[10px] font-semibold">METABASE</span>
+<span class="material-symbols-outlined text-[14px] text-secondary">check_circle</span>
+</div>
+<div class="font-headline-sm text-[13px] text-on-surface font-semibold truncate flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-tertiary">monitoring</span>
+              Store Inventory Risk
+            </div>
+<div class="font-code-mono text-[11px] text-on-surface-variant mt-1">Trigger: Out-of-Stock Alert</div>
+<div class="mt-2 pt-2 flex items-center justify-between text-[11px] text-on-surface-variant">
+<span>Webhook Active</span>
+<span class="text-secondary font-medium">Ready</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Minimap Thumbnail Overlay (Bottom-Right) -->
+<div class="absolute bottom-4 right-4 z-20 w-44 h-24 rounded-lg bg-surface-container-lowest/90 backdrop-blur-md p-1.5 shadow-md hidden md:flex flex-col justify-between">
+<div class="flex items-center justify-between text-[9px] font-label-sm uppercase tracking-wider text-outline">
+<span>Minimap</span>
+<span class="font-code-mono">1:12</span>
+</div>
+<div class="relative w-full h-16 bg-surface-container rounded flex items-center justify-around px-1 overflow-hidden">
+<div class="w-1.5 h-6 bg-outline-variant rounded-xs"></div>
+<div class="w-1.5 h-4 bg-primary-fixed-dim rounded-xs"></div>
+<!-- Viewport active box indicator -->
+<div class="w-8 h-10 border border-primary bg-primary/10 rounded flex items-center justify-center">
+<div class="w-2.5 h-4 bg-primary rounded-xs"></div>
+</div>
+<div class="w-1.5 h-6 bg-secondary-fixed rounded-xs"></div>
+<div class="w-1.5 h-5 bg-primary-fixed rounded-xs"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- Asset Detail & Semantic Inspector (Split Lower Panel) -->
+<div class="px-space-xl py-space-md grid grid-cols-1 xl:grid-cols-3 gap-space-lg">
+<!-- Left 2 Cols: Column Catalog & AI Semantic Metadata Table -->
+<div class="xl:col-span-2 bg-surface-container-lowest rounded-2xl p-space-lg shadow-sm flex flex-col gap-space-md">
+<!-- Inspector Header -->
+<div class="flex flex-wrap items-start justify-between gap-space-sm pb-space-sm">
+<div>
+<div class="flex items-center gap-space-xs">
+<span class="px-2 py-0.5 rounded bg-primary-fixed text-on-primary-fixed font-code-mono text-[11px] font-bold">PARTITIONED FACT</span>
+<span class="font-headline-md text-headline-md text-on-surface font-semibold">dw.beverage_sales.fact_sales_transactions</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1 max-w-2xl">
+            Core transactional sales telemetry recording SKU gross sales, unit volume, store references, and AI calculated margin attributes.
+          </p>
+</div>
+<div class="flex items-center gap-space-sm">
+<div class="flex items-center gap-1 text-[12px] font-code-mono text-on-surface-variant px-3 py-1.5 rounded-lg bg-surface-container-low">
+<span class="material-symbols-outlined text-[16px] text-outline">storage</span>
+<span>Size: <strong>412 MB</strong></span>
+</div>
+<div class="flex items-center gap-1 text-[12px] font-code-mono text-on-surface-variant px-3 py-1.5 rounded-lg bg-surface-container-low">
+<span class="material-symbols-outlined text-[16px] text-secondary">schedule</span>
+<span>SLA: <strong>04:00 UTC</strong></span>
+</div>
+</div>
+</div>
+<!-- Tab Strip for Selected Asset -->
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-md">
+<button class="pb-2 font-label-md text-label-md text-primary font-bold shadow-[inset_0_-2px_0_0_currentColor]" type="button">
+            Schema &amp; AI Semantics (6)
+          </button>
+<button class="pb-2 font-label-md text-label-md text-on-surface-variant hover:text-on-surface" type="button">
+            Data Quality Rules (12)
+          </button>
+<button class="pb-2 font-label-md text-label-md text-on-surface-variant hover:text-on-surface" type="button">
+            Sample Preview (100 rows)
+          </button>
+<button class="pb-2 font-label-md text-label-md text-on-surface-variant hover:text-on-surface" type="button">
+            Partition Matrix
+          </button>
+</div>
+<div class="flex items-center gap-1 text-[11px] font-code-mono text-primary font-semibold">
+<span class="material-symbols-outlined text-[14px]">auto_awesome</span>
+          AI Classification: 100% confidence
+        </div>
+</div>
+<!-- Columns & Semantics Table -->
+<div class="overflow-x-auto">
+<table class="w-full text-left">
+<thead>
+<tr class="bg-surface-container-low text-[11px] font-label-sm uppercase tracking-wider text-on-surface-variant">
+<th class="py-2.5 px-3 rounded-l-lg">Column Name</th>
+<th class="py-2.5 px-3">Data Type</th>
+<th class="py-2.5 px-3">Constraint</th>
+<th class="py-2.5 px-3">AI Semantic Tag / Term</th>
+<th class="py-2.5 px-3">Quality &amp; Masking</th>
+<th class="py-2.5 px-3 rounded-r-lg text-right">Downstream Deps</th>
+</tr>
+</thead>
+<tbody class="font-body-sm text-body-sm text-on-surface">
+<!-- Row 1: transaction_id -->
+<tr class="hover:bg-surface-container-low/60 transition-colors">
+<td class="py-3 px-3 font-code-mono text-[13px] font-semibold text-primary flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[15px] text-primary">key</span>
+                transaction_id
+              </td>
+<td class="py-3 px-3 font-code-mono text-[12px] text-on-surface-variant">UUID</td>
+<td class="py-3 px-3">
+<span class="px-2 py-0.5 rounded bg-primary-fixed text-on-primary-fixed font-code-mono text-[11px] font-semibold">PRIMARY KEY</span>
+</td>
+<td class="py-3 px-3">
+<span class="px-2 py-0.5 rounded bg-surface-container text-on-surface font-body-sm text-[12px] font-medium flex items-center gap-1 w-max">
+<span class="material-symbols-outlined text-[13px] text-primary">fingerprint</span>
+                  Unique System ID
+                </span>
+</td>
+<td class="py-3 px-3">
+<span class="px-2 py-0.5 rounded bg-secondary-fixed text-on-secondary-fixed font-code-mono text-[11px] font-semibold">Non-null 100%</span>
+</td>
+<td class="py-3 px-3 text-right font-code-mono text-on-surface-variant">5 views</td>
+</tr>
+<!-- Row 2: sale_date -->
+<tr class="hover:bg-surface-container-low/60 transition-colors">
+<td class="py-3 px-3 font-code-mono text-[13px] font-semibold text-on-surface flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[15px] text-outline">calendar_today</span>
+                sale_date
+              </td>
+<td class="py-3 px-3 font-code-mono text-[12px] text-on-surface-variant">TIMESTAMP WITH TZ</td>
+<td class="py-3 px-3">
+<span class="px-2 py-0.5 rounded bg-secondary-fixed-dim text-on-secondary-fixed-variant font-code-mono text-[11px] font-semibold">PARTITION KEY</span>
+</td>
+<td class="py-3 px-3">
+<span class="px-2 py-0.5 rounded bg-surface-container text-on-surface font-body-sm text-[12px] font-medium flex items-center gap-1 w-max">
+<span class="material-symbols-outlined text-[13px] text-secondary">schedule</span>
+                  Event Transaction Date
+                </span>
+</td>
+<td class="py-3 px-3">
+<span class="px-2 py-0.5 rounded bg-surface-container text-on-surface-variant font-code-mono text-[11px]">UTC Normalized</span>
+</td>
+<td class="py-3 px-3 text-right font-code-mono text-on-surface-variant">8 views</td>
+</tr>
+<!-- Row 3: retailer_id -->
+<tr class="hover:bg-surface-container-low/60 transition-colors">
+<td class="py-3 px-3 font-code-mono text-[13px] font-semibold text-on-surface flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[15px] text-outline">link</span>
+                retailer_id
+              </td>
+<td class="py-3 px-3 font-code-mono text-[12px] text-on-surface-variant">VARCHAR(64)</td>
+<td class="py-3 px-3">
+<span class="px-2 py-0.5 rounded bg-surface-container text-on-surface-variant font-code-mono text-[11px]">FK → dim_retailers</span>
+</td>
+<td class="py-3 px-3">
+<span class="px-2 py-0.5 rounded bg-surface-container text-on-surface font-body-sm text-[12px] font-medium flex items-center gap-1 w-max">
+<span class="material-symbols-outlined text-[13px] text-outline">storefront</span>
+                  Retail Store Entity
+                </span>
+</td>
+<td class="py-3 px-3">
+<span class="px-2 py-0.5 rounded bg-error-container text-on-error-container font-code-mono text-[11px] font-semibold">14 Anomalies Isolated</span>
+</td>
+<td class="py-3 px-3 text-right font-code-mono text-on-surface-variant">3 views</td>
+</tr>
+<!-- Row 4: customer_email_hash -->
+<tr class="hover:bg-surface-container-low/60 transition-colors">
+<td class="py-3 px-3 font-code-mono text-[13px] font-semibold text-on-surface flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[15px] text-error">lock</span>
+                customer_email_hash
+              </td>
+<td class="py-3 px-3 font-code-mono text-[12px] text-on-surface-variant">VARCHAR(128)</td>
+<td class="py-3 px-3">
+<span class="px-2 py-0.5 rounded bg-surface-container text-on-surface-variant font-code-mono text-[11px]">OPTIONAL</span>
+</td>
+<td class="py-3 px-3">
+<span class="px-2 py-0.5 rounded bg-error-container text-on-error-container font-body-sm text-[12px] font-medium flex items-center gap-1 w-max">
+<span class="material-symbols-outlined text-[13px]">shield</span>
+                  PII Protected Identifier
+                </span>
+</td>
+<td class="py-3 px-3">
+<span class="px-2 py-0.5 rounded bg-surface-container text-on-surface font-code-mono text-[11px] font-semibold">SHA-256 Masked</span>
+</td>
+<td class="py-3 px-3 text-right font-code-mono text-on-surface-variant">1 view</td>
+</tr>
+<!-- Row 5: total_sales -->
+<tr class="hover:bg-surface-container-low/60 transition-colors">
+<td class="py-3 px-3 font-code-mono text-[13px] font-semibold text-secondary flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[15px] text-secondary">payments</span>
+                total_sales
+              </td>
+<td class="py-3 px-3 font-code-mono text-[12px] text-on-surface-variant">NUMERIC(14,2)</td>
+<td class="py-3 px-3">
+<span class="px-2 py-0.5 rounded bg-secondary-fixed text-on-secondary-fixed font-code-mono text-[11px] font-semibold">ADDITIVE</span>
+</td>
+<td class="py-3 px-3">
+<span class="px-2 py-0.5 rounded bg-surface-container text-on-surface font-body-sm text-[12px] font-medium flex items-center gap-1 w-max">
+<span class="material-symbols-outlined text-[13px] text-secondary">attach_money</span>
+                  Gross Revenue (USD)
+                </span>
+</td>
+<td class="py-3 px-3">
+<span class="px-2 py-0.5 rounded bg-surface-container text-on-surface font-code-mono text-[11px]">Bounds: $10 - $25,000</span>
+</td>
+<td class="py-3 px-3 text-right font-code-mono text-on-surface-variant">12 views</td>
+</tr>
+<!-- Row 6: operating_profit -->
+<tr class="bg-primary-fixed/20 hover:bg-primary-fixed/30 transition-colors" id="row-operating-profit">
+<td class="py-3 px-3 font-code-mono text-[13px] font-bold text-primary flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[15px] text-primary">function</span>
+                operating_profit
+              </td>
+<td class="py-3 px-3 font-code-mono text-[12px] text-on-surface-variant">NUMERIC(14,2)</td>
+<td class="py-3 px-3">
+<span class="px-2 py-0.5 rounded bg-primary-fixed text-on-primary-fixed font-code-mono text-[11px] font-bold">DERIVED MEASURE</span>
+</td>
+<td class="py-3 px-3">
+<span class="px-2 py-0.5 rounded bg-surface-container text-on-surface font-body-sm text-[12px] font-medium flex items-center gap-1 w-max">
+<span class="material-symbols-outlined text-[13px] text-primary">trending_up</span>
+                  Net Operating Margin
+                </span>
+</td>
+<td class="py-3 px-3">
+<span class="px-2 py-0.5 rounded bg-primary-fixed text-on-primary-fixed font-code-mono text-[11px] font-bold">(total_sales - cogs)</span>
+</td>
+<td class="py-3 px-3 text-right font-code-mono text-primary font-bold">9 views</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<!-- Right 1 Col: Upstream & Downstream Impact Analysis Drawer -->
+<div class="bg-surface-container-lowest rounded-2xl p-space-lg shadow-sm flex flex-col justify-between gap-space-md">
+<div>
+<div class="flex items-center justify-between pb-space-sm">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-[20px] text-primary">device_hub</span>
+<span class="font-headline-sm text-headline-sm text-on-surface font-semibold">Impact Analysis</span>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-code-mono text-[11px] font-semibold">0 BREAKING</span>
+</div>
+<!-- Simulation Banner -->
+<div class="p-3.5 rounded-xl bg-surface-container-low mb-space-md">
+<div class="flex items-center justify-between mb-1.5">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface font-bold">Simulate Schema Change</span>
+<span class="material-symbols-outlined text-[16px] text-outline">help</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-3">
+            Simulate if definition for <strong class="text-primary font-code-mono">operating_profit</strong> is altered or column is deprecated.
+          </p>
+<button class="w-full py-2 px-3 rounded-lg bg-primary text-on-primary hover:bg-primary-container font-label-md text-label-md flex items-center justify-center gap-1.5 transition-colors shadow-sm" id="btn-run-sim" type="button">
+<span class="material-symbols-outlined text-[16px]">play_arrow</span>
+            Run Impact Simulation
+          </button>
+</div>
+<!-- Upstream Lineage Block -->
+<div class="space-y-space-xs mb-space-md">
+<div class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-bold flex items-center justify-between">
+<span>Direct Upstream Sources</span>
+<span class="font-code-mono text-primary text-[11px]">3 Roots</span>
+</div>
+<div class="p-2.5 rounded-lg bg-surface-container flex items-center justify-between text-body-sm font-body-sm">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-outline">description</span>
+<span class="font-code-mono text-[12px] text-on-surface">Q3_Global_Beverage_Sales.xlsx</span>
+</div>
+<span class="text-[11px] text-on-surface-variant">S3 Lake</span>
+</div>
+<div class="p-2.5 rounded-lg bg-surface-container flex items-center justify-between text-body-sm font-body-sm">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-outline">cloud_sync</span>
+<span class="font-code-mono text-[12px] text-on-surface">Distributor_POS_Raw_Logs</span>
+</div>
+<span class="text-[11px] text-on-surface-variant">SFTP</span>
+</div>
+<div class="p-2.5 rounded-lg bg-surface-container flex items-center justify-between text-body-sm font-body-sm">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-primary">smart_toy</span>
+<span class="font-code-mono text-[12px] text-on-surface">ETL Worker #88 (Python Clean)</span>
+</div>
+<span class="text-[11px] text-secondary font-medium">Auto-Run</span>
+</div>
+</div>
+<!-- Downstream Dependents Block -->
+<div class="space-y-space-xs">
+<div class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-bold flex items-center justify-between">
+<span>Downstream Dependents</span>
+<span class="font-code-mono text-secondary text-[11px]">9 Assets</span>
+</div>
+<div class="grid grid-cols-2 gap-2 text-body-sm font-body-sm">
+<div class="p-2.5 rounded-lg bg-surface-container flex flex-col justify-between">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant">BI Dashboards</span>
+<div class="flex items-baseline gap-1 mt-1">
+<span class="font-headline-sm text-headline-sm text-on-surface font-bold">3</span>
+<span class="text-[11px] text-on-surface-variant">Active</span>
+</div>
+</div>
+<div class="p-2.5 rounded-lg bg-surface-container flex flex-col justify-between">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant">Email Reports</span>
+<div class="flex items-baseline gap-1 mt-1">
+<span class="font-headline-sm text-headline-sm text-on-surface font-bold">2</span>
+<span class="text-[11px] text-on-surface-variant">Scheduled</span>
+</div>
+</div>
+<div class="p-2.5 rounded-lg bg-surface-container col-span-2 flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-secondary">layers</span>
+<span class="font-body-sm text-[12px] text-on-surface">Materialized Views &amp; Marts</span>
+</div>
+<span class="font-code-mono text-[12px] text-on-surface font-bold">4 Views</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Quick Action Footer in Drawer -->
+<div class="pt-space-sm flex items-center justify-between text-body-sm font-body-sm">
+<a class="text-primary hover:underline font-label-md text-label-md flex items-center gap-1" href="#">
+<span>View Full Lineage Tree</span>
+<span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+</a>
+<span class="font-code-mono text-[11px] text-on-surface-variant">Graph Engine v2.8</span>
+</div>
+</div>
+</div>
+<!-- Interactive Feedback Toast (Hidden by default) -->
+<div class="fixed bottom-6 right-6 z-50 bg-inverse-surface text-inverse-on-surface px-4 py-3 rounded-xl shadow-xl flex items-center gap-3 transition-all duration-300 translate-y-24 opacity-0 pointer-events-none" id="sim-toast">
+<span class="material-symbols-outlined text-secondary text-[20px]">check_circle</span>
+<div class="flex flex-col">
+<span class="font-headline-sm text-[13px] font-semibold text-inverse-on-surface">Impact Simulation Complete</span>
+<span class="font-body-sm text-[11px] text-tertiary-fixed-dim">Modifying 'operating_profit' affects 2 BI Dashboards &amp; 1 MV.</span>
+</div>
+</div>
+<script>
+    (function initLineageExplorer() {
+      // Zoom & Pan simulation
+      const dagContainer = document.getElementById('dag-container');
+      let currentScale = 1.0;
+
+      const btnZoomIn = document.getElementById('btn-zoom-in');
+      const btnZoomOut = document.getElementById('btn-zoom-out');
+      const btnZoomFit = document.getElementById('btn-zoom-fit');
+      const btnCenterFocus = document.getElementById('btn-center-focus');
+      const nodeFactSales = document.getElementById('node-fact-sales');
+
+      if (btnZoomIn && dagContainer) {
+        btnZoomIn.addEventListener('click', () => {
+          if (currentScale < 1.4) {
+            currentScale += 0.1;
+            dagContainer.style.transform = `scale(${currentScale})`;
+            dagContainer.style.transformOrigin = 'center center';
+            dagContainer.style.transition = 'transform 0.2s ease-out';
+          }
+        });
+      }
+
+      if (btnZoomOut && dagContainer) {
+        btnZoomOut.addEventListener('click', () => {
+          if (currentScale > 0.8) {
+            currentScale -= 0.1;
+            dagContainer.style.transform = `scale(${currentScale})`;
+            dagContainer.style.transformOrigin = 'center center';
+            dagContainer.style.transition = 'transform 0.2s ease-out';
+          }
+        });
+      }
+
+      if (btnZoomFit && dagContainer) {
+        btnZoomFit.addEventListener('click', () => {
+          currentScale = 1.0;
+          dagContainer.style.transform = 'scale(1)';
+          dagContainer.scrollTo({ left: 160, behavior: 'smooth' });
+        });
+      }
+
+      if (btnCenterFocus && nodeFactSales) {
+        btnCenterFocus.addEventListener('click', () => {
+          nodeFactSales.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'center' });
+          nodeFactSales.classList.add('ring-4');
+          setTimeout(() => {
+            nodeFactSales.classList.remove('ring-4');
+          }, 800);
+        });
+      }
+
+      // Simulation Toast Trigger
+      const btnRunSim = document.getElementById('btn-run-sim');
+      const btnImpactToggle = document.getElementById('btn-impact-toggle');
+      const simToast = document.getElementById('sim-toast');
+      const rowOperatingProfit = document.getElementById('row-operating-profit');
+
+      function triggerSimulationAlert() {
+        if (!simToast) return;
+        simToast.classList.remove('translate-y-24', 'opacity-0', 'pointer-events-none');
+        simToast.classList.add('translate-y-0', 'opacity-100');
+
+        if (rowOperatingProfit) {
+          rowOperatingProfit.classList.add('ring-2', 'ring-primary');
+        }
+
+        setTimeout(() => {
+          simToast.classList.add('translate-y-24', 'opacity-0', 'pointer-events-none');
+          simToast.classList.remove('translate-y-0', 'opacity-100');
+          if (rowOperatingProfit) {
+            rowOperatingProfit.classList.remove('ring-2', 'ring-primary');
+          }
+        }, 4000);
+      }
+
+      if (btnRunSim) {
+        btnRunSim.addEventListener('click', triggerSimulationAlert);
+      }
+      if (btnImpactToggle) {
+        btnImpactToggle.addEventListener('click', triggerSimulationAlert);
+      }
+
+      // Mode toggling
+      const btnModeTable = document.getElementById('btn-mode-table');
+      const btnModeCol = document.getElementById('btn-mode-col');
+
+      if (btnModeTable && btnModeCol) {
+        btnModeCol.addEventListener('click', () => {
+          btnModeCol.classList.add('bg-surface-container-lowest', 'text-primary', 'font-semibold', 'shadow-xs');
+          btnModeCol.classList.remove('text-on-surface-variant');
+          btnModeTable.classList.remove('bg-surface-container-lowest', 'text-primary', 'font-semibold', 'shadow-xs');
+          btnModeTable.classList.add('text-on-surface-variant');
+        });
+
+        btnModeTable.addEventListener('click', () => {
+          btnModeTable.classList.add('bg-surface-container-lowest', 'text-primary', 'font-semibold', 'shadow-xs');
+          btnModeTable.classList.remove('text-on-surface-variant');
+          btnModeCol.classList.remove('bg-surface-container-lowest', 'text-primary', 'font-semibold', 'shadow-xs');
+          btnModeCol.classList.add('text-on-surface-variant');
+        });
+      }
+
+      // Live search filter input
+      const searchInput = document.getElementById('catalog-search-input');
+      if (searchInput) {
+        searchInput.addEventListener('input', (e) => {
+          const val = e.target.value.toLowerCase().trim();
+          const tableRows = document.querySelectorAll('tbody tr');
+          tableRows.forEach(row => {
+            const text = row.textContent.toLowerCase();
+            if (!val || text.includes(val)) {
+              row.style.display = '';
+            } else {
+              row.style.display = 'none';
+            }
+          });
+        });
+      }
+
+      // AI Discovery button animation
+      const btnAiDiscovery = document.getElementById('btn-ai-discovery');
+      if (btnAiDiscovery) {
+        btnAiDiscovery.addEventListener('click', () => {
+          const originalText = btnAiDiscovery.innerHTML;
+          btnAiDiscovery.innerHTML = `<span class="material-symbols-outlined text-[16px] animate-spin">refresh</span> Discovering metadata...`;
+          setTimeout(() => {
+            btnAiDiscovery.innerHTML = `<span class="material-symbols-outlined text-[16px] text-secondary">check</span> 42 Entities Updated`;
+            setTimeout(() => {
+              btnAiDiscovery.innerHTML = originalText;
+            }, 2000);
+          }, 1200);
+        });
+      }
+    })();
+  </script>
+</div></main></div></body></html>

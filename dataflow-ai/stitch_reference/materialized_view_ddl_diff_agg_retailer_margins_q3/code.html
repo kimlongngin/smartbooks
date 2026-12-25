@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"primary-fixed":"#e2dfff","on-error":"#ffffff","surface-tint":"#4d44e3","on-secondary":"#ffffff","secondary-fixed-dim":"#6bd8cb","on-background":"#0d1c2f","surface-bright":"#f8f9ff","on-primary-fixed":"#0f0069","surface-variant":"#d5e3fd","surface-container":"#e6eeff","surface-container-lowest":"#ffffff","on-secondary-fixed-variant":"#005049","tertiary-fixed":"#dbe2f9","on-tertiary-container":"#d3dbf1","outline":"#777587","tertiary-fixed-dim":"#bfc6dc","error-container":"#ffdad6","primary-container":"#4f46e5","on-tertiary-fixed":"#141b2c","surface":"#f8f9ff","outline-variant":"#c7c4d8","background":"#f8f9ff","on-secondary-container":"#006f66","surface-container-low":"#eff4ff","on-secondary-fixed":"#00201d","secondary":"#006a61","error":"#ba1a1a","secondary-container":"#86f2e4","primary-fixed-dim":"#c3c0ff","inverse-primary":"#c3c0ff","inverse-on-surface":"#ebf1ff","surface-container-highest":"#d5e3fd","on-tertiary":"#ffffff","on-primary-container":"#dad7ff","surface-dim":"#ccdbf4","tertiary-container":"#586073","primary":"#3525cd","on-surface":"#0d1c2f","tertiary":"#41485a","surface-container-high":"#dde9ff","on-primary-fixed-variant":"#3323cc","secondary-fixed":"#89f5e7","on-error-container":"#93000a","on-primary":"#ffffff","on-surface-variant":"#464555","inverse-surface":"#233144","on-tertiary-fixed-variant":"#3f4759"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"space-xs":"0.25rem","space-lg":"1rem","gutter-dense":"0.5rem","gutter":"1rem","space-md":"0.75rem","space-sm":"0.5rem","margin":"1.5rem","space-xl":"1.5rem","margin-collapsed":"0.75rem"},"fontFamily":{"headline-sm":["Inter"],"code-mono":["JetBrains Mono"],"label-md":["Inter"],"body-sm":["Inter"],"metric-display":["Inter"],"headline-lg":["Inter"],"body-lg":["Inter"],"body-md":["Inter"],"headline-md":["Inter"],"headline-xl":["Inter"],"label-sm":["Inter"]},"fontSize":{"headline-sm":["16px",{"lineHeight":"24px","letterSpacing":"-0.005em","fontWeight":"600"}],"code-mono":["12px",{"lineHeight":"18px","fontWeight":"400"}],"label-md":["12px",{"lineHeight":"16px","letterSpacing":"0.04em","fontWeight":"600"}],"body-sm":["12px",{"lineHeight":"16px","fontWeight":"400"}],"metric-display":["28px",{"lineHeight":"32px","letterSpacing":"-0.02em","fontWeight":"700"}],"headline-lg":["24px",{"lineHeight":"32px","letterSpacing":"-0.015em","fontWeight":"600"}],"body-lg":["16px",{"lineHeight":"24px","fontWeight":"400"}],"body-md":["14px",{"lineHeight":"20px","fontWeight":"400"}],"headline-md":["20px",{"lineHeight":"28px","letterSpacing":"-0.01em","fontWeight":"600"}],"headline-xl":["32px",{"lineHeight":"40px","letterSpacing":"-0.02em","fontWeight":"700"}],"label-sm":["11px",{"lineHeight":"14px","letterSpacing":"0.02em","fontWeight":"500"}]}}}};</script></head><body class="bg-surface font-body-md text-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-screen w-72 bg-inverse-surface text-inverse-on-surface z-50 flex flex-col justify-between shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex flex-col flex-1 min-h-0"><div class="h-16 px-space-xl flex items-center justify-between bg-inverse-surface"><div class="flex items-center gap-space-sm"><div class="w-8 h-8 rounded-lg bg-primary-container flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[20px]">hub</span></div><div class="flex flex-col"><span class="font-headline-sm text-headline-sm text-surface-bright tracking-tight leading-none">DataFlow AI</span><span class="font-label-sm text-label-sm text-tertiary-fixed-dim uppercase tracking-wider mt-0.5">Admin Core</span></div></div><span class="px-space-xs py-0.5 rounded bg-primary text-on-primary font-label-sm text-label-sm">v3.4</span></div><div class="px-space-lg py-space-sm"><div class="bg-on-background/30 rounded-lg p-space-sm flex items-center justify-between"><div class="flex items-center gap-space-xs"><span class="w-2 h-2 rounded-full bg-secondary-fixed animate-pulse"></span><span class="font-label-sm text-label-sm text-tertiary-fixed font-code-mono text-code-mono">PROD-US-EAST</span></div><span class="font-label-sm text-label-sm text-secondary-fixed-dim font-code-mono text-code-mono">99.98%</span></div></div><div class="px-space-xl pt-space-sm pb-space-xs"><span class="font-label-sm text-label-sm uppercase tracking-wider text-outline-variant font-semibold">Console Navigation</span></div><nav class="flex-1 px-space-md space-y-1 overflow-y-auto" data-active-classes="bg-primary-container text-on-primary font-semibold shadow-sm"><a class="flex items-center px-space-md py-space-sm rounded-lg text-tertiary-fixed-dim hover:bg-tertiary-container hover:text-on-tertiary transition-colors" data-path="admin-overview" href="#"><span class="font-body-md text-body-md">Admin Overview</span></a><a class="flex items-center px-space-md py-space-sm rounded-lg text-tertiary-fixed-dim hover:bg-tertiary-container hover:text-on-tertiary transition-colors" data-path="user-management" href="#"><span class="font-body-md text-body-md">User Management</span></a><a class="flex items-center px-space-md py-space-sm rounded-lg text-tertiary-fixed-dim hover:bg-tertiary-container hover:text-on-tertiary transition-colors" data-path="dataset-management" href="#"><span class="font-body-md text-body-md">Dataset Management</span></a><a class="flex items-center px-space-md py-space-sm rounded-lg text-tertiary-fixed-dim hover:bg-tertiary-container hover:text-on-tertiary transition-colors" data-path="etl-pipeline-monitor" href="#"><span class="font-body-md text-body-md">ETL Pipeline Monitor</span></a><a class="flex items-center px-space-md py-space-sm rounded-lg text-tertiary-fixed-dim hover:bg-tertiary-container hover:text-on-tertiary transition-colors" data-path="database-schema" href="#"><span class="font-body-md text-body-md">Database Schema</span></a><a class="flex items-center px-space-md py-space-sm rounded-lg text-tertiary-fixed-dim hover:bg-tertiary-container hover:text-on-tertiary transition-colors" data-path="dashboard-management" href="#"><span class="font-body-md text-body-md">Dashboard Management</span></a><a class="flex items-center px-space-md py-space-sm rounded-lg text-tertiary-fixed-dim hover:bg-tertiary-container hover:text-on-tertiary transition-colors" data-path="dashboard-templates" href="#"><span class="font-body-md text-body-md">Dashboard Templates</span></a><a class="flex items-center px-space-md py-space-sm rounded-lg text-tertiary-fixed-dim hover:bg-tertiary-container hover:text-on-tertiary transition-colors" data-path="reports-and-logs" href="#"><span class="font-body-md text-body-md">Reports &amp; Logs</span></a><a class="flex items-center px-space-md py-space-sm rounded-lg text-tertiary-fixed-dim hover:bg-tertiary-container hover:text-on-tertiary transition-colors" data-path="system-settings" href="#"><span class="font-body-md text-body-md">System Settings</span></a><a class="flex items-center px-space-md py-space-sm rounded-lg text-tertiary-fixed-dim hover:bg-tertiary-container hover:text-on-tertiary transition-colors" data-path="system-settings-and-logs" href="#"><span class="font-body-md text-body-md">System Settings &amp; Logs</span></a></nav></div><div class="p-space-lg space-y-space-md bg-on-background/20"><div class="flex items-center justify-between px-space-sm py-space-xs rounded bg-inverse-surface"><div class="flex items-center gap-space-xs"><span class="w-2 h-2 rounded-full bg-secondary-fixed"></span><span class="font-label-sm text-label-sm text-tertiary-fixed font-code-mono text-code-mono">Cluster Telemetry</span></div><span class="font-label-sm text-label-sm text-secondary-fixed uppercase tracking-wider font-semibold">Active</span></div><button class="w-full flex items-center justify-center gap-space-sm py-space-sm px-space-md rounded-lg bg-tertiary text-on-tertiary hover:bg-tertiary-container hover:text-on-tertiary-container transition-colors text-body-sm font-body-sm font-medium" type="button"><span class="material-symbols-outlined text-[18px]">swap_horiz</span><span>Switch to User Portal</span></button></div></aside><div class="pl-72 flex flex-col min-h-screen"><header class="fixed top-0 left-72 right-0 h-16 bg-surface/85 backdrop-blur-xl z-40 shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="w-full h-16 px-space-xl flex items-center justify-between"><div class="flex items-center gap-space-lg"><div class="flex items-center gap-space-xs text-body-sm font-body-sm"><span class="text-on-surface-variant font-medium">DataFlow Admin Portal</span><span class="text-outline-variant font-code-mono text-code-mono">/</span><span class="text-on-surface font-semibold">System Operations</span></div><div class="hidden xl:flex items-center gap-space-xs px-space-sm py-1 rounded-full bg-surface-container-high text-body-sm font-body-sm text-on-surface"><span class="w-2 h-2 rounded-full bg-secondary"></span><span class="font-label-sm text-label-sm font-code-mono text-code-mono">Postgres Primary</span><span class="text-outline-variant">•</span><span class="font-label-sm text-label-sm text-secondary font-semibold">Healthy 99.98%</span><span class="text-outline-variant">•</span><span class="font-label-sm text-label-sm font-code-mono text-code-mono text-on-surface-variant">12ms</span></div></div><div class="flex items-center gap-space-md"><div class="relative hidden md:flex items-center"><span class="material-symbols-outlined absolute left-space-sm text-outline text-[18px]">search</span><input class="h-9 w-64 lg:w-80 pl-9 pr-14 rounded-lg bg-surface-container-lowest text-body-sm font-body-sm text-on-surface placeholder:text-outline focus:outline-none shadow-sm" placeholder="Search pipelines, tables, users..." readonly="" type="text"/><kbd class="absolute right-space-sm px-1.5 py-0.5 rounded bg-surface-container font-code-mono text-[10px] text-on-surface-variant shadow-sm">⌘K</kbd></div><div class="px-space-sm py-1 rounded bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm font-semibold tracking-wide">SYSTEM ADMINISTRATOR</div><div class="flex items-center gap-space-xs"><button aria-label="Documentation" class="w-9 h-9 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" type="button"><span class="material-symbols-outlined text-[20px]">menu_book</span></button><button aria-label="Notifications" class="relative w-9 h-9 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" type="button"><span class="material-symbols-outlined text-[20px]">notifications</span><span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-error ring-2 ring-surface"></span></button></div><div class="h-6 w-px bg-surface-container-highest"></div><div class="flex items-center gap-space-sm pl-space-xs"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><div class="hidden lg:flex flex-col text-left"><span class="font-headline-sm text-[13px] leading-tight text-on-surface font-semibold">Alex Morgan</span><span class="font-label-sm text-label-sm text-on-surface-variant leading-none">Principal Architect</span></div></div></div></div></header><main class="w-full pt-16 bg-surface"><div class="flex flex-col w-full">
+<!-- Sub-Header & Breadcrumb Bar -->
+<div class="bg-surface-container-lowest px-space-xl py-space-md shadow-sm">
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center gap-space-xs text-body-sm font-body-sm text-on-surface-variant flex-wrap">
+<a class="hover:text-primary transition-colors" href="#">Admin Portal</a>
+<span class="text-outline-variant font-code-mono text-code-mono">/</span>
+<a class="hover:text-primary transition-colors" href="#">Dataset Management</a>
+<span class="text-outline-variant font-code-mono text-code-mono">/</span>
+<a class="hover:text-primary transition-colors" href="#">Schema Migration Simulation (<span class="font-code-mono text-code-mono text-primary font-medium">#SIM-8041</span>)</a>
+<span class="text-outline-variant font-code-mono text-code-mono">/</span>
+<a class="hover:text-primary transition-colors" href="#">Materialized View Inspector</a>
+<span class="text-outline-variant font-code-mono text-code-mono">/</span>
+<span class="font-code-mono text-code-mono font-semibold text-on-surface">agg_retailer_margins_q3</span>
+</div>
+<div class="flex flex-col xl:flex-row xl:items-center justify-between gap-space-md pt-space-xs">
+<div class="flex flex-col sm:flex-row sm:items-center gap-space-sm sm:gap-space-md flex-wrap">
+<div class="flex items-center gap-space-sm">
+<span class="w-2.5 h-2.5 rounded-full bg-error animate-ping"></span>
+<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">Materialized View AST &amp; Concurrent Refresh Inspector</h1>
+</div>
+<div class="flex items-center gap-space-xs flex-wrap">
+<span class="px-space-xs py-0.5 rounded bg-error-container text-on-error-container font-label-sm text-label-sm font-semibold tracking-wide flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">error</span>
+              CRITICAL BREAKING CHANGE - QUERY DEPENDENCY INVALIDATED
+            </span>
+<span class="px-space-xs py-0.5 rounded bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm font-semibold tracking-wide flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">auto_fix_high</span>
+              AI Auto-Remediated Zero-Downtime Swap Ready (100% confidence)
+            </span>
+</div>
+</div>
+<div class="flex items-center gap-space-xs sm:gap-space-sm flex-wrap">
+<button class="px-space-sm py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-body-sm text-body-sm font-medium flex items-center gap-space-xs transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">arrow_back</span>
+<span>Back to DAG (#SIM-8041)</span>
+</button>
+<button class="px-space-sm py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-body-sm text-body-sm font-medium flex items-center gap-space-xs transition-colors" id="btn-top-dryrun" type="button">
+<span class="material-symbols-outlined text-[16px]">play_circle</span>
+<span>Dry-Run Atomic Swap</span>
+</button>
+<button class="px-space-sm py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-body-sm text-body-sm font-medium flex items-center gap-space-xs transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">download</span>
+<span>Export DDL Diff</span>
+</button>
+<button class="px-space-md py-1.5 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-body-sm text-body-sm font-medium shadow-sm flex items-center gap-space-xs transition-all" onclick="document.getElementById('confirmation-modal').classList.remove('hidden')" type="button">
+<span class="material-symbols-outlined text-[16px]">swap_horiz</span>
+<span>Apply Atomic View Swap</span>
+</button>
+</div>
+</div>
+<div class="flex items-center gap-space-sm text-body-sm font-body-sm text-on-surface-variant pt-0.5">
+<span class="font-code-mono text-code-mono font-medium text-tertiary">Target Engine:</span>
+<span class="font-code-mono text-code-mono bg-surface-container px-1.5 py-0.5 rounded text-on-surface font-semibold">dw.beverage_sales.agg_retailer_margins_q3</span>
+<span class="text-outline-variant">•</span>
+<span>PostgreSQL 16.2 Enterprise Engine</span>
+<span class="text-outline-variant">•</span>
+<span class="text-error font-medium flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[14px]">warning</span> Next scheduled refresh in 18 minutes (SLA breach risk)
+        </span>
+</div>
+</div>
+</div>
+<div class="p-space-xl space-y-space-xl">
+<!-- Top Summary Metric KPI Cards (4 grid) -->
+<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-space-lg">
+<!-- Card 1 -->
+<div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md uppercase tracking-wider text-on-surface-variant font-semibold">MatView Health &amp; Status</span>
+<span class="w-6 h-6 rounded-lg bg-error-container text-on-error-container flex items-center justify-center">
+<span class="material-symbols-outlined text-[16px]">dangerous</span>
+</span>
+</div>
+<div class="my-space-sm">
+<div class="font-metric-display text-metric-display text-error flex items-baseline gap-2">
+            Fatal Syntax Break
+          </div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1 leading-snug">
+            Missing column <code class="font-code-mono text-code-mono bg-surface-container px-1 rounded text-error font-semibold">operating_profit</code> in source fact table.
+          </p>
+</div>
+<div class="pt-space-xs flex items-center justify-between text-body-sm font-body-sm">
+<span class="px-space-xs py-0.5 rounded bg-error-container text-on-error-container font-code-mono text-code-mono font-medium">SQLSTATE 42703</span>
+<span class="text-outline-variant text-[11px]">Unresolved Symbol</span>
+</div>
+</div>
+<!-- Card 2 -->
+<div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md uppercase tracking-wider text-on-surface-variant font-semibold">Storage &amp; Row Footprint</span>
+<span class="w-6 h-6 rounded-lg bg-surface-container-high text-on-surface flex items-center justify-center">
+<span class="material-symbols-outlined text-[16px]">database</span>
+</span>
+</div>
+<div class="my-space-sm">
+<div class="font-metric-display text-metric-display text-on-surface flex items-baseline gap-2">
+            420,819 <span class="font-body-sm text-body-sm text-on-surface-variant font-normal">Rows</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+            Aggregated over 84 active tier-1 beverage retailers.
+          </p>
+</div>
+<div class="pt-space-xs flex items-center justify-between text-body-sm font-body-sm">
+<span class="font-code-mono text-code-mono bg-surface-container px-1.5 py-0.5 rounded text-on-surface font-medium">18.4 MB cache</span>
+<span class="text-on-surface-variant text-[11px]">Quarterly Time Window</span>
+</div>
+</div>
+<!-- Card 3 -->
+<div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md uppercase tracking-wider text-on-surface-variant font-semibold">Refresh Cadence &amp; SLA</span>
+<span class="w-6 h-6 rounded-lg bg-surface-container-high text-on-surface flex items-center justify-center">
+<span class="material-symbols-outlined text-[16px]">schedule</span>
+</span>
+</div>
+<div class="my-space-sm">
+<div class="font-metric-display text-metric-display text-on-surface flex items-baseline gap-2">
+            Hourly <span class="font-code-mono text-code-mono text-body-sm text-on-surface-variant">0 * * * *</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+            Last run: <strong class="text-on-surface font-medium">42 mins ago</strong> (Success)
+          </p>
+</div>
+<div class="pt-space-xs flex items-center justify-between text-body-sm font-body-sm">
+<span class="px-space-xs py-0.5 rounded bg-error-container text-on-error-container font-label-sm text-label-sm font-medium animate-pulse">
+            Next run: in 18 mins (Will Fail)
+          </span>
+<span class="text-on-surface-variant text-[11px]">SLA Threshold: 60m</span>
+</div>
+</div>
+<!-- Card 4 -->
+<div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md uppercase tracking-wider text-on-surface-variant font-semibold">Downstream Blast Impact</span>
+<span class="w-6 h-6 rounded-lg bg-surface-container-high text-on-surface flex items-center justify-center">
+<span class="material-symbols-outlined text-[16px]">hub</span>
+</span>
+</div>
+<div class="my-space-sm">
+<div class="font-metric-display text-metric-display text-on-surface flex items-baseline gap-2">
+            3 Consumers <span class="font-body-sm text-body-sm text-error font-semibold">(2 BI + 1 ETL)</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+            328 active concurrent session queries depending on view schema.
+          </p>
+</div>
+<div class="pt-space-xs flex items-center justify-between text-body-sm font-body-sm">
+<span class="px-space-xs py-0.5 rounded bg-surface-container text-on-surface-variant font-label-sm text-label-sm font-medium">High Executive Priority</span>
+<span class="text-error font-medium text-[11px]">Direct Query Lock Risk</span>
+</div>
+</div>
+</div>
+<!-- AST Column Token Remapping Banner -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-space-md">
+<div class="flex items-center gap-space-sm">
+<span class="w-8 h-8 rounded-lg bg-primary-fixed text-on-primary-fixed flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]">schema</span>
+</span>
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm text-on-surface font-semibold">AST Column Dependency Resolver</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Automated semantic parser trace verified across 18 catalog nodes</span>
+</div>
+</div>
+<!-- Mapping Pills -->
+<div class="flex items-center gap-space-xs overflow-x-auto py-1">
+<span class="px-space-sm py-1 rounded bg-error-container text-on-error-container font-code-mono text-code-mono font-medium flex items-center gap-1 shadow-sm">
+<span class="material-symbols-outlined text-[14px]">remove_circle</span>
+          dw.fact_sales_transactions.operating_profit
+        </span>
+<span class="material-symbols-outlined text-outline text-[16px]">trending_flat</span>
+<span class="px-space-sm py-1 rounded bg-secondary-container text-on-secondary-container font-code-mono text-code-mono font-medium flex items-center gap-1 shadow-sm">
+<span class="material-symbols-outlined text-[14px]">check_circle</span>
+          dw.fact_sales_transactions.net_operating_profit
+        </span>
+<span class="material-symbols-outlined text-outline text-[16px]">keyboard_double_arrow_right</span>
+<span class="px-space-sm py-1 rounded bg-surface-container-high text-on-surface font-code-mono text-code-mono font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">bookmark</span>
+          AS q3_operating_margin (Zero Downstream Breakage)
+        </span>
+</div>
+</div>
+<!-- Section 1: AST & DDL Side-by-Side Diff Inspector -->
+<div class="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden">
+<!-- Toolbar Header -->
+<div class="bg-surface-container-low px-space-xl py-space-sm flex flex-col md:flex-row md:items-center justify-between gap-space-sm">
+<div class="flex items-center gap-space-md">
+<span class="font-headline-sm text-headline-sm text-on-surface">Materialized View AST DDL Comparison</span>
+<div class="flex items-center bg-surface-container-highest p-0.5 rounded-lg text-body-sm font-body-sm font-medium">
+<button class="px-space-sm py-1 rounded-md bg-surface-container-lowest text-on-surface shadow-sm transition-all" id="tab-side" type="button">Side-by-Side Diff</button>
+<button class="px-space-sm py-1 rounded-md text-on-surface-variant hover:text-on-surface transition-all" id="tab-unified" type="button">Unified Patch</button>
+<button class="px-space-sm py-1 rounded-md text-on-surface-variant hover:text-on-surface transition-all" id="tab-ast" type="button">AST Dependency Tree</button>
+</div>
+</div>
+<div class="flex items-center gap-space-sm">
+<span class="font-label-sm text-label-sm font-code-mono text-code-mono text-on-surface-variant">PostgreSQL Dialect 16.2</span>
+<button class="w-8 h-8 rounded-lg bg-surface-container hover:bg-surface-container-high flex items-center justify-center text-on-surface transition-colors" title="Copy Patch SQL" type="button">
+<span class="material-symbols-outlined text-[18px]">content_copy</span>
+</button>
+<button class="w-8 h-8 rounded-lg bg-surface-container hover:bg-surface-container-high flex items-center justify-center text-on-surface transition-colors" title="Toggle Fullscreen Editor" type="button">
+<span class="material-symbols-outlined text-[18px]">fullscreen</span>
+</button>
+</div>
+</div>
+<!-- Diff Container Grid -->
+<div class="grid grid-cols-1 lg:grid-cols-2 min-h-[500px]" id="diff-view-side">
+<!-- Left Pane: Broken Current DDL -->
+<div class="bg-inverse-surface text-inverse-on-surface p-space-lg font-code-mono text-code-mono flex flex-col justify-between overflow-x-auto">
+<div>
+<div class="flex items-center justify-between pb-space-sm mb-space-sm">
+<div class="flex items-center gap-space-xs">
+<span class="w-2.5 h-2.5 rounded-full bg-error"></span>
+<span class="font-bold text-inverse-on-surface">CURRENT DEPLOYED DEFINITION</span>
+<span class="text-tertiary-fixed-dim text-[11px]">(Live in Prod)</span>
+</div>
+<span class="px-space-xs py-0.5 rounded bg-error/20 text-error-container font-label-sm text-label-sm">BROKEN</span>
+</div>
+<div class="space-y-1 text-tertiary-fixed text-[13px] leading-relaxed">
+<div class="text-outline-variant font-medium">-- Active catalog view definition snapshot</div>
+<div><span class="text-secondary-fixed">CREATE</span> <span class="text-primary-fixed">MATERIALIZED VIEW</span> dw.beverage_sales.agg_retailer_margins_q3 <span class="text-secondary-fixed">AS</span></div>
+<div class="pl-4"><span class="text-secondary-fixed">SELECT</span></div>
+<div class="pl-8">fst.retailer_id,</div>
+<div class="pl-8">ret.retailer_name,</div>
+<div class="pl-8">ret.tier_level,</div>
+<div class="pl-8">date_trunc(<span class="text-secondary-container">'day'</span>, fst.transaction_timestamp) <span class="text-secondary-fixed">AS</span> sales_day,</div>
+<div class="pl-8">count(fst.transaction_id) <span class="text-secondary-fixed">AS</span> total_transactions,</div>
+<div class="pl-8">sum(fst.gross_amount) <span class="text-secondary-fixed">AS</span> q3_gross_revenue,</div>
+<!-- Syntax Error Highlighted Row -->
+<div class="bg-error/30 -mx-4 px-4 py-1.5 rounded flex flex-col gap-1">
+<div class="flex items-center gap-2">
+<span class="line-through text-error-container font-bold">sum(fst.operating_profit) AS q3_operating_margin,</span>
+<span class="px-1.5 py-0.2 rounded bg-error text-on-error font-label-sm text-[10px] font-bold">BREAKING ERROR</span>
+</div>
+<div class="text-error-container text-[11px] flex items-center gap-1 font-body-sm font-medium">
+<span class="material-symbols-outlined text-[14px]">close</span>
+<span>ERROR 42703: column "operating_profit" does not exist in "fact_sales_transactions"</span>
+</div>
+</div>
+<div class="pl-8">sum(fst.logistics_overhead) <span class="text-secondary-fixed">AS</span> q3_fulfillment_cost</div>
+<div class="pl-4"><span class="text-secondary-fixed">FROM</span> dw.beverage_sales.fact_sales_transactions fst</div>
+<div class="pl-4"><span class="text-secondary-fixed">JOIN</span> dw.beverage_sales.dim_retailers ret <span class="text-secondary-fixed">ON</span> ret.retailer_id = fst.retailer_id</div>
+<div class="pl-4"><span class="text-secondary-fixed">WHERE</span> fst.fiscal_quarter = <span class="text-secondary-container">'2024-Q3'</span></div>
+<div class="pl-4"><span class="text-secondary-fixed">GROUP BY</span> fst.retailer_id, ret.retailer_name, ret.tier_level, sales_day</div>
+<div><span class="text-secondary-fixed">WITH DATA;</span></div>
+<div class="pt-4 text-outline-variant">-- Bound Functional Indexes</div>
+<div><span class="text-secondary-fixed">CREATE UNIQUE INDEX</span> idx_agg_retailer_margins_q3_lookup</div>
+<div class="pl-4"><span class="text-secondary-fixed">ON</span> dw.beverage_sales.agg_retailer_margins_q3 (retailer_id, sales_day);</div>
+</div>
+</div>
+<div class="mt-6 pt-space-sm bg-on-background/20 rounded p-space-sm text-tertiary-fixed-dim text-body-sm font-body-sm flex items-center justify-between">
+<span class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-error">cancel</span>
+              Current state fails any <code class="font-code-mono text-code-mono text-error-container">REFRESH MATERIALIZED VIEW</code> command.
+            </span>
+<span class="font-code-mono text-code-mono text-[11px]">Rev #2024-08-11</span>
+</div>
+</div>
+<!-- Right Pane: AI Remediated Atomic Hot-Swap DDL Script -->
+<div class="bg-inverse-surface/95 text-inverse-on-surface p-space-lg font-code-mono text-code-mono flex flex-col justify-between overflow-x-auto shadow-inner">
+<div>
+<div class="flex items-center justify-between pb-space-sm mb-space-sm">
+<div class="flex items-center gap-space-xs">
+<span class="w-2.5 h-2.5 rounded-full bg-secondary-fixed animate-pulse"></span>
+<span class="font-bold text-secondary-fixed">AI-PROPOSED ZERO-DOWNTIME ATOMIC SWAP SCRIPT</span>
+</div>
+<span class="px-space-xs py-0.5 rounded bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm font-semibold">TESTED &amp; VALIDATED</span>
+</div>
+<div class="space-y-1 text-tertiary-fixed text-[13px] leading-relaxed">
+<div class="text-secondary-fixed-dim font-medium">-- STEP 1: Pre-populate shadow materialized view in staging partition</div>
+<div><span class="text-secondary-fixed">CREATE MATERIALIZED VIEW</span> dw.beverage_sales.agg_retailer_margins_q3_new <span class="text-secondary-fixed">AS</span></div>
+<div class="pl-4"><span class="text-secondary-fixed">SELECT</span></div>
+<div class="pl-8">fst.retailer_id,</div>
+<div class="pl-8">ret.retailer_name,</div>
+<div class="pl-8">ret.tier_level,</div>
+<div class="pl-8">date_trunc(<span class="text-secondary-container">'day'</span>, fst.transaction_timestamp) <span class="text-secondary-fixed">AS</span> sales_day,</div>
+<div class="pl-8">count(fst.transaction_id) <span class="text-secondary-fixed">AS</span> total_transactions,</div>
+<div class="pl-8">sum(fst.gross_amount) <span class="text-secondary-fixed">AS</span> q3_gross_revenue,</div>
+<!-- Corrected Line Highlight -->
+<div class="bg-secondary-fixed/20 -mx-4 px-4 py-1.5 rounded flex flex-col gap-1">
+<div class="flex items-center gap-2">
+<span class="text-secondary-fixed font-bold">sum(fst.net_operating_profit) AS q3_operating_margin,</span>
+<span class="px-1.5 py-0.2 rounded bg-secondary-fixed text-on-secondary-fixed font-label-sm text-[10px] font-bold">REMEDIATED</span>
+</div>
+<div class="text-secondary-fixed-dim text-[11px] flex items-center gap-1 font-body-sm font-medium">
+<span class="material-symbols-outlined text-[14px]">check_circle</span>
+<span>Remapped to net_operating_profit; target query alias "q3_operating_margin" preserved.</span>
+</div>
+</div>
+<div class="pl-8">sum(fst.logistics_overhead) <span class="text-secondary-fixed">AS</span> q3_fulfillment_cost</div>
+<div class="pl-4"><span class="text-secondary-fixed">FROM</span> dw.beverage_sales.fact_sales_transactions fst</div>
+<div class="pl-4"><span class="text-secondary-fixed">JOIN</span> dw.beverage_sales.dim_retailers ret <span class="text-secondary-fixed">ON</span> ret.retailer_id = fst.retailer_id</div>
+<div class="pl-4"><span class="text-secondary-fixed">WHERE</span> fst.fiscal_quarter = <span class="text-secondary-container">'2024-Q3'</span></div>
+<div class="pl-4"><span class="text-secondary-fixed">GROUP BY</span> fst.retailer_id, ret.retailer_name, ret.tier_level, sales_day</div>
+<div><span class="text-secondary-fixed">WITH DATA;</span></div>
+<div class="pt-2 text-secondary-fixed-dim font-medium">-- STEP 2: Concurrently build target indexes without locking reads</div>
+<div><span class="text-secondary-fixed">CREATE UNIQUE INDEX CONCURRENTLY</span> idx_agg_retailer_margins_q3_new_pk</div>
+<div class="pl-4"><span class="text-secondary-fixed">ON</span> dw.beverage_sales.agg_retailer_margins_q3_new (retailer_id, sales_day);</div>
+<div class="pt-2 text-primary-fixed-dim font-medium">-- STEP 3: Sub-15ms Atomic Catalog Switch in Isolated Transaction</div>
+<div><span class="text-primary-fixed">BEGIN;</span></div>
+<div class="pl-4"><span class="text-secondary-fixed">ALTER MATERIALIZED VIEW</span> dw.beverage_sales.agg_retailer_margins_q3 <span class="text-secondary-fixed">RENAME TO</span> agg_retailer_margins_q3_old;</div>
+<div class="pl-4"><span class="text-secondary-fixed">ALTER MATERIALIZED VIEW</span> dw.beverage_sales.agg_retailer_margins_q3_new <span class="text-secondary-fixed">RENAME TO</span> agg_retailer_margins_q3;</div>
+<div class="pl-4"><span class="text-secondary-fixed">ALTER INDEX</span> idx_agg_retailer_margins_q3_new_pk <span class="text-secondary-fixed">RENAME TO</span> idx_agg_retailer_margins_q3_lookup;</div>
+<div><span class="text-primary-fixed">COMMIT;</span></div>
+<div class="pt-2 text-secondary-fixed-dim font-medium">-- STEP 4: Asynchronous Garbage Collection</div>
+<div><span class="text-secondary-fixed">DROP MATERIALIZED VIEW CONCURRENTLY</span> dw.beverage_sales.agg_retailer_margins_q3_old;</div>
+</div>
+</div>
+<div class="mt-6 pt-space-sm bg-on-background/20 rounded p-space-sm text-secondary-fixed-dim text-body-sm font-body-sm flex items-center justify-between">
+<span class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-secondary-fixed">verified</span>
+              Lock hold time calculated: <strong class="text-surface-bright font-code-mono text-code-mono">11.4ms</strong> (AccessExclusiveLock catalog table only).
+            </span>
+<span class="font-code-mono text-code-mono text-[11px] text-secondary-fixed">ZERO READ DROP</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Section 2: Zero-Downtime Swap vs In-Place Refresh Strategy Comparison -->
+<div class="bg-surface-container-lowest rounded-xl p-space-xl shadow-sm">
+<div class="flex flex-col md:flex-row md:items-center justify-between pb-space-lg gap-space-sm">
+<div>
+<h2 class="font-headline-md text-headline-md text-on-surface">Execution Strategy Trade-Off Analysis</h2>
+<p class="font-body-md text-body-md text-on-surface-variant">Evaluated by Autonomous Database Optimizer for PostgreSQL 16.2</p>
+</div>
+<div class="flex items-center gap-space-xs text-body-sm font-body-sm text-on-surface-variant">
+<span class="material-symbols-outlined text-[18px] text-secondary">verified_user</span>
+<span>Simulation verified against 328 concurrent virtual users</span>
+</div>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-space-lg">
+<!-- Strategy 1: Recommended -->
+<div class="bg-surface-container-low rounded-xl p-space-lg flex flex-col justify-between shadow-sm relative overflow-hidden">
+<div class="absolute top-0 right-0 left-0 h-1 bg-primary"></div>
+<div>
+<div class="flex items-center justify-between mb-space-sm">
+<span class="px-space-xs py-0.5 rounded bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm font-semibold tracking-wide">
+                RECOMMENDED / ZERO READ LOCKS
+              </span>
+<span class="material-symbols-outlined text-primary text-[20px]">stars</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface font-semibold">Atomic Double-Buffered MatView Hot-Swap</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-2">
+              Builds shadow view in background, creates indexes concurrently, and swaps catalog pointers inside a micro-transaction.
+            </p>
+<div class="mt-space-md space-y-space-xs font-body-sm text-body-sm">
+<div class="flex justify-between py-1 bg-surface-container-lowest px-2.5 rounded">
+<span class="text-on-surface-variant">Downtime for Readers:</span>
+<span class="font-code-mono text-code-mono text-secondary font-bold">0.00 ms (Zero)</span>
+</div>
+<div class="flex justify-between py-1 bg-surface-container-lowest px-2.5 rounded">
+<span class="text-on-surface-variant">Catalog Lock Duration:</span>
+<span class="font-code-mono text-code-mono text-on-surface font-semibold">&lt; 15 ms</span>
+</div>
+<div class="flex justify-between py-1 bg-surface-container-lowest px-2.5 rounded">
+<span class="text-on-surface-variant">Temporary Disk Overhead:</span>
+<span class="font-code-mono text-code-mono text-on-surface">+18.4 MB (Transient)</span>
+</div>
+<div class="flex justify-between py-1 bg-surface-container-lowest px-2.5 rounded">
+<span class="text-on-surface-variant">Rollback Mechanism:</span>
+<span class="text-secondary font-medium">Instant catalog revert</span>
+</div>
+</div>
+</div>
+<div class="mt-space-lg pt-space-sm">
+<button class="w-full py-2 px-space-md rounded-lg bg-primary-container hover:bg-primary text-on-primary font-body-sm text-body-sm font-medium transition-colors flex items-center justify-center gap-space-xs" type="button">
+<span class="material-symbols-outlined text-[16px]">check_circle</span>
+<span>Select Strategy 1 (Pre-Configured)</span>
+</button>
+</div>
+</div>
+<!-- Strategy 2: Traditional In-Place Drop -->
+<div class="bg-surface-container-low rounded-xl p-space-lg flex flex-col justify-between shadow-sm">
+<div>
+<div class="flex items-center justify-between mb-space-sm">
+<span class="px-space-xs py-0.5 rounded bg-error-container text-on-error-container font-label-sm text-label-sm font-semibold tracking-wide">
+                RISKY - 3.8s READ DOWNTIME
+              </span>
+<span class="material-symbols-outlined text-error text-[20px]">warning</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface font-semibold">Traditional Drop &amp; Re-Create</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-2">
+              Issues immediate <code class="font-code-mono text-code-mono text-error">DROP MATERIALIZED VIEW CASCADE</code> and rebuilds from scratch with single query execution.
+            </p>
+<div class="mt-space-md space-y-space-xs font-body-sm text-body-sm">
+<div class="flex justify-between py-1 bg-surface-container-lowest px-2.5 rounded">
+<span class="text-on-surface-variant">Downtime for Readers:</span>
+<span class="font-code-mono text-code-mono text-error font-bold">~3,820 ms</span>
+</div>
+<div class="flex justify-between py-1 bg-surface-container-lowest px-2.5 rounded">
+<span class="text-on-surface-variant">Catalog Lock Duration:</span>
+<span class="font-code-mono text-code-mono text-error font-semibold">Exclusive (3.8s)</span>
+</div>
+<div class="flex justify-between py-1 bg-surface-container-lowest px-2.5 rounded">
+<span class="text-on-surface-variant">Temporary Disk Overhead:</span>
+<span class="font-code-mono text-code-mono text-on-surface">0 MB</span>
+</div>
+<div class="flex justify-between py-1 bg-surface-container-lowest px-2.5 rounded">
+<span class="text-on-surface-variant">Rollback Mechanism:</span>
+<span class="text-error font-medium">Requires rebuild from scratch</span>
+</div>
+</div>
+</div>
+<div class="mt-space-lg pt-space-sm">
+<button class="w-full py-2 px-space-md rounded-lg bg-surface-container-high hover:bg-surface-dim text-on-surface font-body-sm text-body-sm font-medium transition-colors" type="button">
+              Choose In-Place Drop
+            </button>
+</div>
+</div>
+<!-- Strategy 3: Compat View Bridge -->
+<div class="bg-surface-container-low rounded-xl p-space-lg flex flex-col justify-between shadow-sm">
+<div>
+<div class="flex items-center justify-between mb-space-sm">
+<span class="px-space-xs py-0.5 rounded bg-surface-container-highest text-tertiary font-label-sm text-label-sm font-semibold tracking-wide">
+                TEMPORARY WORKAROUND
+              </span>
+<span class="material-symbols-outlined text-tertiary text-[20px]">alt_route</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface font-semibold">Compat View Bridge Refresh</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-2">
+              Injects virtual alias view <code class="font-code-mono text-code-mono text-on-surface">dw.fact_sales_transactions_compat</code> mapping old column to new.
+            </p>
+<div class="mt-space-md space-y-space-xs font-body-sm text-body-sm">
+<div class="flex justify-between py-1 bg-surface-container-lowest px-2.5 rounded">
+<span class="text-on-surface-variant">Downtime for Readers:</span>
+<span class="font-code-mono text-code-mono text-on-surface">Zero</span>
+</div>
+<div class="flex justify-between py-1 bg-surface-container-lowest px-2.5 rounded">
+<span class="text-on-surface-variant">Query Latency Penalty:</span>
+<span class="font-code-mono text-code-mono text-on-surface">+14% overhead</span>
+</div>
+<div class="flex justify-between py-1 bg-surface-container-lowest px-2.5 rounded">
+<span class="text-on-surface-variant">Schema Debt Level:</span>
+<span class="text-error font-medium">Adds tech debt proxy view</span>
+</div>
+<div class="flex justify-between py-1 bg-surface-container-lowest px-2.5 rounded">
+<span class="text-on-surface-variant">Rollback Mechanism:</span>
+<span class="text-on-surface font-medium">Drop alias view</span>
+</div>
+</div>
+</div>
+<div class="mt-space-lg pt-space-sm">
+<button class="w-full py-2 px-space-md rounded-lg bg-surface-container-high hover:bg-surface-dim text-on-surface font-body-sm text-body-sm font-medium transition-colors" type="button">
+              Deploy View Bridge
+            </button>
+</div>
+</div>
+</div>
+</div>
+<!-- Section 3: Downstream Consumers & Query Latency Benchmark -->
+<div class="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden">
+<div class="px-space-xl py-space-lg flex flex-col md:flex-row md:items-center justify-between gap-space-sm">
+<div>
+<h2 class="font-headline-md text-headline-md text-on-surface">Connected Downstream Consumers &amp; Latency Guard</h2>
+<p class="font-body-md text-body-md text-on-surface-variant">Current active reader threads tapping into dw.beverage_sales.agg_retailer_margins_q3</p>
+</div>
+<div class="flex items-center gap-space-sm">
+<span class="px-space-sm py-1 rounded bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">tune</span>
+            STAGING REPLICA DRY-RUN: 0 ERRORS DETECTED
+          </span>
+</div>
+</div>
+<!-- Live Dry-Run Notification Strip -->
+<div class="bg-surface-container-high/60 px-space-xl py-space-sm flex items-center justify-between text-body-sm font-body-sm">
+<div class="flex items-center gap-space-md flex-wrap">
+<span class="flex items-center gap-1 font-medium text-secondary">
+<span class="material-symbols-outlined text-[16px]">check_circle</span>
+            Query compilation verified in 11.8ms
+          </span>
+<span class="text-outline-variant">•</span>
+<span class="text-on-surface">Data row hash parity: <strong class="font-code-mono text-code-mono text-secondary">100% match</strong> against historical baseline</span>
+<span class="text-outline-variant">•</span>
+<span class="text-on-surface-variant font-code-mono text-code-mono">Test instance: pg-replica-us-east-4a</span>
+</div>
+<span class="font-code-mono text-code-mono text-[11px] text-on-surface-variant hidden lg:inline">Hash: 8f4a13c9e9d12</span>
+</div>
+<!-- Consumers Table -->
+<div class="overflow-x-auto">
+<table class="w-full text-left font-body-md text-body-md">
+<thead class="bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm uppercase tracking-wider">
+<tr>
+<th class="px-space-xl py-space-sm">Consumer Identity</th>
+<th class="px-space-md py-space-sm">Type / Endpoint</th>
+<th class="px-space-md py-space-sm">Active Concurrent Viewers</th>
+<th class="px-space-md py-space-sm">Sample Query Signature</th>
+<th class="px-space-md py-space-sm">P95 Latency</th>
+<th class="px-space-md py-space-sm">Migration Health</th>
+<th class="px-space-xl py-space-sm text-right">Actions</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-surface-container">
+<!-- Row 1 -->
+<tr class="hover:bg-surface-container-low/50 transition-colors">
+<td class="px-space-xl py-space-md">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-lg bg-primary-fixed text-on-primary-fixed flex items-center justify-center font-bold text-xs">
+<span class="material-symbols-outlined text-[18px]">analytics</span>
+</div>
+<div>
+<div class="font-headline-sm text-headline-sm text-on-surface font-semibold">Retail Partner Command</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant">BI Dashboard #814 (Executive Tier)</div>
+</div>
+</div>
+</td>
+<td class="px-space-md py-space-md">
+<span class="px-space-xs py-0.5 rounded bg-surface-container font-code-mono text-code-mono text-[11px] text-on-surface">Looker Direct Embed</span>
+</td>
+<td class="px-space-md py-space-md font-code-mono text-code-mono">
+<span class="font-semibold text-on-surface">240 viewers</span>
+<span class="text-secondary text-[11px] block">+14% peak hour</span>
+</td>
+<td class="px-space-md py-space-md font-code-mono text-code-mono text-body-sm text-on-surface-variant">
+                SELECT * FROM agg_retailer_margins_q3 WHERE retailer_id = $1
+              </td>
+<td class="px-space-md py-space-md font-code-mono text-code-mono">
+<span class="font-semibold text-secondary">18ms</span>
+<span class="text-outline-variant text-[11px] block">Cold: 45ms</span>
+</td>
+<td class="px-space-md py-space-md">
+<span class="px-space-xs py-0.5 rounded bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm font-semibold inline-flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+                  PENDING HOT-SWAP
+                </span>
+</td>
+<td class="px-space-xl py-space-md text-right">
+<button class="px-space-sm py-1 rounded bg-surface-container hover:bg-surface-container-high text-on-surface font-body-sm text-body-sm font-medium transition-colors" type="button">
+                  Inspect Trace
+                </button>
+</td>
+</tr>
+<!-- Row 2 -->
+<tr class="hover:bg-surface-container-low/50 transition-colors">
+<td class="px-space-xl py-space-md">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-lg bg-surface-container-high text-on-surface flex items-center justify-center font-bold text-xs">
+<span class="material-symbols-outlined text-[18px]">query_stats</span>
+</div>
+<div>
+<div class="font-headline-sm text-headline-sm text-on-surface font-semibold">Omnichannel B2B Margin Analysis</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant">BI Dashboard #819 (Finance Ops)</div>
+</div>
+</div>
+</td>
+<td class="px-space-md py-space-md">
+<span class="px-space-xs py-0.5 rounded bg-surface-container font-code-mono text-code-mono text-[11px] text-on-surface">Metabase Direct</span>
+</td>
+<td class="px-space-md py-space-md font-code-mono text-code-mono">
+<span class="font-semibold text-on-surface">88 viewers</span>
+<span class="text-on-surface-variant text-[11px] block">Steady state</span>
+</td>
+<td class="px-space-md py-space-md font-code-mono text-code-mono text-body-sm text-on-surface-variant">
+                SELECT retailer_name, sum(q3_operating_margin)...
+              </td>
+<td class="px-space-md py-space-md font-code-mono text-code-mono">
+<span class="font-semibold text-secondary">32ms</span>
+<span class="text-outline-variant text-[11px] block">Cold: 84ms</span>
+</td>
+<td class="px-space-md py-space-md">
+<span class="px-space-xs py-0.5 rounded bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm font-semibold inline-flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+                  PENDING HOT-SWAP
+                </span>
+</td>
+<td class="px-space-xl py-space-md text-right">
+<button class="px-space-sm py-1 rounded bg-surface-container hover:bg-surface-container-high text-on-surface font-body-sm text-body-sm font-medium transition-colors" type="button">
+                  Inspect Trace
+                </button>
+</td>
+</tr>
+<!-- Row 3 -->
+<tr class="hover:bg-surface-container-low/50 transition-colors">
+<td class="px-space-xl py-space-md">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-lg bg-error-container text-on-error-container flex items-center justify-center font-bold text-xs">
+<span class="material-symbols-outlined text-[18px]">terminal</span>
+</div>
+<div>
+<div class="font-headline-sm text-headline-sm text-on-surface font-semibold">Daily Partner Settlement CSV Pipeline</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant">DataFlow Orchestrator Worker #104</div>
+</div>
+</div>
+</td>
+<td class="px-space-md py-space-md">
+<span class="px-space-xs py-0.5 rounded bg-surface-container font-code-mono text-code-mono text-[11px] text-on-surface">Scheduled Celery Task</span>
+</td>
+<td class="px-space-md py-space-md font-code-mono text-code-mono">
+<span class="font-semibold text-on-surface">1 worker daemon</span>
+<span class="text-error text-[11px] block">Next run: 23:00 UTC</span>
+</td>
+<td class="px-space-md py-space-md font-code-mono text-code-mono text-body-sm text-on-surface-variant">
+                COPY (SELECT * FROM agg_retailer_margins_q3) TO S3...
+              </td>
+<td class="px-space-md py-space-md font-code-mono text-code-mono">
+<span class="font-semibold text-on-surface">310ms</span>
+<span class="text-outline-variant text-[11px] block">Bulk export</span>
+</td>
+<td class="px-space-md py-space-md">
+<span class="px-space-xs py-0.5 rounded bg-error-container text-on-error-container font-label-sm text-label-sm font-semibold inline-flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-error"></span>
+                  BLOCKED BY ERROR
+                </span>
+</td>
+<td class="px-space-xl py-space-md text-right">
+<button class="px-space-sm py-1 rounded bg-surface-container hover:bg-surface-container-high text-on-surface font-body-sm text-body-sm font-medium transition-colors" type="button">
+                  View Worker Logs
+                </button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<!-- Section 4: Execution Action Dock / Sticky Control Drawer -->
+<div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-md flex flex-col lg:flex-row lg:items-center justify-between gap-space-lg">
+<div class="flex items-center gap-space-md">
+<div class="w-10 h-10 rounded-xl bg-primary-fixed text-on-primary-fixed flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[24px]">verified</span>
+</div>
+<div>
+<div class="font-headline-sm text-headline-sm text-on-surface font-bold">Migration Safety Verification Complete</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">
+            Automated snapshot point <code class="font-code-mono text-code-mono bg-surface-container px-1 rounded text-on-surface font-semibold">snap_pre_mv_swap_8041</code> will be initialized before PostgreSQL catalog lock acquisition.
+          </div>
+</div>
+</div>
+<div class="flex items-center gap-space-sm flex-wrap">
+<button class="px-space-md py-2 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-body-sm text-body-sm font-semibold flex items-center gap-space-xs transition-colors" id="btn-dock-dryrun" type="button">
+<span class="material-symbols-outlined text-[18px]">play_circle</span>
+<span>Dry-Run on Staging Clone</span>
+</button>
+<button class="px-space-md py-2 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-body-sm text-body-sm font-semibold flex items-center gap-space-xs transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">code</span>
+<span>Download DDL Patch SQL (.sql)</span>
+</button>
+<button class="px-space-xl py-2 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-body-sm text-body-sm font-bold shadow-md flex items-center gap-space-xs transition-all" onclick="document.getElementById('confirmation-modal').classList.remove('hidden')" type="button">
+<span class="material-symbols-outlined text-[18px]">bolt</span>
+<span>Approve &amp; Execute Zero-Downtime Hot-Swap</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Safety Confirmation & Rollback Point Modal (Hidden by Default) -->
+<div class="fixed inset-0 bg-inverse-surface/60 backdrop-blur-sm z-50 flex items-center justify-center p-space-lg hidden" id="confirmation-modal">
+<div class="bg-surface-container-lowest rounded-2xl max-w-2xl w-full p-space-xl shadow-xl space-y-space-lg">
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-xl bg-primary-fixed text-on-primary-fixed flex items-center justify-center">
+<span class="material-symbols-outlined text-[24px]">security</span>
+</div>
+<div>
+<h3 class="font-headline-lg text-headline-lg text-on-surface">Confirm Materialized View Hot-Swap</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant font-code-mono text-code-mono">Target: dw.beverage_sales.agg_retailer_margins_q3</p>
+</div>
+</div>
+<button class="w-8 h-8 rounded-lg bg-surface-container hover:bg-surface-container-high flex items-center justify-center text-on-surface" onclick="document.getElementById('confirmation-modal').classList.add('hidden')" type="button">
+<span class="material-symbols-outlined text-[18px]">close</span>
+</button>
+</div>
+<div class="space-y-space-sm text-body-md font-body-md text-on-surface">
+<div class="bg-surface-container-low p-space-md rounded-xl space-y-space-xs font-body-sm">
+<div class="flex justify-between">
+<span class="text-on-surface-variant">Hot-Swap Strategy:</span>
+<span class="font-semibold text-secondary">Zero-Downtime Double Buffer (Sub-15ms Catalog Cutover)</span>
+</div>
+<div class="flex justify-between">
+<span class="text-on-surface-variant">Affected Downstream Dashboards:</span>
+<span class="font-semibold text-on-surface">2 Active (328 connected clients)</span>
+</div>
+<div class="flex justify-between">
+<span class="text-on-surface-variant">Automatic Snapshot Point:</span>
+<span class="font-code-mono text-code-mono text-primary font-semibold">snap_pre_mv_swap_8041 (Active)</span>
+</div>
+<div class="flex justify-between">
+<span class="text-on-surface-variant">Expected Readers Impact:</span>
+<span class="text-secondary font-bold">0 broken connections · Uninterrupted reads</span>
+</div>
+</div>
+<p class="text-body-sm text-on-surface-variant leading-relaxed">
+          Executing this will immediately trigger the background shadow build of <code class="font-code-mono text-code-mono text-on-surface font-semibold">agg_retailer_margins_q3_new</code>, build indexes concurrently, and execute the atomic schema flip in PostgreSQL catalog memory.
+        </p>
+<div class="pt-space-xs">
+<label class="flex items-center gap-space-sm text-body-sm font-body-sm text-on-surface cursor-pointer select-none">
+<input checked="" class="rounded border-outline text-primary focus:ring-primary w-4 h-4" type="checkbox"/>
+<span>Notify the #data-ops-firecall Slack channel with telemetry and latency trace metrics upon completion</span>
+</label>
+</div>
+</div>
+<div class="flex items-center justify-end gap-space-sm pt-space-sm">
+<button class="px-space-lg py-2 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-body-sm text-body-sm font-semibold transition-colors" onclick="document.getElementById('confirmation-modal').classList.add('hidden')" type="button">
+          Cancel
+        </button>
+<button class="px-space-xl py-2 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-body-sm text-body-sm font-bold shadow-sm transition-all flex items-center gap-space-xs" id="btn-execute-swap" type="button">
+<span class="material-symbols-outlined text-[18px]">verified</span>
+<span>Authorize &amp; Apply Hot-Swap</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Interactive JavaScript logic for toggles and demo feedback -->
+<script>
+    // Tab switching demo
+    const tabSide = document.getElementById('tab-side');
+    const tabUnified = document.getElementById('tab-unified');
+    const tabAst = document.getElementById('tab-ast');
+    
+    function resetTabs() {
+      [tabSide, tabUnified, tabAst].forEach(tab => {
+        tab.className = 'px-space-sm py-1 rounded-md text-on-surface-variant hover:text-on-surface transition-all';
+      });
+    }
+
+    tabSide.addEventListener('click', () => {
+      resetTabs();
+      tabSide.className = 'px-space-sm py-1 rounded-md bg-surface-container-lowest text-on-surface shadow-sm transition-all';
+    });
+
+    tabUnified.addEventListener('click', () => {
+      resetTabs();
+      tabUnified.className = 'px-space-sm py-1 rounded-md bg-surface-container-lowest text-on-surface shadow-sm transition-all';
+    });
+
+    tabAst.addEventListener('click', () => {
+      resetTabs();
+      tabAst.className = 'px-space-sm py-1 rounded-md bg-surface-container-lowest text-on-surface shadow-sm transition-all';
+    });
+
+    // Dry Run Micro-interaction
+    const triggerDryRun = (btn) => {
+      const originalHTML = btn.innerHTML;
+      btn.innerHTML = '<span class="material-symbols-outlined text-[16px] animate-spin">refresh</span><span>Simulating Hot-Swap...</span>';
+      btn.disabled = true;
+      setTimeout(() => {
+        btn.innerHTML = '<span class="material-symbols-outlined text-[16px] text-secondary">check_circle</span><span class="text-secondary font-bold">Dry-Run Passed (0 errors)</span>';
+        setTimeout(() => {
+          btn.innerHTML = originalHTML;
+          btn.disabled = false;
+        }, 3000);
+      }, 1200);
+    };
+
+    document.getElementById('btn-top-dryrun').addEventListener('click', function() {
+      triggerDryRun(this);
+    });
+
+    document.getElementById('btn-dock-dryrun').addEventListener('click', function() {
+      triggerDryRun(this);
+    });
+
+    // Final Hot Swap Authorization Execution
+    document.getElementById('btn-execute-swap').addEventListener('click', function() {
+      this.innerHTML = '<span class="material-symbols-outlined text-[18px] animate-spin">sync</span><span>Applying Atomic Hot-Swap (11ms lock)...</span>';
+      this.disabled = true;
+      setTimeout(() => {
+        document.getElementById('confirmation-modal').classList.add('hidden');
+        alert('Zero-Downtime Hot-Swap Executed Successfully! agg_retailer_margins_q3 is now pointing to validated schema revision with net_operating_profit remapped. Readers remained uninterrupted.');
+        this.innerHTML = '<span class="material-symbols-outlined text-[18px]">verified</span><span>Authorize &amp; Apply Hot-Swap</span>';
+        this.disabled = false;
+      }, 1600);
+    });
+  </script>
+</div></main></div></body></html>

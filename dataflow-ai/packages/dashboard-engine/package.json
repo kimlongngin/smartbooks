@@ -1,0 +1,3 @@
+{ "name": "@dataflow/dashboard-engine", "version": "1.0.0", "private": true, "type": "module", "main": "src/index.ts", "types": "src/index.ts",
+  "scripts": { "typecheck": "tsc --noEmit -p ." },
+  "dependencies": { "pg": "^8.13.1", "@dataflow/shared": "*" } }

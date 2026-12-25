@@ -1,0 +1,32 @@
+{
+  "embedding": {
+    "provider": "ollama",
+    "model": "bge-m3",
+    "dimensions": 1024,
+    "batchSize": 8,
+    "timeoutMs": 60000
+  },
+  "llm": {
+    "provider": "ollama",
+    "model": "qwen2.5:7b",
+    "temperature": 0.15,
+    "maxTokens": 512
+  },
+  "chunking": {
+    "maxChars": 750,
+    "overlapChars": 100,
+    "minChars": 40
+  },
+  "retrieval": {
+    "topK": 5,
+    "semanticWeight": 0.72,
+    "keywordWeight": 0.28,
+    "minScore": 0.18
+  },
+  "scopes": [
+    "GLOBAL_BUSINESS",
+    "NEXORA_SYSTEM",
+    "COMPANY_INTERNAL",
+    "CUSTOMER_FACING"
+  ]
+}

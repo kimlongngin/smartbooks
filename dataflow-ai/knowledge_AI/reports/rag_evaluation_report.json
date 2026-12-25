@@ -1,0 +1,204 @@
+{
+  "evalId": "2f7e2521-70e2-47ff-890a-72a3541cab0a",
+  "embedModel": "bge-m3:latest",
+  "llmModel": "qwen2.5:7b",
+  "recallAt5": 1,
+  "mrr": 0.9166666666666666,
+  "avgLatencyMs": 138,
+  "results": [
+    {
+      "id": "EVAL-EN-1",
+      "lang": "en",
+      "question": "What is the full Vendor Center and Smart Procurement accounting flow in AutoBooks?",
+      "hitAt5": true,
+      "rank": 1,
+      "latencyMs": 179,
+      "topSources": [
+        {
+          "title": "AutoBooks / Nexora Vendor Center & Smart Procurement Workflow",
+          "dataset": "nexora-system-knowledge",
+          "score": "0.749"
+        },
+        {
+          "title": "AutoBooks / Nexora Customer Center & Billing Workflow",
+          "dataset": "nexora-system-knowledge",
+          "score": "0.606"
+        },
+        {
+          "title": "AutoBooks Accounting Engine, Reports & 3-Mode Tax Support",
+          "dataset": "nexora-system-knowledge",
+          "score": "0.542"
+        }
+      ]
+    },
+    {
+      "id": "EVAL-EN-2",
+      "lang": "en",
+      "question": "What are the 3 tax modes supported in AutoBooks accounting?",
+      "hitAt5": true,
+      "rank": 1,
+      "latencyMs": 126,
+      "topSources": [
+        {
+          "title": "AutoBooks Accounting Engine, Reports & 3-Mode Tax Support",
+          "dataset": "nexora-system-knowledge",
+          "score": "0.798"
+        },
+        {
+          "title": "AutoBooks 财务会计、税务与多仓库库存指南",
+          "dataset": "nexora-system-knowledge",
+          "score": "0.520"
+        },
+        {
+          "title": "Financial Analysis QA #10",
+          "dataset": "finqa-github",
+          "score": "0.493"
+        }
+      ]
+    },
+    {
+      "id": "EVAL-KM-1",
+      "lang": "km",
+      "question": "តើមជ្ឈមណ្ឌលអតិថិជន (Customer Center) មានលំហូរការលក់យ៉ាងដូចម្តេច?",
+      "hitAt5": true,
+      "rank": 2,
+      "latencyMs": 132,
+      "topSources": [
+        {
+          "title": "AutoBooks / Nexora Customer Center & Billing Workflow",
+          "dataset": "nexora-system-knowledge",
+          "score": "0.602"
+        },
+        {
+          "title": "មជ្ឈមណ្ឌលអតិថិជន និងលំហូរការលក់ក្នុង AutoBooks",
+          "dataset": "nexora-system-knowledge",
+          "score": "0.561"
+        },
+        {
+          "title": "មជ្ឈមណ្ឌលអ្នកផ្គត់ផ្គង់ និងការទិញឆ្លាតវៃ (Smart Procurement)",
+          "dataset": "nexora-system-knowledge",
+          "score": "0.446"
+        }
+      ]
+    },
+    {
+      "id": "EVAL-KM-2",
+      "lang": "km",
+      "question": "តើជំនួយការ AI សួស្តី គាំទ្រការនិយាយភាសាអ្វីខ្លះ?",
+      "hitAt5": true,
+      "rank": 1,
+      "latencyMs": 136,
+      "topSources": [
+        {
+          "title": "ជំនួយការ AI សួស្តី (Ask Suosdey) ជាសំឡេង ខ្មែរ អង់គ្លេស និងចិន",
+          "dataset": "nexora-system-knowledge",
+          "score": "0.595"
+        },
+        {
+          "title": "AutoBooks 财务会计、税务与多仓库库存指南",
+          "dataset": "nexora-system-knowledge",
+          "score": "0.312"
+        },
+        {
+          "title": "Customer Support [ORDER / cancel_order]",
+          "dataset": "bitext-customer-support",
+          "score": "0.302"
+        }
+      ]
+    },
+    {
+      "id": "EVAL-ZH-1",
+      "lang": "zh",
+      "question": "AutoBooks 支持哪些税务模式和财务报表？",
+      "hitAt5": true,
+      "rank": 1,
+      "latencyMs": 127,
+      "topSources": [
+        {
+          "title": "AutoBooks 财务会计、税务与多仓库库存指南",
+          "dataset": "nexora-system-knowledge",
+          "score": "0.598"
+        },
+        {
+          "title": "AutoBooks Accounting Engine, Reports & 3-Mode Tax Support",
+          "dataset": "nexora-system-knowledge",
+          "score": "0.574"
+        },
+        {
+          "title": "មជ្ឈមណ្ឌលអតិថិជន និងលំហូរការលក់ក្នុង AutoBooks",
+          "dataset": "nexora-system-knowledge",
+          "score": "0.413"
+        }
+      ]
+    },
+    {
+      "id": "EVAL-CS-1",
+      "lang": "en",
+      "question": "How should customer support respond when a customer wants to cancel an order or check payment issues?",
+      "hitAt5": true,
+      "rank": 1,
+      "latencyMs": 126,
+      "topSources": [
+        {
+          "title": "Customer Support [ORDER / cancel_order]",
+          "dataset": "bitext-customer-support",
+          "score": "0.766"
+        },
+        {
+          "title": "Customer Support [ORDER / cancel_order]",
+          "dataset": "bitext-customer-support",
+          "score": "0.755"
+        },
+        {
+          "title": "Customer Support [ORDER / cancel_order]",
+          "dataset": "bitext-customer-support",
+          "score": "0.749"
+        }
+      ]
+    }
+  ],
+  "demoAnswers": [
+    {
+      "question": "Explain the Vendor Center & 3-Way Match flow in AutoBooks in 3 concise bullets.",
+      "sources": [
+        {
+          "title": "AutoBooks / Nexora Vendor Center & Smart Procurement Workflow",
+          "dataset": "nexora-system-knowledge",
+          "score": "0.675"
+        },
+        {
+          "title": "AutoBooks / Nexora Customer Center & Billing Workflow",
+          "dataset": "nexora-system-knowledge",
+          "score": "0.518"
+        },
+        {
+          "title": "AutoBooks Accounting Engine, Reports & 3-Mode Tax Support",
+          "dataset": "nexora-system-knowledge",
+          "score": "0.515"
+        }
+      ],
+      "answer": "- In AutoBooks, the Vendor Center processes vendor transactions through Bill Tracker, where bills are entered as Dr Expense/Inventory and Cr Accounts Payable.\n- The system creates Purchase Orders (non-posting) before receiving items, which triggers a Goods Received Note (GRN): Dr Inventory and Cr GRNI accrual.\n- 3-Way Match checks PO vs. GRN vs. Bill with tolerance settings to ensure accuracy in vendor payments. [Source N]"
+    },
+    {
+      "question": "តើមជ្ឈមណ្ឌលអតិថិជនក្នុង AutoBooks មានលំហូរការងារយ៉ាងដូចម្តេច?",
+      "sources": [
+        {
+          "title": "មជ្ឈមណ្ឌលអតិថិជន និងលំហូរការលក់ក្នុង AutoBooks",
+          "dataset": "nexora-system-knowledge",
+          "score": "0.585"
+        },
+        {
+          "title": "AutoBooks / Nexora Customer Center & Billing Workflow",
+          "dataset": "nexora-system-knowledge",
+          "score": "0.481"
+        },
+        {
+          "title": "AutoBooks 财务会计、税务与多仓库库存指南",
+          "dataset": "nexora-system-knowledge",
+          "score": "0.461"
+        }
+      ],
+      "answer": "មជ្ឈមណ្ឌលអតិថិជន និងលំហូរការលក់ក្នុង AutoBooks មានលំហូរការងារដូចខាងក្រោម [Source 1, Source 2]：\n\n1. លីដ (Lead)\n2. អតិថិជន (Customer)\n3. សម្រង់តម្លៃ (Estimate) \n4. ការបញ្ជាទិញ (Sales Order)\n5. វិក្កយបត្រ ឬបង្កាន់ដៃលក់ (Fulfillment Check)\n6. វិក្កយបត្រ (Invoice) \n7. ទទួលប្រាក់ (Receive Payment)\n8. ការដឹកជញ្ជូន (Inventory)\n\nព័ត៌មាននេះគ"
+    }
+  ]
+}

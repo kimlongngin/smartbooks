@@ -1,0 +1,206 @@
+{
+  "generatedAt": "2026-12-17T08:30:33.827Z",
+  "datasets": [
+    {
+      "id": "banking77",
+      "license": "CC-BY-4.0",
+      "commercialUse": "ALLOWED",
+      "approvalStatus": "APPROVED",
+      "processingStatus": "DOWNLOADED",
+      "recordCount": 100,
+      "checksumValid": true,
+      "sizeBytes": 9832
+    },
+    {
+      "id": "bitext-customer-support",
+      "license": "CDLA-Sharing-1.0",
+      "commercialUse": "ALLOWED",
+      "approvalStatus": "APPROVED",
+      "processingStatus": "DOWNLOADED",
+      "recordCount": 100,
+      "checksumValid": true,
+      "sizeBytes": 137901
+    },
+    {
+      "id": "cambodia-regulatory-official",
+      "license": "Public Government Notice (Verify Publication Date)",
+      "commercialUse": "VERIFY_TERMS",
+      "approvalStatus": "PENDING_REVIEW",
+      "processingStatus": "REGISTERED",
+      "recordCount": 0,
+      "checksumValid": null
+    },
+    {
+      "id": "finqa-github",
+      "license": "MIT",
+      "commercialUse": "ALLOWED",
+      "approvalStatus": "APPROVED",
+      "processingStatus": "DOWNLOADED",
+      "recordCount": 60,
+      "checksumValid": true,
+      "sizeBytes": 644117
+    },
+    {
+      "id": "fleurs-km",
+      "license": "CC-BY-4.0",
+      "commercialUse": "ALLOWED",
+      "approvalStatus": "APPROVED",
+      "processingStatus": "REGISTERED",
+      "recordCount": 0,
+      "checksumValid": null
+    },
+    {
+      "id": "massive-multilingual",
+      "license": "CC-BY-4.0",
+      "commercialUse": "ALLOWED",
+      "approvalStatus": "APPROVED",
+      "processingStatus": "DOWNLOAD_FAILED",
+      "recordCount": 0,
+      "checksumValid": null
+    },
+    {
+      "id": "multiwoz",
+      "license": "MIT",
+      "commercialUse": "ALLOWED",
+      "approvalStatus": "APPROVED",
+      "processingStatus": "REGISTERED",
+      "recordCount": 0,
+      "checksumValid": null
+    },
+    {
+      "id": "nexora-system-knowledge",
+      "license": "Proprietary (Internal)",
+      "commercialUse": "ALLOWED",
+      "approvalStatus": "APPROVED",
+      "processingStatus": "DOWNLOADED",
+      "recordCount": 8,
+      "checksumValid": true,
+      "sizeBytes": 6466
+    },
+    {
+      "id": "northwind-psql",
+      "license": "MIT",
+      "commercialUse": "ALLOWED",
+      "approvalStatus": "APPROVED",
+      "processingStatus": "REGISTERED",
+      "recordCount": 0,
+      "checksumValid": null
+    },
+    {
+      "id": "olist-brazilian-ecommerce",
+      "license": "CC-BY-NC-SA-4.0",
+      "commercialUse": "RESTRICTED",
+      "approvalStatus": "REJECTED",
+      "processingStatus": "REGISTERED",
+      "recordCount": 0,
+      "checksumValid": null
+    },
+    {
+      "id": "openstax-accounting",
+      "license": "CC-BY-4.0",
+      "commercialUse": "ALLOWED",
+      "approvalStatus": "APPROVED",
+      "processingStatus": "REGISTERED",
+      "recordCount": 0,
+      "checksumValid": null
+    },
+    {
+      "id": "spider-text2sql",
+      "license": "CC-BY-SA-4.0",
+      "commercialUse": "EVALUATION_ONLY",
+      "approvalStatus": "APPROVED",
+      "processingStatus": "REGISTERED",
+      "recordCount": 0,
+      "checksumValid": null
+    },
+    {
+      "id": "uci-online-retail",
+      "license": "CC-BY-4.0",
+      "commercialUse": "ALLOWED",
+      "approvalStatus": "APPROVED",
+      "processingStatus": "REGISTERED",
+      "recordCount": 0,
+      "checksumValid": null
+    }
+  ],
+  "warnings": [
+    "Dataset olist-brazilian-ecommerce blocked for commercial use (CC-BY-NC-SA-4.0)"
+  ],
+  "localModels": [
+    {
+      "name": "qwen2.5:7b",
+      "runtime": "ollama",
+      "license": "Apache-2.0",
+      "commercialUse": "ALLOWED",
+      "languages": [
+        "en",
+        "zh",
+        "km",
+        "multilingual"
+      ],
+      "role": "Primary local LLM for RAG synthesis & tool calling"
+    },
+    {
+      "name": "bge-m3",
+      "runtime": "ollama",
+      "license": "MIT",
+      "commercialUse": "ALLOWED",
+      "dimensions": 1024,
+      "languages": [
+        "en",
+        "km",
+        "zh",
+        "100+ languages"
+      ],
+      "role": "Multilingual dense embedding model for Hybrid RAG"
+    },
+    {
+      "name": "Whisper-large-v3-turbo",
+      "path": "model_AI/Whisper-large-v3-turbo",
+      "license": "MIT",
+      "commercialUse": "ALLOWED",
+      "languages": [
+        "en",
+        "zh",
+        "km",
+        "99 languages"
+      ],
+      "role": "Multilingual ASR"
+    },
+    {
+      "name": "Khmer_Whisper_Final",
+      "path": "model_AI/Khmer_Whisper_Final",
+      "license": "Whisper MIT base (verify fine-tune corpus redistribution)",
+      "commercialUse": "VERIFY_TERMS",
+      "languages": [
+        "km"
+      ],
+      "role": "Dedicated Khmer ASR"
+    },
+    {
+      "name": "NLLB-200-distilled-600M",
+      "path": "model_AI/NLLB-200-distilled-600M",
+      "license": "CC-BY-NC-4.0",
+      "commercialUse": "RESTRICTED",
+      "languages": [
+        "200 languages incl. km, en, zh"
+      ],
+      "role": "RESEARCH / NON-COMMERCIAL ONLY — do not use in commercial SaaS",
+      "alternative": "Use Qwen2.5:7b (Apache-2.0) or OPUS-MT (Apache-2.0/MIT) for commercial translation"
+    },
+    {
+      "name": "PANNs-CNN14",
+      "path": "model_AI/PANNs-CNN14",
+      "license": "MIT",
+      "commercialUse": "ALLOWED",
+      "role": "Audio event tagging"
+    },
+    {
+      "name": "VoxCPM2-TTS",
+      "path": "model_AI/VoxCPM2-TTS",
+      "license": "Apache-2.0 (verify voice prompt rights)",
+      "commercialUse": "VERIFY_TERMS",
+      "role": "Multilingual TTS"
+    }
+  ]
+}

@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"primary-fixed":"#e2dfff","on-error":"#ffffff","surface-tint":"#4d44e3","on-secondary":"#ffffff","secondary-fixed-dim":"#6bd8cb","on-background":"#0d1c2f","surface-bright":"#f8f9ff","on-primary-fixed":"#0f0069","surface-variant":"#d5e3fd","surface-container":"#e6eeff","surface-container-lowest":"#ffffff","on-secondary-fixed-variant":"#005049","tertiary-fixed":"#dbe2f9","on-tertiary-container":"#d3dbf1","outline":"#777587","tertiary-fixed-dim":"#bfc6dc","error-container":"#ffdad6","primary-container":"#4f46e5","on-tertiary-fixed":"#141b2c","surface":"#f8f9ff","outline-variant":"#c7c4d8","background":"#f8f9ff","on-secondary-container":"#006f66","surface-container-low":"#eff4ff","on-secondary-fixed":"#00201d","secondary":"#006a61","error":"#ba1a1a","secondary-container":"#86f2e4","primary-fixed-dim":"#c3c0ff","inverse-primary":"#c3c0ff","inverse-on-surface":"#ebf1ff","surface-container-highest":"#d5e3fd","on-tertiary":"#ffffff","on-primary-container":"#dad7ff","surface-dim":"#ccdbf4","tertiary-container":"#586073","primary":"#3525cd","on-surface":"#0d1c2f","tertiary":"#41485a","surface-container-high":"#dde9ff","on-primary-fixed-variant":"#3323cc","secondary-fixed":"#89f5e7","on-error-container":"#93000a","on-primary":"#ffffff","on-surface-variant":"#464555","inverse-surface":"#233144","on-tertiary-fixed-variant":"#3f4759"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"space-xs":"0.25rem","space-lg":"1rem","gutter-dense":"0.5rem","gutter":"1rem","space-md":"0.75rem","space-sm":"0.5rem","margin":"1.5rem","space-xl":"1.5rem","margin-collapsed":"0.75rem"},"fontFamily":{"headline-sm":["Inter"],"code-mono":["JetBrains Mono"],"label-md":["Inter"],"body-sm":["Inter"],"metric-display":["Inter"],"headline-lg":["Inter"],"body-lg":["Inter"],"body-md":["Inter"],"headline-md":["Inter"],"headline-xl":["Inter"],"label-sm":["Inter"]},"fontSize":{"headline-sm":["16px",{"lineHeight":"24px","letterSpacing":"-0.005em","fontWeight":"600"}],"code-mono":["12px",{"lineHeight":"18px","fontWeight":"400"}],"label-md":["12px",{"lineHeight":"16px","letterSpacing":"0.04em","fontWeight":"600"}],"body-sm":["12px",{"lineHeight":"16px","fontWeight":"400"}],"metric-display":["28px",{"lineHeight":"32px","letterSpacing":"-0.02em","fontWeight":"700"}],"headline-lg":["24px",{"lineHeight":"32px","letterSpacing":"-0.015em","fontWeight":"600"}],"body-lg":["16px",{"lineHeight":"24px","fontWeight":"400"}],"body-md":["14px",{"lineHeight":"20px","fontWeight":"400"}],"headline-md":["20px",{"lineHeight":"28px","letterSpacing":"-0.01em","fontWeight":"600"}],"headline-xl":["32px",{"lineHeight":"40px","letterSpacing":"-0.02em","fontWeight":"700"}],"label-sm":["11px",{"lineHeight":"14px","letterSpacing":"0.02em","fontWeight":"500"}]}}}};</script></head><body class="bg-surface font-body-md text-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-screen w-72 bg-inverse-surface text-inverse-on-surface z-50 flex flex-col justify-between shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex flex-col flex-1 min-h-0"><div class="h-16 px-space-xl flex items-center justify-between bg-inverse-surface"><div class="flex items-center gap-space-sm"><div class="w-8 h-8 rounded-lg bg-primary-container flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[20px]">hub</span></div><div class="flex flex-col"><span class="font-headline-sm text-headline-sm text-surface-bright tracking-tight leading-none">DataFlow AI</span><span class="font-label-sm text-label-sm text-tertiary-fixed-dim uppercase tracking-wider mt-0.5">Admin Core</span></div></div><span class="px-space-xs py-0.5 rounded bg-primary text-on-primary font-label-sm text-label-sm">v3.4</span></div><div class="px-space-lg py-space-sm"><div class="bg-on-background/30 rounded-lg p-space-sm flex items-center justify-between"><div class="flex items-center gap-space-xs"><span class="w-2 h-2 rounded-full bg-secondary-fixed animate-pulse"></span><span class="font-label-sm text-label-sm text-tertiary-fixed font-code-mono text-code-mono">PROD-US-EAST</span></div><span class="font-label-sm text-label-sm text-secondary-fixed-dim font-code-mono text-code-mono">99.98%</span></div></div><div class="px-space-xl pt-space-sm pb-space-xs"><span class="font-label-sm text-label-sm uppercase tracking-wider text-outline-variant font-semibold">Console Navigation</span></div><nav class="flex-1 px-space-md space-y-1 overflow-y-auto" data-active-classes="bg-primary-container text-on-primary font-semibold shadow-sm"><a class="flex items-center px-space-md py-space-sm rounded-lg text-tertiary-fixed-dim hover:bg-tertiary-container hover:text-on-tertiary transition-colors" data-path="admin-overview" href="#"><span class="font-body-md text-body-md">Admin Overview</span></a><a class="flex items-center px-space-md py-space-sm rounded-lg text-tertiary-fixed-dim hover:bg-tertiary-container hover:text-on-tertiary transition-colors" data-path="user-management" href="#"><span class="font-body-md text-body-md">User Management</span></a><a class="flex items-center px-space-md py-space-sm rounded-lg text-tertiary-fixed-dim hover:bg-tertiary-container hover:text-on-tertiary transition-colors" data-path="dataset-management" href="#"><span class="font-body-md text-body-md">Dataset Management</span></a><a class="flex items-center px-space-md py-space-sm rounded-lg text-tertiary-fixed-dim hover:bg-tertiary-container hover:text-on-tertiary transition-colors" data-path="etl-pipeline-monitor" href="#"><span class="font-body-md text-body-md">ETL Pipeline Monitor</span></a><a class="flex items-center px-space-md py-space-sm rounded-lg text-tertiary-fixed-dim hover:bg-tertiary-container hover:text-on-tertiary transition-colors" data-path="database-schema" href="#"><span class="font-body-md text-body-md">Database Schema</span></a><a class="flex items-center px-space-md py-space-sm rounded-lg text-tertiary-fixed-dim hover:bg-tertiary-container hover:text-on-tertiary transition-colors" data-path="dashboard-management" href="#"><span class="font-body-md text-body-md">Dashboard Management</span></a><a aria-current="page" class="flex items-center px-space-md py-space-sm rounded-lg transition-colors bg-primary-container text-on-primary font-semibold shadow-sm" data-path="dashboard-templates" href="#"><span class="font-body-md text-body-md">Dashboard Templates</span></a><a class="flex items-center px-space-md py-space-sm rounded-lg text-tertiary-fixed-dim hover:bg-tertiary-container hover:text-on-tertiary transition-colors" data-path="reports-and-logs" href="#"><span class="font-body-md text-body-md">Reports &amp; Logs</span></a><a class="flex items-center px-space-md py-space-sm rounded-lg text-tertiary-fixed-dim hover:bg-tertiary-container hover:text-on-tertiary transition-colors" data-path="system-settings" href="#"><span class="font-body-md text-body-md">System Settings</span></a><a class="flex items-center px-space-md py-space-sm rounded-lg text-tertiary-fixed-dim hover:bg-tertiary-container hover:text-on-tertiary transition-colors" data-path="system-settings-and-logs" href="#"><span class="font-body-md text-body-md">System Settings &amp; Logs</span></a></nav></div><div class="p-space-lg space-y-space-md bg-on-background/20"><div class="flex items-center justify-between px-space-sm py-space-xs rounded bg-inverse-surface"><div class="flex items-center gap-space-xs"><span class="w-2 h-2 rounded-full bg-secondary-fixed"></span><span class="font-label-sm text-label-sm text-tertiary-fixed font-code-mono text-code-mono">Cluster Telemetry</span></div><span class="font-label-sm text-label-sm text-secondary-fixed uppercase tracking-wider font-semibold">Active</span></div><button class="w-full flex items-center justify-center gap-space-sm py-space-sm px-space-md rounded-lg bg-tertiary text-on-tertiary hover:bg-tertiary-container hover:text-on-tertiary-container transition-colors text-body-sm font-body-sm font-medium" type="button"><span class="material-symbols-outlined text-[18px]">swap_horiz</span><span>Switch to User Portal</span></button></div></aside><div class="pl-72 flex flex-col min-h-screen"><header class="fixed top-0 left-72 right-0 h-16 bg-surface/85 backdrop-blur-xl z-40 shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="w-full h-16 px-space-xl flex items-center justify-between"><div class="flex items-center gap-space-lg"><div class="flex items-center gap-space-xs text-body-sm font-body-sm"><span class="text-on-surface-variant font-medium">DataFlow Admin Portal</span><span class="text-outline-variant font-code-mono text-code-mono">/</span><span class="text-on-surface font-semibold">System Operations</span></div><div class="hidden xl:flex items-center gap-space-xs px-space-sm py-1 rounded-full bg-surface-container-high text-body-sm font-body-sm text-on-surface"><span class="w-2 h-2 rounded-full bg-secondary"></span><span class="font-label-sm text-label-sm font-code-mono text-code-mono">Postgres Primary</span><span class="text-outline-variant">•</span><span class="font-label-sm text-label-sm text-secondary font-semibold">Healthy 99.98%</span><span class="text-outline-variant">•</span><span class="font-label-sm text-label-sm font-code-mono text-code-mono text-on-surface-variant">12ms</span></div></div><div class="flex items-center gap-space-md"><div class="relative hidden md:flex items-center"><span class="material-symbols-outlined absolute left-space-sm text-outline text-[18px]">search</span><input class="h-9 w-64 lg:w-80 pl-9 pr-14 rounded-lg bg-surface-container-lowest text-body-sm font-body-sm text-on-surface placeholder:text-outline focus:outline-none shadow-sm" placeholder="Search pipelines, tables, users..." readonly="" type="text"/><kbd class="absolute right-space-sm px-1.5 py-0.5 rounded bg-surface-container font-code-mono text-[10px] text-on-surface-variant shadow-sm">⌘K</kbd></div><div class="px-space-sm py-1 rounded bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm font-semibold tracking-wide">SYSTEM ADMINISTRATOR</div><div class="flex items-center gap-space-xs"><button aria-label="Documentation" class="w-9 h-9 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" type="button"><span class="material-symbols-outlined text-[20px]">menu_book</span></button><button aria-label="Notifications" class="relative w-9 h-9 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" type="button"><span class="material-symbols-outlined text-[20px]">notifications</span><span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-error ring-2 ring-surface"></span></button></div><div class="h-6 w-px bg-surface-container-highest"></div><div class="flex items-center gap-space-sm pl-space-xs"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><div class="hidden lg:flex flex-col text-left"><span class="font-headline-sm text-[13px] leading-tight text-on-surface font-semibold">Alex Morgan</span><span class="font-label-sm text-label-sm text-on-surface-variant leading-none">Principal Architect</span></div></div></div></div></header><main class="w-full pt-16 bg-surface"><div class="flex flex-col w-full">
+<!-- Command Header & Breadcrumb -->
+<div class="w-full bg-surface-container-lowest px-space-xl py-space-lg shadow-sm">
+<div class="flex flex-col gap-space-md">
+<!-- Breadcrumb & Telemetry Pills -->
+<div class="flex flex-wrap items-center justify-between gap-space-md">
+<div class="flex items-center gap-space-xs text-body-sm font-body-sm">
+<span class="text-on-surface-variant font-medium">Admin Portal</span>
+<span class="text-outline-variant font-code-mono text-code-mono">/</span>
+<span class="text-on-surface-variant font-medium">Dashboard Templates</span>
+<span class="text-outline-variant font-code-mono text-code-mono">/</span>
+<span class="text-primary font-semibold">Blueprint Gallery &amp; Accelerator Catalog</span>
+</div>
+<!-- Telemetry Indicators -->
+<div class="flex flex-wrap items-center gap-space-xs">
+<div class="flex items-center gap-1.5 px-space-sm py-1 rounded bg-secondary-fixed/30 text-on-secondary-fixed-variant text-label-sm font-label-sm font-medium">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+<span>28 Blueprints Ready</span>
+</div>
+<div class="flex items-center gap-1.5 px-space-sm py-1 rounded bg-surface-container text-on-surface text-label-sm font-label-sm font-code-mono text-code-mono">
+<span class="material-symbols-outlined text-[14px] text-primary">database</span>
+<span>dw.beverage_sales : 100% Mapped</span>
+</div>
+<div class="flex items-center gap-1.5 px-space-sm py-1 rounded bg-surface-container text-on-surface text-label-sm font-label-sm">
+<span class="material-symbols-outlined text-[14px] text-secondary">bolt</span>
+<span>Zero-ETL Deploy</span>
+</div>
+<span class="px-space-xs py-1 rounded bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm font-semibold">
+            12 Enterprise Certified
+          </span>
+</div>
+</div>
+<!-- Main Headline + Actions -->
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-lg pt-space-xs">
+<div class="max-w-3xl">
+<div class="flex items-center gap-space-sm mb-1">
+<h1 class="font-headline-xl text-headline-xl text-on-surface tracking-tight">Dashboard Templates &amp; Blueprint Gallery</h1>
+<span class="px-space-xs py-0.5 rounded bg-primary-container text-on-primary font-label-sm text-label-sm font-semibold tracking-wide">v3.4 ACCELERATOR</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant">
+            Deploy battle-tested, AI-optimized executive dashboards in seconds. Blueprints automatically bind to your underlying PostgreSQL data warehouse schemas and auto-map dimensional hierarchies.
+          </p>
+</div>
+<div class="flex flex-wrap items-center gap-space-sm shrink-0">
+<button class="inline-flex items-center gap-space-xs px-space-md py-space-sm rounded-lg bg-surface-container-high hover:bg-surface-container-highest text-on-surface text-body-sm font-body-sm font-medium transition-colors shadow-sm" onclick="toggleInspector()" type="button">
+<span class="material-symbols-outlined text-[18px] text-primary">rule</span>
+<span>Compatibility Inspector</span>
+</button>
+<button class="inline-flex items-center gap-space-xs px-space-md py-space-sm rounded-lg bg-surface-container hover:bg-surface-variant text-on-surface text-body-sm font-body-sm font-medium transition-colors shadow-sm" type="button">
+<span class="material-symbols-outlined text-[18px]">file_upload</span>
+<span>Import JSON</span>
+</button>
+<button class="inline-flex items-center gap-space-xs px-space-md py-space-sm rounded-lg bg-primary-container hover:bg-primary text-on-primary text-body-sm font-body-sm font-semibold transition-colors shadow-sm" type="button">
+<span class="material-symbols-outlined text-[18px]">add</span>
+<span>Create Blueprint</span>
+</button>
+</div>
+</div>
+<!-- 4 Quick Highlight Cards -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-space-md pt-space-xs">
+<div class="p-space-md rounded-lg bg-surface-container-low shadow-sm flex items-center justify-between">
+<div>
+<div class="font-label-sm text-label-sm uppercase tracking-wider text-outline">Available Templates</div>
+<div class="font-metric-display text-metric-display text-on-surface">28</div>
+<div class="font-label-sm text-label-sm text-secondary font-medium">12 Enterprise-grade</div>
+</div>
+<div class="w-10 h-10 rounded-lg bg-primary-fixed/60 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[22px]">grid_view</span>
+</div>
+</div>
+<div class="p-space-md rounded-lg bg-surface-container-low shadow-sm flex items-center justify-between">
+<div>
+<div class="font-label-sm text-label-sm uppercase tracking-wider text-outline">Active in Workspace</div>
+<div class="font-metric-display text-metric-display text-on-surface">6 <span class="font-body-sm text-body-sm font-normal text-on-surface-variant">Live</span></div>
+<div class="font-label-sm text-label-sm text-primary font-medium">+2 synced this week</div>
+</div>
+<div class="w-10 h-10 rounded-lg bg-secondary-fixed/50 flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[22px]">dashboard_customize</span>
+</div>
+</div>
+<div class="p-space-md rounded-lg bg-surface-container-low shadow-sm flex items-center justify-between">
+<div>
+<div class="font-label-sm text-label-sm uppercase tracking-wider text-outline">Auto-Mapped Datasets</div>
+<div class="font-metric-display text-metric-display text-on-surface">100%</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant font-code-mono text-code-mono">dw.beverage_sales</div>
+</div>
+<div class="w-10 h-10 rounded-lg bg-surface-container-highest flex items-center justify-center text-on-surface">
+<span class="material-symbols-outlined text-[22px] text-secondary">sync_saved_locally</span>
+</div>
+</div>
+<div class="p-space-md rounded-lg bg-surface-container-low shadow-sm flex items-center justify-between">
+<div>
+<div class="font-label-sm text-label-sm uppercase tracking-wider text-outline">Avg. Deploy Time</div>
+<div class="font-metric-display text-metric-display text-on-surface">&lt; 45s</div>
+<div class="font-label-sm text-label-sm text-secondary font-medium">Instant zero-ETL spinup</div>
+</div>
+<div class="w-10 h-10 rounded-lg bg-primary-fixed/40 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[22px]">speed</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="w-full px-space-xl py-space-lg space-y-space-lg">
+<!-- Featured Blueprint Hero Banner -->
+<div class="w-full rounded-xl bg-gradient-to-r from-surface-container-lowest via-surface-container-low to-primary-fixed/20 shadow-sm p-space-lg lg:p-space-xl relative overflow-hidden">
+<div class="absolute -right-16 -top-16 w-80 h-80 rounded-full bg-primary/5 pointer-events-none blur-3xl"></div>
+<div class="grid grid-cols-1 xl:grid-cols-12 gap-space-xl relative z-10 items-center">
+<!-- Left: Details & Metadata -->
+<div class="xl:col-span-7 space-y-space-md">
+<div class="flex flex-wrap items-center gap-space-xs">
+<span class="px-space-xs py-0.5 rounded bg-secondary-fixed text-on-secondary-fixed text-label-sm font-label-sm font-semibold tracking-wide uppercase">
+              Flagship Accelerator
+            </span>
+<span class="px-space-xs py-0.5 rounded bg-surface-container-highest text-on-surface text-label-sm font-label-sm font-code-mono text-code-mono flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+              dw.beverage_sales (100% Bound)
+            </span>
+<span class="text-outline-variant">•</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Recommended for Executive Leadership</span>
+</div>
+<div>
+<h2 class="font-headline-lg text-headline-lg text-on-surface">Executive Revenue &amp; Profit Margin Command Center</h2>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1">
+              Multi-tiered financial telemetry visualizing gross sales run-rate, retailer margin distribution, regional fulfillment velocity, and AI-predicted quarterly trajectory. Pre-configured with automatic semantic mapping to your PostgreSQL dimensional star-schema.
+            </p>
+</div>
+<!-- Specs Pill Grid -->
+<div class="grid grid-cols-2 sm:grid-cols-4 gap-space-sm pt-space-xs">
+<div class="p-space-sm rounded bg-surface-container-lowest shadow-sm">
+<div class="font-label-sm text-label-sm text-outline">Widgets</div>
+<div class="font-headline-sm text-headline-sm text-on-surface">6 Metric Cards</div>
+</div>
+<div class="p-space-sm rounded bg-surface-container-lowest shadow-sm">
+<div class="font-label-sm text-label-sm text-outline">Visualizations</div>
+<div class="font-headline-sm text-headline-sm text-on-surface">4 Deep Charts</div>
+</div>
+<div class="p-space-sm rounded bg-surface-container-lowest shadow-sm">
+<div class="font-label-sm text-label-sm text-outline">Dimensional Slicers</div>
+<div class="font-headline-sm text-headline-sm text-on-surface">2 Drill Filters</div>
+</div>
+<div class="p-space-sm rounded bg-surface-container-lowest shadow-sm">
+<div class="font-label-sm text-label-sm text-outline">Intelligence</div>
+<div class="font-headline-sm text-headline-sm text-primary">Live Anomaly Feed</div>
+</div>
+</div>
+<!-- Bound Schema preview -->
+<div class="flex items-center gap-space-sm text-body-sm font-body-sm text-on-surface-variant bg-surface-container-lowest/80 p-space-sm rounded-lg shadow-sm">
+<span class="material-symbols-outlined text-primary text-[18px]">schema</span>
+<div class="truncate">
+<span class="font-semibold text-on-surface">Bound Target:</span>
+<span class="font-code-mono text-code-mono text-body-sm text-primary">fact_sales_transactions</span>
+<span class="text-outline">→ sale_date, total_sales, operating_profit, retailer_id</span>
+</div>
+</div>
+<!-- Action Buttons -->
+<div class="flex flex-wrap items-center gap-space-sm pt-space-xs">
+<button class="inline-flex items-center gap-space-xs px-space-lg py-space-sm rounded-lg bg-primary-container hover:bg-primary text-on-primary text-body-md font-body-md font-semibold transition-colors shadow-sm" type="button">
+<span class="material-symbols-outlined text-[18px]">rocket_launch</span>
+<span>Deploy Blueprint Now</span>
+</button>
+<button class="inline-flex items-center gap-space-xs px-space-lg py-space-sm rounded-lg bg-surface-container-lowest hover:bg-surface-container text-on-surface text-body-md font-body-md font-medium transition-colors shadow-sm" onclick="toggleInspector()" type="button">
+<span class="material-symbols-outlined text-[18px] text-outline">preview</span>
+<span>Inspect Mapping Matrix</span>
+</button>
+<span class="text-body-sm font-body-sm text-secondary font-medium flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">verified</span>
+              Zero-configuration required
+            </span>
+</div>
+</div>
+<!-- Right: Blueprint Visual Preview -->
+<div class="xl:col-span-5">
+<div class="bg-surface-container-lowest rounded-xl shadow-md p-space-md space-y-space-sm">
+<div class="flex items-center justify-between pb-space-xs">
+<div class="flex items-center gap-space-xs">
+<span class="w-2.5 h-2.5 rounded-full bg-error"></span>
+<span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+<span class="w-2.5 h-2.5 rounded-full bg-secondary"></span>
+<span class="font-label-sm text-label-sm font-code-mono text-code-mono text-outline ml-2">preview: exec_revenue_v3</span>
+</div>
+<span class="px-space-xs py-0.5 rounded bg-surface-container text-on-surface font-label-sm text-label-sm">Desktop 1440px</span>
+</div>
+<!-- Mini Dashboard Surface Mockup -->
+<div class="space-y-space-xs bg-surface-container-low p-space-sm rounded-lg">
+<!-- Mini KPI Row -->
+<div class="grid grid-cols-3 gap-space-xs">
+<div class="p-space-xs rounded bg-surface-container-lowest shadow-sm">
+<div class="text-[10px] uppercase font-label-sm text-outline">Net Revenue</div>
+<div class="font-headline-sm text-[13px] text-on-surface font-bold leading-tight">$4.82M</div>
+<div class="text-[9px] text-secondary font-semibold">+18.4% YoY</div>
+</div>
+<div class="p-space-xs rounded bg-surface-container-lowest shadow-sm">
+<div class="text-[10px] uppercase font-label-sm text-outline">Gross Margin</div>
+<div class="font-headline-sm text-[13px] text-on-surface font-bold leading-tight">41.6%</div>
+<div class="text-[9px] text-secondary font-semibold">+2.1 bps</div>
+</div>
+<div class="p-space-xs rounded bg-surface-container-lowest shadow-sm">
+<div class="text-[10px] uppercase font-label-sm text-outline">Fulfillment</div>
+<div class="font-headline-sm text-[13px] text-on-surface font-bold leading-tight">98.2%</div>
+<div class="text-[9px] text-primary font-semibold">Optimal</div>
+</div>
+</div>
+<!-- Mini Charts Row -->
+<div class="grid grid-cols-5 gap-space-xs">
+<!-- Combo Chart Graphic (SVG) -->
+<div class="col-span-3 p-space-xs rounded bg-surface-container-lowest shadow-sm flex flex-col justify-between h-28">
+<div class="flex items-center justify-between text-[10px] text-outline font-label-sm">
+<span>Revenue vs Forecast</span>
+<span class="text-primary font-code-mono">Q3 Run-rate</span>
+</div>
+<div class="w-full flex-1 flex items-end pt-1">
+<svg class="w-full h-16" preserveaspectratio="none" viewbox="0 0 180 50">
+<!-- Grid lines -->
+<line stroke="#E2E8F0" stroke-dasharray="2,2" stroke-width="0.5" x1="0" x2="180" y1="10" y2="10"></line>
+<line stroke="#E2E8F0" stroke-dasharray="2,2" stroke-width="0.5" x1="0" x2="180" y1="25" y2="25"></line>
+<line stroke="#E2E8F0" stroke-dasharray="2,2" stroke-width="0.5" x1="0" x2="180" y1="40" y2="40"></line>
+<!-- Area fill -->
+<polygon fill="#4F46E5" fill-opacity="0.12" points="0,45 20,38 40,32 60,35 80,24 100,20 120,22 140,14 160,11 180,8 180,50 0,50"></polygon>
+<!-- Target line -->
+<path d="M0,45 Q50,30 100,22 T180,8" fill="none" stroke="#4F46E5" stroke-width="2"></path>
+<!-- Bar comparisons -->
+<rect fill="#89F5E7" height="18" rx="1" width="6" x="15" y="32"></rect>
+<rect fill="#89F5E7" height="22" rx="1" width="6" x="55" y="28"></rect>
+<rect fill="#89F5E7" height="32" rx="1" width="6" x="95" y="18"></rect>
+<rect fill="#89F5E7" height="38" rx="1" width="6" x="135" y="12"></rect>
+</svg>
+</div>
+</div>
+<!-- Donut Graphic (SVG) -->
+<div class="col-span-2 p-space-xs rounded bg-surface-container-lowest shadow-sm flex flex-col justify-between h-28">
+<div class="text-[10px] text-outline font-label-sm">Retailer Share</div>
+<div class="flex items-center justify-center py-1">
+<svg class="w-16 h-16" viewbox="0 0 36 36">
+<circle cx="18" cy="18" fill="none" r="14" stroke="#E2E8F0" stroke-width="4"></circle>
+<circle cx="18" cy="18" fill="none" r="14" stroke="#4F46E5" stroke-dasharray="45 100" stroke-dashoffset="25" stroke-width="4"></circle>
+<circle cx="18" cy="18" fill="none" r="14" stroke="#006A61" stroke-dasharray="28 100" stroke-dashoffset="80" stroke-width="4"></circle>
+<circle cx="18" cy="18" fill="none" r="14" stroke="#89F5E7" stroke-dasharray="18 100" stroke-dashoffset="108" stroke-width="4"></circle>
+<text fill="#0D1C2F" font-size="6" font-weight="700" text-anchor="middle" x="18" y="20">Top 5</text>
+</svg>
+</div>
+<div class="text-[9px] text-outline text-center truncate">Walmart 42% • Target 28%</div>
+</div>
+</div>
+<!-- Mini AI Insight Row -->
+<div class="p-space-xs rounded bg-primary-fixed/30 flex items-center justify-between text-[11px] font-body-sm text-on-primary-fixed">
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px] text-primary">auto_awesome</span>
+<span>AI: Northeast retail margins projected to expand 3.4%</span>
+</span>
+<span class="font-code-mono text-[9px] text-primary font-bold">LIVE TELEMETRY</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Filter & Category Navigation Ribbon -->
+<div class="w-full bg-surface-container-lowest rounded-xl p-space-md shadow-sm space-y-space-md">
+<!-- Search and Quick Category Tabs -->
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-md">
+<!-- Tabs -->
+<div class="flex items-center gap-space-xs overflow-x-auto pb-1 lg:pb-0" id="categoryTabs">
+<button class="px-space-md py-1.5 rounded-lg bg-primary-container text-on-primary font-headline-sm text-body-sm whitespace-nowrap shadow-sm" type="button">
+            All Templates (28)
+          </button>
+<button class="px-space-md py-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-body-md text-body-sm whitespace-nowrap transition-colors" type="button">
+            Executive &amp; Board (6)
+          </button>
+<button class="px-space-md py-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-body-md text-body-sm whitespace-nowrap transition-colors" type="button">
+            Sales &amp; Revenue (8)
+          </button>
+<button class="px-space-md py-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-body-md text-body-sm whitespace-nowrap transition-colors" type="button">
+            Supply Chain &amp; Inventory (5)
+          </button>
+<button class="px-space-md py-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-body-md text-body-sm whitespace-nowrap transition-colors" type="button">
+            Marketing &amp; Attribution (4)
+          </button>
+<button class="px-space-md py-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-body-md text-body-sm whitespace-nowrap transition-colors" type="button">
+            Financial Planning (5)
+          </button>
+</div>
+<!-- Search Input -->
+<div class="relative w-full lg:w-96 shrink-0">
+<span class="material-symbols-outlined absolute left-3 top-2.5 text-outline text-[18px]">search</span>
+<input class="w-full h-9 pl-9 pr-8 rounded-lg bg-surface-container-low text-body-sm font-body-sm text-on-surface placeholder:text-outline focus:outline-none focus:bg-surface-container-lowest shadow-sm" placeholder="Filter by KPI, chart type, or schema..." type="text"/>
+<span class="absolute right-2.5 top-2 px-1 py-0.5 rounded bg-surface-container text-[10px] font-code-mono text-outline">/</span>
+</div>
+</div>
+<!-- Secondary Filter Chips & Sorting Row -->
+<div class="flex flex-wrap items-center justify-between gap-space-sm pt-space-xs">
+<div class="flex flex-wrap items-center gap-space-xs">
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider mr-1">Filter by:</span>
+<!-- Schema Match Filter -->
+<div class="flex items-center gap-1 px-space-sm py-1 rounded bg-secondary-fixed/40 text-on-secondary-fixed-variant text-label-sm font-label-sm font-medium">
+<span class="material-symbols-outlined text-[14px]">check_circle</span>
+<span>100% Schema Compatible</span>
+<button class="ml-1 text-on-secondary-fixed-variant hover:text-secondary" type="button"><span class="material-symbols-outlined text-[12px]">close</span></button>
+</div>
+<!-- Difficulty Chip -->
+<button class="inline-flex items-center gap-1 px-space-sm py-1 rounded bg-surface-container text-on-surface text-label-sm font-label-sm hover:bg-surface-variant transition-colors" type="button">
+<span>Complexity: Instant / Turnkey</span>
+<span class="material-symbols-outlined text-[14px] text-outline">expand_more</span>
+</button>
+<!-- Layout Type Chip -->
+<button class="inline-flex items-center gap-1 px-space-sm py-1 rounded bg-surface-container text-on-surface text-label-sm font-label-sm hover:bg-surface-variant transition-colors" type="button">
+<span>Layout: 3-Tier Executive</span>
+<span class="material-symbols-outlined text-[14px] text-outline">expand_more</span>
+</button>
+<!-- Refresh or Reset -->
+<button class="text-label-sm font-label-sm text-primary hover:underline ml-2" type="button">Reset Filters</button>
+</div>
+<div class="flex items-center gap-space-sm">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Sort by:</span>
+<div class="relative">
+<select class="h-8 pl-space-sm pr-8 rounded-lg bg-surface-container text-body-sm font-body-sm text-on-surface focus:outline-none appearance-none cursor-pointer">
+<option>Most Recommended (dw.beverage_sales)</option>
+<option>Highest Schema Match Score</option>
+<option>Most Frequently Deployed</option>
+<option>Recently Added to Catalog</option>
+</select>
+<span class="material-symbols-outlined absolute right-2 top-2 pointer-events-none text-outline text-[16px]">expand_more</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Template Grid Catalog (6 Bespoke Rich Cards) -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-space-lg">
+<!-- Card 1: Beverage Regional Sales Velocity -->
+<div class="bg-surface-container-lowest rounded-xl shadow-sm hover:shadow-md transition-shadow p-space-md flex flex-col justify-between group">
+<div class="space-y-space-sm">
+<!-- Top Row Status & Match Badge -->
+<div class="flex items-center justify-between">
+<span class="px-space-xs py-0.5 rounded bg-surface-container text-on-surface font-label-sm text-label-sm">
+              Sales &amp; Revenue
+            </span>
+<span class="px-space-xs py-0.5 rounded bg-secondary-fixed/50 text-on-secondary-fixed-variant font-label-sm text-label-sm font-semibold flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+              100% Compatible
+            </span>
+</div>
+<!-- Title & Description -->
+<div>
+<h3 class="font-headline-md text-headline-sm text-on-surface group-hover:text-primary transition-colors">
+              Beverage &amp; FMCG Regional Sales Velocity
+            </h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1 line-clamp-2">
+              High-throughput SKU velocity breakdown, retailer concentration indexes, and daily run-rate pacing tailored for multi-region distributors.
+            </p>
+</div>
+<!-- Mini Visual Diagram -->
+<div class="bg-surface-container-low rounded-lg p-space-sm h-36 flex flex-col justify-between">
+<div class="flex items-center justify-between text-label-sm font-label-sm text-outline">
+<span>Top Retailers (Run-Rate)</span>
+<span class="font-code-mono text-secondary">48k cases/day</span>
+</div>
+<!-- SVG mini bar ranking -->
+<div class="space-y-1.5 my-auto">
+<div>
+<div class="flex justify-between text-[10px] text-on-surface mb-0.5">
+<span>Walmart US</span>
+<span class="font-code-mono font-medium">$1.84M</span>
+</div>
+<div class="w-full h-1.5 bg-surface-container rounded-full overflow-hidden">
+<div class="bg-primary h-full rounded-full" style="width: 88%"></div>
+</div>
+</div>
+<div>
+<div class="flex justify-between text-[10px] text-on-surface mb-0.5">
+<span>Kroger Direct</span>
+<span class="font-code-mono font-medium">$940K</span>
+</div>
+<div class="w-full h-1.5 bg-surface-container rounded-full overflow-hidden">
+<div class="bg-primary-container h-full rounded-full" style="width: 62%"></div>
+</div>
+</div>
+<div>
+<div class="flex justify-between text-[10px] text-on-surface mb-0.5">
+<span>Target Stores</span>
+<span class="font-code-mono font-medium">$620K</span>
+</div>
+<div class="w-full h-1.5 bg-surface-container rounded-full overflow-hidden">
+<div class="bg-secondary h-full rounded-full" style="width: 44%"></div>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-between text-[10px] text-outline">
+<span>5 KPI Tiles</span>
+<span>Store Tier Matrix</span>
+<span>Daily Run-rate</span>
+</div>
+</div>
+<!-- Schema Binding Spec -->
+<div class="text-body-sm font-body-sm text-on-surface-variant space-y-1">
+<div class="flex items-center justify-between text-label-sm font-label-sm">
+<span class="text-outline uppercase">Bound Datasets:</span>
+<span class="font-code-mono text-on-surface">dim_retailers, fact_sales</span>
+</div>
+<div class="flex items-center justify-between text-label-sm font-label-sm">
+<span class="text-outline uppercase">Setup Complexity:</span>
+<span class="text-secondary font-medium">Turnkey Instant</span>
+</div>
+</div>
+</div>
+<!-- Action Row -->
+<div class="flex items-center gap-space-xs pt-space-md">
+<button class="flex-1 py-1.5 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-headline-sm text-body-sm font-semibold transition-colors shadow-sm text-center" type="button">
+            Use Template
+          </button>
+<button class="p-1.5 rounded-lg bg-surface-container hover:bg-surface-variant text-on-surface transition-colors" onclick="toggleInspector()" title="Inspect Schema" type="button">
+<span class="material-symbols-outlined text-[18px]">account_tree</span>
+</button>
+</div>
+</div>
+<!-- Card 2: Warehouse Inventory & Stockout Risk -->
+<div class="bg-surface-container-lowest rounded-xl shadow-sm hover:shadow-md transition-shadow p-space-md flex flex-col justify-between group">
+<div class="space-y-space-sm">
+<div class="flex items-center justify-between">
+<span class="px-space-xs py-0.5 rounded bg-surface-container text-on-surface font-label-sm text-label-sm">
+              Supply Chain &amp; Logistics
+            </span>
+<span class="px-space-xs py-0.5 rounded bg-amber-100 text-amber-900 font-label-sm text-label-sm font-semibold flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-amber-600"></span>
+              94% Match (1 Suggested)
+            </span>
+</div>
+<div>
+<h3 class="font-headline-md text-headline-sm text-on-surface group-hover:text-primary transition-colors">
+              Warehouse Inventory &amp; Stockout Risk
+            </h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1 line-clamp-2">
+              Predictive replenishment curves, safety stock thresholds, lead-time variance tracking, and supplier bottleneck indicators.
+            </p>
+</div>
+<!-- Mini Visual Diagram: Heatmap & Sparklines -->
+<div class="bg-surface-container-low rounded-lg p-space-sm h-36 flex flex-col justify-between">
+<div class="flex items-center justify-between text-label-sm font-label-sm text-outline">
+<span>Depletion Heatmap</span>
+<span class="font-code-mono text-error font-medium">3 At-Risk Facilities</span>
+</div>
+<!-- Heatmap Blocks -->
+<div class="grid grid-cols-6 gap-1 my-auto">
+<div class="h-6 rounded bg-secondary-fixed/60 flex items-center justify-center text-[9px] font-code-mono text-on-secondary-fixed-variant">OK</div>
+<div class="h-6 rounded bg-secondary-fixed/80 flex items-center justify-center text-[9px] font-code-mono text-on-secondary-fixed-variant">OK</div>
+<div class="h-6 rounded bg-amber-200 flex items-center justify-center text-[9px] font-code-mono text-amber-900">LOW</div>
+<div class="h-6 rounded bg-secondary-fixed/60 flex items-center justify-center text-[9px] font-code-mono text-on-secondary-fixed-variant">OK</div>
+<div class="h-6 rounded bg-error-container flex items-center justify-center text-[9px] font-code-mono text-error font-bold">CRIT</div>
+<div class="h-6 rounded bg-secondary-fixed/60 flex items-center justify-center text-[9px] font-code-mono text-on-secondary-fixed-variant">OK</div>
+<div class="h-6 rounded bg-secondary-fixed/80 flex items-center justify-center text-[9px] font-code-mono text-on-secondary-fixed-variant">OK</div>
+<div class="h-6 rounded bg-error-container flex items-center justify-center text-[9px] font-code-mono text-error font-bold">CRIT</div>
+<div class="h-6 rounded bg-secondary-fixed/60 flex items-center justify-center text-[9px] font-code-mono text-on-secondary-fixed-variant">OK</div>
+<div class="h-6 rounded bg-secondary-fixed/60 flex items-center justify-center text-[9px] font-code-mono text-on-secondary-fixed-variant">OK</div>
+<div class="h-6 rounded bg-amber-200 flex items-center justify-center text-[9px] font-code-mono text-amber-900">LOW</div>
+<div class="h-6 rounded bg-secondary-fixed/80 flex items-center justify-center text-[9px] font-code-mono text-on-secondary-fixed-variant">OK</div>
+</div>
+<div class="flex items-center justify-between text-[10px] text-outline">
+<span>Safety Stock Gauge</span>
+<span>Lead Time Variance</span>
+<span>Reorder Predictor</span>
+</div>
+</div>
+<div class="text-body-sm font-body-sm text-on-surface-variant space-y-1">
+<div class="flex items-center justify-between text-label-sm font-label-sm">
+<span class="text-outline uppercase">Target Datasets:</span>
+<span class="font-code-mono text-on-surface">fact_inventory, dim_products</span>
+</div>
+<div class="flex items-center justify-between text-label-sm font-label-sm">
+<span class="text-outline uppercase">Missing Col:</span>
+<span class="font-code-mono text-amber-800 text-[11px]">reorder_lead_days (auto-alias)</span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-space-xs pt-space-md">
+<button class="flex-1 py-1.5 rounded-lg bg-surface-container hover:bg-surface-variant text-on-surface font-headline-sm text-body-sm font-semibold transition-colors shadow-sm text-center" type="button">
+            Auto-Fix &amp; Deploy
+          </button>
+<button class="p-1.5 rounded-lg bg-surface-container hover:bg-surface-variant text-on-surface transition-colors" onclick="toggleInspector()" title="Inspect Schema" type="button">
+<span class="material-symbols-outlined text-[18px]">build</span>
+</button>
+</div>
+</div>
+<!-- Card 3: Omnichannel B2B Retailer Health & Churn -->
+<div class="bg-surface-container-lowest rounded-xl shadow-sm hover:shadow-md transition-shadow p-space-md flex flex-col justify-between group">
+<div class="space-y-space-sm">
+<div class="flex items-center justify-between">
+<span class="px-space-xs py-0.5 rounded bg-surface-container text-on-surface font-label-sm text-label-sm">
+              Executive &amp; Board
+            </span>
+<span class="px-space-xs py-0.5 rounded bg-secondary-fixed/50 text-on-secondary-fixed-variant font-label-sm text-label-sm font-semibold flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+              100% Compatible
+            </span>
+</div>
+<div>
+<h3 class="font-headline-md text-headline-sm text-on-surface group-hover:text-primary transition-colors">
+              Omnichannel B2B Retailer Health &amp; Churn
+            </h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1 line-clamp-2">
+              Account order cadence frequency, declining reorder triggers, customer lifetime value (LTV), and credit limit utilization monitors.
+            </p>
+</div>
+<!-- Mini Visual Diagram: Scatter / Quadrant -->
+<div class="bg-surface-container-low rounded-lg p-space-sm h-36 flex flex-col justify-between">
+<div class="flex items-center justify-between text-label-sm font-label-sm text-outline">
+<span>Account Risk vs Margin Quadrant</span>
+<span class="font-code-mono text-primary">128 Accounts</span>
+</div>
+<!-- Mini Scatter Plot SVG -->
+<div class="w-full flex-1 flex items-center justify-center">
+<svg class="w-full h-20" viewbox="0 0 160 50">
+<line stroke="#CBD5E1" stroke-dasharray="2,2" stroke-width="0.75" x1="10" x2="150" y1="25" y2="25"></line>
+<line stroke="#CBD5E1" stroke-dasharray="2,2" stroke-width="0.75" x1="80" x2="80" y1="5" y2="45"></line>
+<!-- Dots -->
+<circle cx="35" cy="15" fill="#4F46E5" opacity="0.8" r="3"></circle>
+<circle cx="48" cy="20" fill="#4F46E5" opacity="0.6" r="4.5"></circle>
+<circle cx="120" cy="14" fill="#006A61" opacity="0.9" r="3.5"></circle>
+<circle cx="135" cy="18" fill="#006A61" opacity="0.9" r="5"></circle>
+<circle cx="110" cy="38" fill="#BA1A1A" opacity="0.8" r="4"></circle>
+<circle cx="130" cy="40" fill="#BA1A1A" opacity="0.9" r="3"></circle>
+<circle cx="50" cy="35" fill="#777587" opacity="0.7" r="3.5"></circle>
+<text fill="#777587" font-size="6" x="12" y="12">High Growth</text>
+<text fill="#BA1A1A" font-size="6" font-weight="600" x="105" y="47">High Churn Risk</text>
+</svg>
+</div>
+<div class="flex items-center justify-between text-[10px] text-outline">
+<span>Cadence Index</span>
+<span>Margin Retention</span>
+<span>Tier Cohorts</span>
+</div>
+</div>
+<div class="text-body-sm font-body-sm text-on-surface-variant space-y-1">
+<div class="flex items-center justify-between text-label-sm font-label-sm">
+<span class="text-outline uppercase">Bound Datasets:</span>
+<span class="font-code-mono text-on-surface">dim_retailers, fact_sales</span>
+</div>
+<div class="flex items-center justify-between text-label-sm font-label-sm">
+<span class="text-outline uppercase">Deployment:</span>
+<span class="text-secondary font-medium">Ready (Zero-ETL)</span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-space-xs pt-space-md">
+<button class="flex-1 py-1.5 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-headline-sm text-body-sm font-semibold transition-colors shadow-sm text-center" type="button">
+            Use Template
+          </button>
+<button class="p-1.5 rounded-lg bg-surface-container hover:bg-surface-variant text-on-surface transition-colors" onclick="toggleInspector()" title="Inspect Schema" type="button">
+<span class="material-symbols-outlined text-[18px]">account_tree</span>
+</button>
+</div>
+</div>
+<!-- Card 4: Financial P&L and Unit Economics -->
+<div class="bg-surface-container-lowest rounded-xl shadow-sm hover:shadow-md transition-shadow p-space-md flex flex-col justify-between group">
+<div class="space-y-space-sm">
+<div class="flex items-center justify-between">
+<span class="px-space-xs py-0.5 rounded bg-surface-container text-on-surface font-label-sm text-label-sm">
+              Financial Planning
+            </span>
+<span class="px-space-xs py-0.5 rounded bg-secondary-fixed/50 text-on-secondary-fixed-variant font-label-sm text-label-sm font-semibold flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+              98% Match
+            </span>
+</div>
+<div>
+<h3 class="font-headline-md text-headline-sm text-on-surface group-hover:text-primary transition-colors">
+              Financial P&amp;L and Unit Economics Scorecard
+            </h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1 line-clamp-2">
+              Full waterfall breakdown from gross merchandise value (GMV) to contribution margin, freight allowances, and net EBITDA.
+            </p>
+</div>
+<!-- Mini Visual Diagram: Waterfall Chart -->
+<div class="bg-surface-container-low rounded-lg p-space-sm h-36 flex flex-col justify-between">
+<div class="flex items-center justify-between text-label-sm font-label-sm text-outline">
+<span>EBITDA Waterfall ($M)</span>
+<span class="font-code-mono text-secondary">+14.2% Net Margin</span>
+</div>
+<!-- Waterfall SVG -->
+<div class="w-full flex-1 flex items-end py-1">
+<svg class="w-full h-18" viewbox="0 0 160 48">
+<!-- Bar 1: Gross Sales -->
+<rect fill="#4F46E5" height="36" rx="1" width="18" x="10" y="8"></rect>
+<!-- Connector -->
+<line stroke="#94A3B8" stroke-dasharray="1,1" stroke-width="0.5" x1="28" x2="38" y1="8" y2="8"></line>
+<!-- Bar 2: COGS (-) -->
+<rect fill="#BA1A1A" height="18" rx="1" width="18" x="38" y="8"></rect>
+<!-- Connector -->
+<line stroke="#94A3B8" stroke-dasharray="1,1" stroke-width="0.5" x1="56" x2="66" y1="26" y2="26"></line>
+<!-- Bar 3: Freight (-) -->
+<rect fill="#BA1A1A" height="8" rx="1" width="18" x="66" y="26"></rect>
+<!-- Connector -->
+<line stroke="#94A3B8" stroke-dasharray="1,1" stroke-width="0.5" x1="84" x2="94" y1="34" y2="34"></line>
+<!-- Bar 4: Discounts (-) -->
+<rect fill="#BA1A1A" height="4" rx="1" width="18" x="94" y="34"></rect>
+<!-- Connector -->
+<line stroke="#94A3B8" stroke-dasharray="1,1" stroke-width="0.5" x1="112" x2="122" y1="38" y2="38"></line>
+<!-- Bar 5: Net Profit -->
+<rect fill="#006A61" height="14" rx="1" width="22" x="122" y="30"></rect>
+<text fill="#777587" font-size="5" text-anchor="middle" x="19" y="47">Gross</text>
+<text fill="#777587" font-size="5" text-anchor="middle" x="47" y="47">COGS</text>
+<text fill="#777587" font-size="5" text-anchor="middle" x="75" y="47">Frt</text>
+<text fill="#777587" font-size="5" text-anchor="middle" x="103" y="47">Disc</text>
+<text fill="#006A61" font-size="5" font-weight="700" text-anchor="middle" x="133" y="47">Net</text>
+</svg>
+</div>
+<div class="flex items-center justify-between text-[10px] text-outline">
+<span>COGS Variance</span>
+<span>OpEx Run-rate</span>
+<span>Contribution Model</span>
+</div>
+</div>
+<div class="text-body-sm font-body-sm text-on-surface-variant space-y-1">
+<div class="flex items-center justify-between text-label-sm font-label-sm">
+<span class="text-outline uppercase">Bound Datasets:</span>
+<span class="font-code-mono text-on-surface">fact_sales, dim_regions</span>
+</div>
+<div class="flex items-center justify-between text-label-sm font-label-sm">
+<span class="text-outline uppercase">Compatibility:</span>
+<span class="text-secondary font-medium">Automatic Dimension Join</span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-space-xs pt-space-md">
+<button class="flex-1 py-1.5 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-headline-sm text-body-sm font-semibold transition-colors shadow-sm text-center" type="button">
+            Use Template
+          </button>
+<button class="p-1.5 rounded-lg bg-surface-container hover:bg-surface-variant text-on-surface transition-colors" onclick="toggleInspector()" title="Inspect Schema" type="button">
+<span class="material-symbols-outlined text-[18px]">account_tree</span>
+</button>
+</div>
+</div>
+<!-- Card 5: Marketing Attribution & Campaign ROAS Engine -->
+<div class="bg-surface-container-lowest rounded-xl shadow-sm hover:shadow-md transition-shadow p-space-md flex flex-col justify-between group">
+<div class="space-y-space-sm">
+<div class="flex items-center justify-between">
+<span class="px-space-xs py-0.5 rounded bg-surface-container text-on-surface font-label-sm text-label-sm">
+              Marketing &amp; Growth
+            </span>
+<span class="px-space-xs py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm font-medium flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-outline"></span>
+              88% Match (Requires Hook)
+            </span>
+</div>
+<div>
+<h3 class="font-headline-md text-headline-sm text-on-surface group-hover:text-primary transition-colors">
+              Marketing Attribution &amp; Campaign ROAS Engine
+            </h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1 line-clamp-2">
+              Multi-touch touchpoint attribution, digital ad spend vs offline velocity, and customer acquisition cost (CAC) per distributor.
+            </p>
+</div>
+<!-- Mini Visual Diagram: Funnel Flow -->
+<div class="bg-surface-container-low rounded-lg p-space-sm h-36 flex flex-col justify-between">
+<div class="flex items-center justify-between text-label-sm font-label-sm text-outline">
+<span>Conversion Funnel</span>
+<span class="font-code-mono text-primary font-medium">3.8x Blended ROAS</span>
+</div>
+<!-- Funnel Flow Visual -->
+<div class="space-y-1 my-auto">
+<div class="flex items-center justify-between text-[10px] text-on-surface-variant">
+<span>Impressions</span>
+<span class="font-code-mono">1.2M (100%)</span>
+</div>
+<div class="w-full h-2 bg-surface-container rounded overflow-hidden">
+<div class="bg-primary/80 h-full rounded" style="width: 100%"></div>
+</div>
+<div class="flex items-center justify-between text-[10px] text-on-surface-variant">
+<span>Retail Promo Scans</span>
+<span class="font-code-mono">148K (12.3%)</span>
+</div>
+<div class="w-full h-2 bg-surface-container rounded overflow-hidden">
+<div class="bg-primary h-full rounded" style="width: 48%"></div>
+</div>
+<div class="flex items-center justify-between text-[10px] text-on-surface-variant">
+<span>Store Conversions</span>
+<span class="font-code-mono">34.2K (2.8%)</span>
+</div>
+<div class="w-full h-2 bg-surface-container rounded overflow-hidden">
+<div class="bg-secondary h-full rounded" style="width: 22%"></div>
+</div>
+</div>
+<div class="flex items-center justify-between text-[10px] text-outline">
+<span>Channel CAC</span>
+<span>Organic Lift</span>
+<span>Paid Search Sync</span>
+</div>
+</div>
+<div class="text-body-sm font-body-sm text-on-surface-variant space-y-1">
+<div class="flex items-center justify-between text-label-sm font-label-sm">
+<span class="text-outline uppercase">Schema Requirements:</span>
+<span class="font-code-mono text-outline text-[11px]">dw.marketing_campaigns</span>
+</div>
+<div class="flex items-center justify-between text-label-sm font-label-sm">
+<span class="text-outline uppercase">Missing Source:</span>
+<span class="text-primary font-medium">Campaign Ad Spend Hook</span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-space-xs pt-space-md">
+<button class="flex-1 py-1.5 rounded-lg bg-surface-container hover:bg-surface-variant text-on-surface font-headline-sm text-body-sm font-semibold transition-colors shadow-sm text-center" type="button">
+            Connect Ad Source
+          </button>
+<button class="p-1.5 rounded-lg bg-surface-container hover:bg-surface-variant text-on-surface transition-colors" onclick="toggleInspector()" title="Inspect Schema" type="button">
+<span class="material-symbols-outlined text-[18px]">info</span>
+</button>
+</div>
+</div>
+<!-- Card 6: Executive SaaS Metric & ARR Retention -->
+<div class="bg-surface-container-lowest rounded-xl shadow-sm hover:shadow-md transition-shadow p-space-md flex flex-col justify-between group">
+<div class="space-y-space-sm">
+<div class="flex items-center justify-between">
+<span class="px-space-xs py-0.5 rounded bg-surface-container text-on-surface font-label-sm text-label-sm">
+              Executive &amp; Board
+            </span>
+<span class="px-space-xs py-0.5 rounded bg-secondary-fixed/50 text-on-secondary-fixed-variant font-label-sm text-label-sm font-semibold flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+              92% Compatible
+            </span>
+</div>
+<div>
+<h3 class="font-headline-md text-headline-sm text-on-surface group-hover:text-primary transition-colors">
+              SaaS Metric &amp; ARR Retention Command
+            </h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1 line-clamp-2">
+              Net Revenue Retention (NRR), Quick Ratio, Rule of 40 scorecards, and logo churn cohorts calibrated for recurring revenue contracts.
+            </p>
+</div>
+<!-- Mini Visual Diagram: Area Chart & Gauge -->
+<div class="bg-surface-container-low rounded-lg p-space-sm h-36 flex flex-col justify-between">
+<div class="flex items-center justify-between text-label-sm font-label-sm text-outline">
+<span>NRR Expansion Pace</span>
+<span class="font-code-mono text-secondary font-medium">118.4% NRR</span>
+</div>
+<!-- Mini Area Chart -->
+<div class="w-full flex-1 flex items-end">
+<svg class="w-full h-16" viewbox="0 0 160 45">
+<polygon fill="#006A61" fill-opacity="0.15" points="0,40 25,36 50,30 75,32 100,24 125,18 150,12 160,8 160,45 0,45"></polygon>
+<path d="M0,40 L25,36 L50,30 L75,32 L100,24 L125,18 L150,12 L160,8" fill="none" stroke="#006A61" stroke-width="2"></path>
+<line stroke="#94A3B8" stroke-dasharray="2,2" stroke-width="0.5" x1="0" x2="160" y1="26" y2="26"></line>
+<text fill="#777587" font-size="5" x="5" y="24">100% Base Benchmark</text>
+</svg>
+</div>
+<div class="flex items-center justify-between text-[10px] text-outline">
+<span>Quick Ratio: 2.8</span>
+<span>Rule of 40: 52%</span>
+<span>Logo Retention</span>
+</div>
+</div>
+<div class="text-body-sm font-body-sm text-on-surface-variant space-y-1">
+<div class="flex items-center justify-between text-label-sm font-label-sm">
+<span class="text-outline uppercase">Bound Datasets:</span>
+<span class="font-code-mono text-on-surface">dw.recurring_contracts</span>
+</div>
+<div class="flex items-center justify-between text-label-sm font-label-sm">
+<span class="text-outline uppercase">Setup Complexity:</span>
+<span class="text-secondary font-medium">Auto-aliased</span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-space-xs pt-space-md">
+<button class="flex-1 py-1.5 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-headline-sm text-body-sm font-semibold transition-colors shadow-sm text-center" type="button">
+            Use Template
+          </button>
+<button class="p-1.5 rounded-lg bg-surface-container hover:bg-surface-variant text-on-surface transition-colors" onclick="toggleInspector()" title="Inspect Schema" type="button">
+<span class="material-symbols-outlined text-[18px]">account_tree</span>
+</button>
+</div>
+</div>
+</div>
+<!-- 1-Click Blueprint Auto-Mapping Inspector (Slide-out / Bottom Panel) -->
+<div class="w-full bg-surface-container-lowest rounded-xl p-space-lg shadow-sm space-y-space-md" id="inspectorPanel">
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-space-sm pb-space-sm border-b-0">
+<div class="flex items-center gap-space-sm">
+<div class="w-9 h-9 rounded-lg bg-primary-fixed flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[20px]">precision_manufacturing</span>
+</div>
+<div>
+<div class="flex items-center gap-space-xs">
+<h3 class="font-headline-md text-headline-sm text-on-surface">Auto-Mapping Matrix &amp; Schema Inspector</h3>
+<span class="px-space-xs py-0.5 rounded bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm font-bold">100% CONFIDENCE</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+              Live schema resolution verifying binding between <span class="font-code-mono text-primary font-medium">Executive Revenue &amp; Profit Command Center</span> and <span class="font-code-mono text-on-surface font-medium">dw.beverage_sales.fact_sales_transactions</span>.
+            </p>
+</div>
+</div>
+<div class="flex items-center gap-space-xs shrink-0">
+<button class="px-space-md py-1.5 rounded-lg bg-surface-container hover:bg-surface-variant text-on-surface text-body-sm font-body-sm font-medium transition-colors" type="button">
+            Re-run Validation
+          </button>
+<button class="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container" onclick="toggleInspector()" type="button">
+<span class="material-symbols-outlined text-[18px]">expand_less</span>
+</button>
+</div>
+</div>
+<!-- Mapping Table Matrix -->
+<div class="overflow-x-auto rounded-lg bg-surface-container-low shadow-sm">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-high/60 text-outline uppercase font-label-sm text-label-sm">
+<th class="py-2.5 px-space-md">Blueprint Metric Role</th>
+<th class="py-2.5 px-space-md">Expected Type</th>
+<th class="py-2.5 px-space-md">Auto-Resolved Warehouse Field</th>
+<th class="py-2.5 px-space-md">Data Source</th>
+<th class="py-2.5 px-space-md">Confidence Score</th>
+<th class="py-2.5 px-space-md text-right">Status</th>
+</tr>
+</thead>
+<tbody class="divide-y-0 text-body-sm font-body-sm text-on-surface">
+<!-- Row 1 -->
+<tr class="hover:bg-surface-container transition-colors">
+<td class="py-2.5 px-space-md font-medium flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+<span>transaction_id</span>
+<span class="text-[10px] text-outline">(Primary Key)</span>
+</td>
+<td class="py-2.5 px-space-md font-code-mono text-code-mono text-on-surface-variant">UUID / VARCHAR</td>
+<td class="py-2.5 px-space-md font-code-mono text-code-mono font-medium text-primary">transaction_id</td>
+<td class="py-2.5 px-space-md font-code-mono text-code-mono text-on-surface-variant">dw.beverage_sales.fact_sales_transactions</td>
+<td class="py-2.5 px-space-md">
+<div class="flex items-center gap-2">
+<div class="w-16 h-1.5 bg-surface-container-highest rounded-full overflow-hidden">
+<div class="bg-secondary h-full rounded-full" style="width: 100%"></div>
+</div>
+<span class="font-code-mono text-label-sm font-bold text-secondary">100%</span>
+</div>
+</td>
+<td class="py-2.5 px-space-md text-right">
+<span class="inline-flex items-center gap-1 px-space-xs py-0.5 rounded bg-secondary-fixed/50 text-on-secondary-fixed-variant text-label-sm font-label-sm font-semibold">
+<span class="material-symbols-outlined text-[14px]">check</span> Auto-Bound
+                </span>
+</td>
+</tr>
+<!-- Row 2 -->
+<tr class="hover:bg-surface-container transition-colors">
+<td class="py-2.5 px-space-md font-medium flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+<span>timestamp</span>
+<span class="text-[10px] text-outline">(Time Dimension)</span>
+</td>
+<td class="py-2.5 px-space-md font-code-mono text-code-mono text-on-surface-variant">TIMESTAMP / DATE</td>
+<td class="py-2.5 px-space-md font-code-mono text-code-mono font-medium text-primary">sale_date</td>
+<td class="py-2.5 px-space-md font-code-mono text-code-mono text-on-surface-variant">dw.beverage_sales.fact_sales_transactions</td>
+<td class="py-2.5 px-space-md">
+<div class="flex items-center gap-2">
+<div class="w-16 h-1.5 bg-surface-container-highest rounded-full overflow-hidden">
+<div class="bg-secondary h-full rounded-full" style="width: 100%"></div>
+</div>
+<span class="font-code-mono text-label-sm font-bold text-secondary">100%</span>
+</div>
+</td>
+<td class="py-2.5 px-space-md text-right">
+<span class="inline-flex items-center gap-1 px-space-xs py-0.5 rounded bg-secondary-fixed/50 text-on-secondary-fixed-variant text-label-sm font-label-sm font-semibold">
+<span class="material-symbols-outlined text-[14px]">check</span> Auto-Bound
+                </span>
+</td>
+</tr>
+<!-- Row 3 -->
+<tr class="hover:bg-surface-container transition-colors">
+<td class="py-2.5 px-space-md font-medium flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+<span>gross_revenue</span>
+<span class="text-[10px] text-outline">(Additive Measure)</span>
+</td>
+<td class="py-2.5 px-space-md font-code-mono text-code-mono text-on-surface-variant">NUMERIC(14,2)</td>
+<td class="py-2.5 px-space-md font-code-mono text-code-mono font-medium text-primary">total_sales</td>
+<td class="py-2.5 px-space-md font-code-mono text-code-mono text-on-surface-variant">dw.beverage_sales.fact_sales_transactions</td>
+<td class="py-2.5 px-space-md">
+<div class="flex items-center gap-2">
+<div class="w-16 h-1.5 bg-surface-container-highest rounded-full overflow-hidden">
+<div class="bg-secondary h-full rounded-full" style="width: 99%"></div>
+</div>
+<span class="font-code-mono text-label-sm font-bold text-secondary">99%</span>
+</div>
+</td>
+<td class="py-2.5 px-space-md text-right">
+<span class="inline-flex items-center gap-1 px-space-xs py-0.5 rounded bg-secondary-fixed/50 text-on-secondary-fixed-variant text-label-sm font-label-sm font-semibold">
+<span class="material-symbols-outlined text-[14px]">check</span> Semantic Alias
+                </span>
+</td>
+</tr>
+<!-- Row 4 -->
+<tr class="hover:bg-surface-container transition-colors">
+<td class="py-2.5 px-space-md font-medium flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+<span>operating_margin</span>
+<span class="text-[10px] text-outline">(Derived Measure)</span>
+</td>
+<td class="py-2.5 px-space-md font-code-mono text-code-mono text-on-surface-variant">NUMERIC(14,2)</td>
+<td class="py-2.5 px-space-md font-code-mono text-code-mono font-medium text-primary">operating_profit</td>
+<td class="py-2.5 px-space-md font-code-mono text-code-mono text-on-surface-variant">dw.beverage_sales.fact_sales_transactions</td>
+<td class="py-2.5 px-space-md">
+<div class="flex items-center gap-2">
+<div class="w-16 h-1.5 bg-surface-container-highest rounded-full overflow-hidden">
+<div class="bg-secondary h-full rounded-full" style="width: 98%"></div>
+</div>
+<span class="font-code-mono text-label-sm font-bold text-secondary">98%</span>
+</div>
+</td>
+<td class="py-2.5 px-space-md text-right">
+<span class="inline-flex items-center gap-1 px-space-xs py-0.5 rounded bg-secondary-fixed/50 text-on-secondary-fixed-variant text-label-sm font-label-sm font-semibold">
+<span class="material-symbols-outlined text-[14px]">check</span> Semantic Alias
+                </span>
+</td>
+</tr>
+<!-- Row 5 -->
+<tr class="hover:bg-surface-container transition-colors">
+<td class="py-2.5 px-space-md font-medium flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+<span>entity_name</span>
+<span class="text-[10px] text-outline">(Dimension Label)</span>
+</td>
+<td class="py-2.5 px-space-md font-code-mono text-code-mono text-on-surface-variant">VARCHAR(255)</td>
+<td class="py-2.5 px-space-md font-code-mono text-code-mono font-medium text-primary">retailer_name</td>
+<td class="py-2.5 px-space-md font-code-mono text-code-mono text-on-surface-variant">dw.beverage_sales.dim_retailers (FK Join)</td>
+<td class="py-2.5 px-space-md">
+<div class="flex items-center gap-2">
+<div class="w-16 h-1.5 bg-surface-container-highest rounded-full overflow-hidden">
+<div class="bg-secondary h-full rounded-full" style="width: 100%"></div>
+</div>
+<span class="font-code-mono text-label-sm font-bold text-secondary">100%</span>
+</div>
+</td>
+<td class="py-2.5 px-space-md text-right">
+<span class="inline-flex items-center gap-1 px-space-xs py-0.5 rounded bg-secondary-fixed/50 text-on-secondary-fixed-variant text-label-sm font-label-sm font-semibold">
+<span class="material-symbols-outlined text-[14px]">link</span> FK Resolved
+                </span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Action Footer with target path & CTAs -->
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-md pt-space-xs">
+<div class="flex items-center gap-space-xs text-body-sm font-body-sm text-on-surface-variant">
+<span class="material-symbols-outlined text-secondary text-[20px]">check_circle</span>
+<span>Ready to instantiate in <code class="px-1.5 py-0.5 rounded bg-surface-container font-code-mono text-code-mono text-on-surface font-semibold">/dashboards/executive-beverage-v1</code>. No manual SQL join required.</span>
+</div>
+<div class="flex flex-wrap items-center gap-space-sm shrink-0">
+<button class="inline-flex items-center gap-space-xs px-space-md py-space-sm rounded-lg bg-surface-container hover:bg-surface-variant text-on-surface text-body-sm font-body-sm font-medium transition-colors shadow-sm" type="button">
+<span class="material-symbols-outlined text-[18px]">edit_note</span>
+<span>Open in Dashboard Builder (Screen 12)</span>
+</button>
+<button class="inline-flex items-center gap-space-xs px-space-md py-space-sm rounded-lg bg-primary-container hover:bg-primary text-on-primary text-body-sm font-body-sm font-semibold transition-colors shadow-sm" type="button">
+<span class="material-symbols-outlined text-[18px]">rocket_launch</span>
+<span>Deploy Immediately to Users (Screen 5)</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<script>
+  function toggleInspector() {
+    const panel = document.getElementById('inspectorPanel');
+    if (panel) {
+      if (panel.classList.contains('hidden')) {
+        panel.classList.remove('hidden');
+        panel.scrollIntoView({ behavior: 'smooth' });
+      } else {
+        panel.classList.add('hidden');
+      }
+    }
+  }
+
+  // Interactive filter tabs highlight toggle
+  document.addEventListener('DOMContentLoaded', () => {
+    const tabs = document.querySelectorAll('#categoryTabs button');
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        tabs.forEach(t => {
+          t.className = 'px-space-md py-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-body-md text-body-sm whitespace-nowrap transition-colors';
+        });
+        tab.className = 'px-space-md py-1.5 rounded-lg bg-primary-container text-on-primary font-headline-sm text-body-sm whitespace-nowrap shadow-sm';
+      });
+    });
+  });
+</script></main></div></body></html>

@@ -1,0 +1,41 @@
+# OS & editor files
+.DS_Store
+*.swp
+*.log
+
+# Secrets & local environment
+.env
+.env.local
+.env.*.local
+
+# AI models & local Python/runtime caches (skipped from GitHub)
+model_AI/
+**/model_AI/
+*.bin
+*.safetensors
+*.gguf
+*.ggml
+*.pt
+*.pth
+*.onnx
+*.ckpt
+*.mlmodel
+*.tflite
+.local/
+**/.local/
+
+# Node / Web / API build outputs
+node_modules/
+dist/
+storage/
+test-results/
+playwright-report/
+tests/e2e/.artifacts/
+
+# Flutter / Mobile build outputs
+nexora-mobile/build/
+nexora-mobile/.dart_tool/
+nexora-mobile/.flutter-plugins-dependencies
+nexora-mobile/ios/Pods/
+nexora-mobile/ios/.symlinks/
+nexora-mobile/android/.gradle/

@@ -1,0 +1,10 @@
+# Python environment for Meetings live transcription (scripts/meeting/live_meeting.py).
+# Tested with Python 3.14 on Apple Silicon (MPS). Create it with:
+#   uv venv --python 3.14 .local/meeting-venv && uv pip install --python .local/meeting-venv/bin/python -r scripts/meeting/requirements.txt
+torch==2.15.0
+transformers==5.22.2
+numpy==2.5.4
+accelerate==1.15.0
+safetensors==0.8.0
+tokenizers==0.23.3
+huggingface_hub==2.4.0

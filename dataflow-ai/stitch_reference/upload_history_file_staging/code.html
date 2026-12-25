@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        "colors": {
+          "secondary-container": "#86f2e4",
+          "surface-tint": "#4d44e3",
+          "surface-container-lowest": "#ffffff",
+          "secondary-fixed": "#89f5e7",
+          "outline-variant": "#c7c4d8",
+          "on-tertiary-fixed": "#141b2c",
+          "surface-container": "#e6eeff",
+          "tertiary-container": "#586073",
+          "on-tertiary-fixed-variant": "#3f4759",
+          "tertiary": "#41485a",
+          "outline": "#777587",
+          "tertiary-fixed": "#dbe2f9",
+          "surface-container-high": "#dde9ff",
+          "surface-container-highest": "#d5e3fd",
+          "surface-variant": "#d5e3fd",
+          "error-container": "#ffdad6",
+          "inverse-primary": "#c3c0ff",
+          "surface": "#f8f9ff",
+          "inverse-on-surface": "#ebf1ff",
+          "surface-dim": "#ccdbf4",
+          "on-tertiary": "#ffffff",
+          "surface-container-low": "#eff4ff",
+          "on-primary-container": "#dad7ff",
+          "on-secondary": "#ffffff",
+          "on-primary-fixed-variant": "#3323cc",
+          "on-primary-fixed": "#0f0069",
+          "surface-bright": "#f8f9ff",
+          "error": "#ba1a1a",
+          "on-surface": "#0d1c2f",
+          "on-secondary-fixed": "#00201d",
+          "secondary-fixed-dim": "#6bd8cb",
+          "primary-container": "#4f46e5",
+          "on-error": "#ffffff",
+          "background": "#f8f9ff",
+          "on-secondary-fixed-variant": "#005049",
+          "on-background": "#0d1c2f",
+          "primary": "#3525cd",
+          "inverse-surface": "#233144",
+          "on-surface-variant": "#464555",
+          "tertiary-fixed-dim": "#bfc6dc",
+          "on-error-container": "#93000a",
+          "on-primary": "#ffffff",
+          "secondary": "#006a61",
+          "primary-fixed-dim": "#c3c0ff",
+          "on-tertiary-container": "#d3dbf1",
+          "on-secondary-container": "#006f66",
+          "primary-fixed": "#e2dfff"
+        },
+        "borderRadius": {
+          "DEFAULT": "0.25rem",
+          "lg": "0.5rem",
+          "xl": "0.75rem",
+          "full": "9999px"
+        },
+        "spacing": {
+          "space-lg": "1rem",
+          "space-xl": "1.5rem",
+          "space-sm": "0.5rem",
+          "margin-collapsed": "0.75rem",
+          "margin": "1.5rem",
+          "gutter": "1rem",
+          "gutter-dense": "0.5rem",
+          "space-md": "0.75rem",
+          "space-xs": "0.25rem"
+        },
+        "fontFamily": {
+          "headline-lg": [
+            "Inter"
+          ],
+          "label-md": [
+            "Inter"
+          ],
+          "headline-sm": [
+            "Inter"
+          ],
+          "code-mono": [
+            "JetBrains Mono"
+          ],
+          "body-md": [
+            "Inter"
+          ],
+          "label-sm": [
+            "Inter"
+          ],
+          "body-lg": [
+            "Inter"
+          ],
+          "metric-display": [
+            "Inter"
+          ],
+          "body-sm": [
+            "Inter"
+          ],
+          "headline-xl": [
+            "Inter"
+          ],
+          "headline-md": [
+            "Inter"
+          ]
+        },
+        "fontSize": {
+          "headline-lg": [
+            "24px",
+            {
+              "lineHeight": "32px",
+              "letterSpacing": "-0.015em",
+              "fontWeight": "600"
+            }
+          ],
+          "label-md": [
+            "12px",
+            {
+              "lineHeight": "16px",
+              "letterSpacing": "0.04em",
+              "fontWeight": "600"
+            }
+          ],
+          "headline-sm": [
+            "16px",
+            {
+              "lineHeight": "24px",
+              "letterSpacing": "-0.005em",
+              "fontWeight": "600"
+            }
+          ],
+          "code-mono": [
+            "12px",
+            {
+              "lineHeight": "18px",
+              "fontWeight": "400"
+            }
+          ],
+          "body-md": [
+            "14px",
+            {
+              "lineHeight": "20px",
+              "fontWeight": "400"
+            }
+          ],
+          "label-sm": [
+            "11px",
+            {
+              "lineHeight": "14px",
+              "letterSpacing": "0.02em",
+              "fontWeight": "500"
+            }
+          ],
+          "body-lg": [
+            "16px",
+            {
+              "lineHeight": "24px",
+              "fontWeight": "400"
+            }
+          ],
+          "metric-display": [
+            "28px",
+            {
+              "lineHeight": "32px",
+              "letterSpacing": "-0.02em",
+              "fontWeight": "700"
+            }
+          ],
+          "body-sm": [
+            "12px",
+            {
+              "lineHeight": "16px",
+              "fontWeight": "400"
+            }
+          ],
+          "headline-xl": [
+            "32px",
+            {
+              "lineHeight": "40px",
+              "letterSpacing": "-0.02em",
+              "fontWeight": "700"
+            }
+          ],
+          "headline-md": [
+            "20px",
+            {
+              "lineHeight": "28px",
+              "letterSpacing": "-0.01em",
+              "fontWeight": "600"
+            }
+          ]
+        }
+      },
+    },
+  }</script></head><body class="bg-surface font-body-md text-body-md text-on-surface"><aside class="fixed left-0 top-0 h-full w-72 bg-inverse-surface z-50 flex flex-col justify-between shadow-[0_1px_8px_rgba(0,0,0,0.08)]"><div class="flex flex-col"><div class="h-16 px-space-xl flex items-center justify-between bg-inverse-surface"><div class="flex items-center gap-space-sm"><img alt="DataFlow AI Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ALJJyrAjwfSkvAsvKP8s7UjoxMkaBgtzQzMSwFJK6ZtXYgUmgNve7IfVsTpGeLtDx7KpqzBkmPo1aasJmY4DodV97CCqHIS7ZLQUUlYaADMbBfr_1V5bHcl1oBGVNKBRfIog7l3Npc-I60gzJ8VaCvzL3a2AL6c9r2ecxN6zSSh9Y9qoe0VaJ0nKoJN-pTdFE7mU87OVx_qD1mWrlE7F4JhFMLYIljUQ5uoAvnTkubsxnzDd"/><span class="font-headline-sm text-headline-sm text-surface-container-lowest font-semibold">DataFlow AI</span></div><span class="material-symbols-outlined text-outline-variant hover:text-surface-container-lowest cursor-pointer text-body-lg">keyboard_double_arrow_left</span></div><div class="px-space-md py-space-sm"><div class="flex items-center justify-between px-space-md py-space-sm rounded-lg bg-surface-variant/10 text-surface-container-lowest cursor-pointer hover:bg-surface-variant/20 transition-all"><div class="flex flex-col min-w-0"><span class="font-label-sm text-label-sm text-outline-variant tracking-wider uppercase">Workspace</span><span class="font-body-sm text-body-sm font-semibold truncate text-surface-container-lowest">Acme Global Retail / Ent...</span></div><span class="material-symbols-outlined text-outline-variant text-body-lg">unfold_more</span></div></div><div class="px-space-md py-space-xs"><span class="px-space-sm font-label-sm text-label-sm text-outline-variant uppercase tracking-wider">Data Platform</span></div><nav class="flex flex-col gap-1 px-space-md mt-space-xs" data-active-classes="bg-primary text-on-primary font-semibold"><a class="flex items-center gap-space-md px-space-md py-2.5 rounded-lg text-inverse-on-surface hover:bg-surface-variant/15 hover:text-surface-container-lowest transition-colors" data-path="overview" href="#"><span class="material-symbols-outlined text-body-lg">space_dashboard</span><span class="font-body-md text-body-md">Overview</span></a><a class="flex items-center gap-space-md px-space-md py-2.5 rounded-lg text-inverse-on-surface hover:bg-surface-variant/15 hover:text-surface-container-lowest transition-colors" data-path="upload-data" href="#"><span class="material-symbols-outlined text-body-lg">cloud_upload</span><span class="font-body-md text-body-md">Upload Data</span></a><a class="flex items-center gap-space-md px-space-md py-2.5 rounded-lg text-inverse-on-surface hover:bg-surface-variant/15 hover:text-surface-container-lowest transition-colors" data-path="my-datasets" href="#"><span class="material-symbols-outlined text-body-lg">database</span><span class="font-body-md text-body-md">My Datasets</span></a><a class="flex items-center gap-space-md px-space-md py-2.5 rounded-lg text-inverse-on-surface hover:bg-surface-variant/15 hover:text-surface-container-lowest transition-colors" data-path="my-dashboards" href="#"><span class="material-symbols-outlined text-body-lg">analytics</span><span class="font-body-md text-body-md">My Dashboards</span></a><a class="flex items-center gap-space-md px-space-md py-2.5 rounded-lg text-inverse-on-surface hover:bg-surface-variant/15 hover:text-surface-container-lowest transition-colors" data-path="processing-history" href="#"><span class="material-symbols-outlined text-body-lg">history_toggle_off</span><span class="font-body-md text-body-md">Processing History</span></a><a class="flex items-center gap-space-md px-space-md py-2.5 rounded-lg text-inverse-on-surface hover:bg-surface-variant/15 hover:text-surface-container-lowest transition-colors" data-path="settings" href="#"><span class="material-symbols-outlined text-body-lg">tune</span><span class="font-body-md text-body-md">Settings</span></a></nav></div><div class="p-space-md flex flex-col gap-space-sm bg-inverse-surface"><div class="flex items-center justify-between px-space-md py-space-sm rounded-lg bg-surface-variant/10 text-inverse-on-surface hover:bg-surface-variant/20 cursor-pointer transition-colors"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-secondary-fixed text-body-lg">admin_panel_settings</span><span class="font-body-sm text-body-sm font-semibold">Admin Portal</span></div><span class="font-label-sm text-label-sm px-1.5 py-0.5 rounded bg-surface-variant/20 text-outline-variant">Switch</span></div><div class="flex items-center gap-space-sm px-space-md py-space-xs rounded-full bg-surface-variant/10"><span class="h-2 w-2 rounded-full bg-secondary-fixed animate-pulse"></span><span class="font-code-mono text-code-mono text-outline-variant truncate">PostgreSQL • 14ms</span></div></div></aside><div class="pl-72"><header class="fixed top-0 left-72 right-0 h-16 bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 flex items-center justify-between px-space-xl"><div class="flex items-center gap-space-md"><div class="flex items-center gap-space-xs text-on-surface-variant font-body-sm text-body-sm"><span class="font-semibold text-on-surface">DataFlow</span><span class="material-symbols-outlined text-label-sm text-outline">chevron_right</span><span class="text-on-surface-variant">Analytics Workbench</span></div><div class="relative ml-space-lg w-96"><span class="material-symbols-outlined absolute left-space-md top-1/2 -translate-y-1/2 text-outline text-body-lg">search</span><input class="w-full h-9 pl-10 pr-16 bg-surface-container-low rounded-lg text-body-sm font-body-sm text-on-surface placeholder:text-outline border-none focus:outline-none focus:ring-1 focus:ring-primary" placeholder="Search datasets, dashboards, columns..." type="text"/><span class="absolute right-space-sm top-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-code-mono text-label-sm">Ctrl+K</span></div></div><div class="flex items-center gap-space-md"><div class="flex items-center gap-1.5 px-space-sm py-1 rounded-full bg-surface-container text-on-surface"><span class="h-1.5 w-1.5 rounded-full bg-primary"></span><span class="font-label-sm text-label-sm font-semibold tracking-wide uppercase">Business User</span></div><a class="flex items-center gap-1 text-on-surface-variant hover:text-on-surface transition-colors p-1.5" href="#"><span class="material-symbols-outlined text-body-lg">menu_book</span></a><div class="relative cursor-pointer p-1.5 text-on-surface-variant hover:text-on-surface transition-colors"><span class="material-symbols-outlined text-body-lg">notifications</span><span class="absolute top-1 right-1 h-2 w-2 rounded-full bg-error"></span></div><div class="h-5 w-px bg-surface-container-high"></div><div class="flex items-center gap-space-sm cursor-pointer"><img alt="Profile" class="w-8 h-8 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAGHm954yhxNCCiMFZmTPkxO3D8OTqWXXgHbQn1aMSDejQ9KBsAK0vQamvQkeLGpZLM32UM9TT2fMdnAqT954lphESMUUCLpHhPnuxMvQ6YiNeCk2iwyQlEMr28Vtgx37SXY0n6PH_iwrPXLrNQtxhO2EZiLH6CGQUsiKKLhgtfAZq_p-cTLqGEKuVRrDQ6zeA3_j31eCNn5hfTkYeLMskU3w91X4nxxtZrSuUf6pQ"/><div class="flex flex-col text-left"><span class="font-body-sm text-body-sm font-semibold text-on-surface leading-none">Alex Morgan</span><span class="font-label-sm text-label-sm text-on-surface-variant">Data Lead</span></div><span class="material-symbols-outlined text-on-surface-variant text-body-md">expand_more</span></div></div></header><main class="relative pt-16 w-full min-h-screen bg-surface"><div class="flex flex-col w-full">
+<!-- Command Header & Breadcrumb Ribbon -->
+<div class="px-space-xl pt-space-lg pb-space-md flex flex-col gap-space-md">
+<!-- Breadcrumbs & Meta Badges -->
+<div class="flex flex-wrap items-center justify-between gap-y-space-sm gap-x-space-md">
+<div class="flex items-center gap-space-xs text-on-surface-variant font-body-sm text-body-sm">
+<span class="hover:text-primary cursor-pointer transition-colors">User Portal</span>
+<span class="material-symbols-outlined text-label-sm text-outline">chevron_right</span>
+<span class="hover:text-primary cursor-pointer transition-colors">Data Management</span>
+<span class="material-symbols-outlined text-label-sm text-outline">chevron_right</span>
+<span class="font-semibold text-on-surface">Upload History &amp; File Staging</span>
+</div>
+<!-- Environment & Encryption Flag -->
+<div class="flex items-center gap-space-sm">
+<div class="flex items-center gap-1.5 px-space-md py-1 rounded-full bg-surface-container text-on-surface shadow-sm">
+<span class="h-2 w-2 rounded-full bg-secondary animate-pulse"></span>
+<span class="font-code-mono text-label-sm text-on-surface font-medium truncate max-w-xs md:max-w-md">s3://df-lakehouse-raw-ingest-us-east-1</span>
+</div>
+<div class="flex items-center gap-1 px-space-sm py-1 rounded-full bg-surface-container-high text-on-surface-variant text-label-sm font-medium">
+<span class="material-symbols-outlined text-[13px] text-secondary">lock</span>
+<span>AWS-KMS 256</span>
+</div>
+</div>
+</div>
+<!-- Main Title & Action Bar -->
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-md">
+<div class="flex flex-col">
+<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">Upload History &amp; File Staging</h1>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Staging lakehouse landing tier for automated schema validation, anomaly quarantine, and warehouse dispatch.</p>
+</div>
+<div class="flex flex-wrap items-center gap-space-sm">
+<button class="px-space-md py-2 rounded-lg bg-surface-container-lowest text-on-surface hover:bg-surface-container font-body-sm font-semibold transition-all shadow-sm flex items-center gap-1.5">
+<span class="material-symbols-outlined text-body-md text-on-surface-variant">download</span>
+<span>Export Manifest</span>
+</button>
+<button class="px-space-md py-2 rounded-lg bg-surface-container-lowest text-on-surface hover:bg-surface-container font-body-sm font-semibold transition-all shadow-sm flex items-center gap-1.5">
+<span class="material-symbols-outlined text-body-md text-on-surface-variant">auto_delete</span>
+<span>Clean Expired (TTL)</span>
+</button>
+<button class="px-space-md py-2 rounded-lg bg-surface-container-high text-on-surface hover:bg-surface-container-highest font-body-sm font-semibold transition-all flex items-center gap-1.5">
+<span class="material-symbols-outlined text-body-md text-primary">sync</span>
+<span>Sync Cloud Sources</span>
+</button>
+<button class="px-space-lg py-2 rounded-lg bg-primary text-on-primary hover:bg-primary-container font-body-sm font-semibold transition-all shadow-sm flex items-center gap-1.5">
+<span class="material-symbols-outlined text-body-md">upload_file</span>
+<span>+ Upload New Dataset</span>
+</button>
+</div>
+</div>
+<!-- Top KPI Telemetry Strip -->
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-space-md pt-space-xs">
+<div class="p-space-md rounded-xl bg-surface-container-lowest shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between text-on-surface-variant">
+<span class="font-label-sm text-label-sm uppercase tracking-wider font-semibold">Total Staged Files</span>
+<span class="material-symbols-outlined text-body-lg text-primary">cloud_done</span>
+</div>
+<div class="mt-space-sm flex items-baseline gap-space-sm">
+<span class="font-metric-display text-metric-display text-on-surface">1,248</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">/ 4.8 TB used</span>
+</div>
+<div class="mt-2 w-full bg-surface-container-high rounded-full h-1.5 overflow-hidden">
+<div class="bg-primary h-full rounded-full" style="width: 60%"></div>
+</div>
+</div>
+<div class="p-space-md rounded-xl bg-surface-container-lowest shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between text-on-surface-variant">
+<span class="font-label-sm text-label-sm uppercase tracking-wider font-semibold">Ingestion Success Rate</span>
+<span class="material-symbols-outlined text-body-lg text-secondary">verified</span>
+</div>
+<div class="mt-space-sm flex items-baseline gap-space-sm">
+<span class="font-metric-display text-metric-display text-on-surface">99.4%</span>
+<span class="px-1.5 py-0.5 rounded bg-secondary-container/40 text-on-secondary-container font-label-sm text-label-sm font-semibold">+0.3% vs mo</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant mt-2">Rolling 30-day aggregate</span>
+</div>
+<div class="p-space-md rounded-xl bg-surface-container-lowest shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between text-on-surface-variant">
+<span class="font-label-sm text-label-sm uppercase tracking-wider font-semibold">Active Ingest Batches</span>
+<span class="material-symbols-outlined text-body-lg text-surface-tint">conveyor_belt</span>
+</div>
+<div class="mt-space-sm flex items-baseline gap-space-sm">
+<span class="font-metric-display text-metric-display text-primary">3 Batches</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">in-flight</span>
+</div>
+<div class="flex items-center gap-1.5 mt-2">
+<span class="h-2 w-2 rounded-full bg-primary animate-ping"></span>
+<span class="font-label-sm text-label-sm text-primary font-medium">Spark Runner #09 Streaming</span>
+</div>
+</div>
+<div class="p-space-md rounded-xl bg-surface-container-lowest shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between text-on-surface-variant">
+<span class="font-label-sm text-label-sm uppercase tracking-wider font-semibold">Quarantine Anomalies</span>
+<span class="material-symbols-outlined text-body-lg text-error">flag</span>
+</div>
+<div class="mt-space-sm flex items-baseline gap-space-sm">
+<span class="font-metric-display text-metric-display text-error">14 Rows</span>
+<span class="px-1.5 py-0.5 rounded bg-error-container text-on-error-container font-label-sm text-label-sm font-semibold">Action Required</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant mt-2">Batch #BAT-98432 isolated</span>
+</div>
+</div>
+</div>
+<!-- Operational Diagnostics / Storage Tier & Gate Banner -->
+<div class="px-space-xl py-space-sm">
+<div class="grid grid-cols-1 md:grid-cols-3 gap-space-md">
+<!-- Hot Tier Capacity & Policy -->
+<div class="p-space-md rounded-xl bg-surface-container-low shadow-sm flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-1">
+<span class="font-headline-sm text-headline-sm text-on-surface">Raw Ingest Hot Tier</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-code-mono text-label-sm">Standard S3</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Direct landing for multi-part XLSX/CSV streaming drops.</p>
+</div>
+<div class="mt-space-md space-y-2">
+<div class="flex justify-between font-label-sm text-label-sm text-on-surface-variant">
+<span>Allocated Quota: 4.8 TB / 8.0 TB</span>
+<span class="font-semibold text-on-surface">60%</span>
+</div>
+<div class="w-full bg-surface-container-highest rounded-full h-2">
+<div class="bg-primary h-2 rounded-full" style="width: 60%"></div>
+</div>
+<div class="flex items-center justify-between font-body-sm text-body-sm text-on-surface-variant pt-1">
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px] text-outline">schedule</span>
+              TTL: 30-day purge
+            </span>
+<span class="flex items-center gap-1 font-code-mono text-label-sm text-on-surface">
+<span class="material-symbols-outlined text-[15px] text-secondary">speed</span>
+              Avg ingest: 1.4s
+            </span>
+</div>
+</div>
+</div>
+<!-- Schema Validation Gate -->
+<div class="p-space-md rounded-xl bg-surface-container-low shadow-sm flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-1">
+<span class="font-headline-sm text-headline-sm text-on-surface">Quality &amp; Type Harmonizer</span>
+<span class="px-2 py-0.5 rounded-full bg-secondary-container/40 text-on-secondary-container font-label-sm text-label-sm font-semibold">Active Gate</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Auto-detecting ISO-8601 timestamps and decimal currencies.</p>
+</div>
+<div class="mt-space-md flex flex-col gap-1.5">
+<div class="flex items-center justify-between p-2 rounded-lg bg-surface-container-lowest">
+<span class="font-body-sm text-body-sm text-on-surface">Automatic Type Casting</span>
+<span class="font-code-mono text-label-sm text-secondary font-semibold">98.2% Auto-Passed</span>
+</div>
+<div class="flex items-center justify-between p-2 rounded-lg bg-surface-container-lowest">
+<span class="font-body-sm text-body-sm text-on-surface">Drift Resolution (AI Assisted)</span>
+<span class="font-code-mono text-label-sm text-primary font-semibold">2 Schemas Restitched</span>
+</div>
+</div>
+</div>
+<!-- Quarantine Stage Alert -->
+<div class="p-space-md rounded-xl bg-surface-container-low shadow-sm flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-1">
+<span class="font-headline-sm text-headline-sm text-on-surface">Quarantine &amp; Anomalies</span>
+<span class="px-2 py-0.5 rounded-full bg-error-container text-on-error-container font-label-sm text-label-sm font-semibold">Review Pending</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Isolated payload records preventing downstream DW schema corruptions.</p>
+</div>
+<div class="mt-space-md flex items-center justify-between p-space-sm rounded-lg bg-surface-container-lowest">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-error text-headline-sm">warning</span>
+<div>
+<div class="font-body-sm text-body-sm font-semibold text-on-surface">14 Flagged Records</div>
+<div class="font-code-mono text-label-sm text-outline">table: etl_quarantine_98432</div>
+</div>
+</div>
+<button class="px-space-md py-1.5 rounded-lg bg-error-container text-on-error-container hover:opacity-90 font-label-sm text-label-sm font-semibold transition-all">
+            Inspect Rows
+          </button>
+</div>
+</div>
+</div>
+</div>
+<!-- Search, Filter Toolbar & Quick Views -->
+<div class="px-space-xl py-space-md">
+<div class="p-space-md rounded-xl bg-surface-container-lowest shadow-sm flex flex-col gap-space-md">
+<!-- Primary Controls -->
+<div class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-space-sm">
+<!-- Search Input -->
+<div class="relative flex-1">
+<span class="material-symbols-outlined absolute left-space-md top-1/2 -translate-y-1/2 text-outline text-body-lg">search</span>
+<input class="w-full h-10 pl-10 pr-space-md bg-surface-container-low rounded-lg text-body-sm font-body-sm text-on-surface placeholder:text-outline border-none focus:outline-none focus:ring-1 focus:ring-primary shadow-inner" placeholder="Search staged files by filename, batch ID, uploader, or target schema..." type="text"/>
+</div>
+<!-- Filter Dropdowns -->
+<div class="flex flex-wrap items-center gap-space-xs">
+<div class="flex items-center gap-1.5 px-space-md py-2 rounded-lg bg-surface-container-low text-on-surface font-body-sm text-body-sm cursor-pointer hover:bg-surface-container transition-colors">
+<span class="text-outline text-label-sm uppercase font-semibold">Status:</span>
+<span class="font-medium">All Statuses</span>
+<span class="material-symbols-outlined text-body-sm text-outline">expand_more</span>
+</div>
+<div class="flex items-center gap-1.5 px-space-md py-2 rounded-lg bg-surface-container-low text-on-surface font-body-sm text-body-sm cursor-pointer hover:bg-surface-container transition-colors">
+<span class="text-outline text-label-sm uppercase font-semibold">Type:</span>
+<span class="font-medium">All (XLSX, CSV, Parquet)</span>
+<span class="material-symbols-outlined text-body-sm text-outline">expand_more</span>
+</div>
+<div class="flex items-center gap-1.5 px-space-md py-2 rounded-lg bg-surface-container-low text-on-surface font-body-sm text-body-sm cursor-pointer hover:bg-surface-container transition-colors">
+<span class="text-outline text-label-sm uppercase font-semibold">Source:</span>
+<span class="font-medium">Direct &amp; SFTP</span>
+<span class="material-symbols-outlined text-body-sm text-outline">expand_more</span>
+</div>
+<div class="flex items-center gap-1.5 px-space-md py-2 rounded-lg bg-surface-container-low text-on-surface font-body-sm text-body-sm cursor-pointer hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined text-body-sm text-outline">calendar_month</span>
+<span class="font-medium">Oct 20 - Nov 19</span>
+<span class="material-symbols-outlined text-body-sm text-outline">expand_more</span>
+</div>
+</div>
+</div>
+<!-- Quick View Sub-Tabs & Batch Selector -->
+<div class="flex flex-wrap items-center justify-between gap-space-sm pt-space-xs">
+<div class="flex items-center gap-space-xs">
+<button class="px-space-md py-1.5 rounded-lg bg-primary text-on-primary font-body-sm text-body-sm font-semibold shadow-sm">
+            All Files (1,248)
+          </button>
+<button class="px-space-md py-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container font-body-sm text-body-sm font-medium transition-colors">
+            Staged &amp; Ready (42)
+          </button>
+<button class="px-space-md py-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container font-body-sm text-body-sm font-medium transition-colors">
+            Currently Ingesting (3)
+          </button>
+<button class="px-space-md py-1.5 rounded-lg text-error hover:bg-error-container/40 font-body-sm text-body-sm font-medium transition-colors flex items-center gap-1">
+<span class="h-1.5 w-1.5 rounded-full bg-error"></span>
+            Quarantine &amp; Warnings (5)
+          </button>
+</div>
+<div class="flex items-center gap-space-md text-on-surface-variant font-body-sm text-body-sm">
+<span>Displaying <strong>1-5</strong> of 1,248</span>
+<div class="flex items-center gap-1">
+<button class="p-1 rounded hover:bg-surface-container text-outline transition-colors" disabled="">
+<span class="material-symbols-outlined text-body-md">chevron_left</span>
+</button>
+<button class="p-1 rounded hover:bg-surface-container text-on-surface transition-colors">
+<span class="material-symbols-outlined text-body-md">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Master High-Density Staging Table -->
+<div class="px-space-xl pb-space-lg">
+<div class="rounded-xl bg-surface-container-lowest shadow-sm overflow-hidden">
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm uppercase tracking-wider">
+<th class="py-3 px-4 w-10 text-center">
+<input class="rounded text-primary focus:ring-primary h-4 w-4" type="checkbox"/>
+</th>
+<th class="py-3 px-4 font-semibold">File Details &amp; Batch ID</th>
+<th class="py-3 px-4 font-semibold">Size / Rows</th>
+<th class="py-3 px-4 font-semibold">Uploaded By</th>
+<th class="py-3 px-4 font-semibold">Target Schema / Table</th>
+<th class="py-3 px-4 font-semibold">Ingestion Pipeline</th>
+<th class="py-3 px-4 font-semibold">Quality Gate</th>
+<th class="py-3 px-4 font-semibold text-right">Actions</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-surface-container font-body-sm text-body-sm text-on-surface">
+<!-- Row 1: Selected File (Quarantine review) -->
+<tr class="bg-primary/5 transition-colors cursor-pointer group">
+<td class="py-3.5 px-4 text-center">
+<input checked="" class="rounded text-primary focus:ring-primary h-4 w-4" type="checkbox"/>
+</td>
+<td class="py-3.5 px-4">
+<div class="flex items-center gap-space-sm">
+<div class="h-9 w-9 rounded-lg bg-secondary-container/30 text-secondary flex items-center justify-center font-bold">
+<span class="material-symbols-outlined text-headline-sm">table_view</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-semibold text-on-surface truncate group-hover:text-primary transition-colors">Q3_Global_Beverage_Sales_v2.xlsx</span>
+<div class="flex items-center gap-1.5 text-label-sm font-code-mono text-outline">
+<span class="font-semibold text-primary">#BAT-98432</span>
+<span>•</span>
+<span>Excel Manual Drop</span>
+</div>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-4 whitespace-nowrap">
+<div class="font-code-mono font-medium text-on-surface">4.2 MB</div>
+<div class="font-label-sm text-outline">18,450 rows • 14 cols</div>
+</td>
+<td class="py-3.5 px-4 whitespace-nowrap">
+<div class="font-medium text-on-surface">Alex Morgan</div>
+<div class="font-label-sm text-outline">Today, 14:19 UTC</div>
+</td>
+<td class="py-3.5 px-4">
+<div class="font-code-mono text-label-sm text-on-surface truncate max-w-xs font-semibold">dw.beverage_sales.fact_sales_transactions</div>
+<div class="font-label-sm text-outline">PostgreSQL 16 Cluster</div>
+</td>
+<td class="py-3.5 px-4 whitespace-nowrap">
+<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-error-container text-on-error-container font-label-sm text-label-sm font-semibold">
+<span class="h-2 w-2 rounded-full bg-error animate-ping"></span>
+<span>Quarantine Review (14 anomalies)</span>
+</div>
+</td>
+<td class="py-3.5 px-4 whitespace-nowrap">
+<div class="flex items-center gap-1.5">
+<div class="w-12 bg-surface-container-high rounded-full h-1.5">
+<div class="bg-secondary h-1.5 rounded-full" style="width: 99.9%"></div>
+</div>
+<span class="font-code-mono text-label-sm font-semibold text-secondary">99.92%</span>
+</div>
+</td>
+<td class="py-3.5 px-4 text-right whitespace-nowrap">
+<div class="flex items-center justify-end gap-1">
+<button class="px-2.5 py-1 rounded bg-primary text-on-primary font-label-sm text-label-sm font-semibold shadow-sm hover:bg-primary-container transition-all">
+                    Inspect
+                  </button>
+<button class="p-1 rounded text-outline hover:text-on-surface hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined text-body-md">play_arrow</span>
+</button>
+<button class="p-1 rounded text-outline hover:text-on-surface hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined text-body-md">more_vert</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 2: Ingested Warehouse -->
+<tr class="hover:bg-surface-container-low/60 transition-colors">
+<td class="py-3.5 px-4 text-center">
+<input class="rounded text-primary focus:ring-primary h-4 w-4" type="checkbox"/>
+</td>
+<td class="py-3.5 px-4">
+<div class="flex items-center gap-space-sm">
+<div class="h-9 w-9 rounded-lg bg-surface-container-high text-on-surface-variant flex items-center justify-center font-bold">
+<span class="material-symbols-outlined text-headline-sm">table_view</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-semibold text-on-surface truncate">Retail_Store_Master_Hierarchy_2024.xlsx</span>
+<div class="flex items-center gap-1.5 text-label-sm font-code-mono text-outline">
+<span>#BAT-98418</span>
+<span>•</span>
+<span>Scheduled SFTP</span>
+</div>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-4 whitespace-nowrap">
+<div class="font-code-mono font-medium text-on-surface">1.8 MB</div>
+<div class="font-label-sm text-outline">3,420 rows • 8 cols</div>
+</td>
+<td class="py-3.5 px-4 whitespace-nowrap">
+<div class="font-medium text-on-surface">Automated SFTP Worker</div>
+<div class="font-label-sm text-outline">Yesterday, 14:00 UTC</div>
+</td>
+<td class="py-3.5 px-4">
+<div class="font-code-mono text-label-sm text-on-surface truncate max-w-xs font-semibold">dw.beverage_sales.dim_retailers</div>
+<div class="font-label-sm text-outline">SCD Type 2 Dimension</div>
+</td>
+<td class="py-3.5 px-4 whitespace-nowrap">
+<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container-high text-secondary font-label-sm text-label-sm font-semibold">
+<span class="material-symbols-outlined text-[14px]">check_circle</span>
+<span>Ingested to Warehouse</span>
+</div>
+</td>
+<td class="py-3.5 px-4 whitespace-nowrap">
+<div class="flex items-center gap-1.5">
+<div class="w-12 bg-surface-container-high rounded-full h-1.5">
+<div class="bg-secondary h-1.5 rounded-full" style="width: 100%"></div>
+</div>
+<span class="font-code-mono text-label-sm font-semibold text-secondary">100%</span>
+</div>
+</td>
+<td class="py-3.5 px-4 text-right whitespace-nowrap">
+<div class="flex items-center justify-end gap-1">
+<button class="px-2.5 py-1 rounded bg-surface-container hover:bg-surface-container-high text-on-surface font-label-sm text-label-sm font-medium transition-all">
+                    Lineage
+                  </button>
+<button class="p-1 rounded text-outline hover:text-on-surface hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined text-body-md">history</span>
+</button>
+<button class="p-1 rounded text-outline hover:text-on-surface hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined text-body-md">more_vert</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 3: Ingested Large CSV -->
+<tr class="hover:bg-surface-container-low/60 transition-colors">
+<td class="py-3.5 px-4 text-center">
+<input class="rounded text-primary focus:ring-primary h-4 w-4" type="checkbox"/>
+</td>
+<td class="py-3.5 px-4">
+<div class="flex items-center gap-space-sm">
+<div class="h-9 w-9 rounded-lg bg-surface-container-high text-on-surface-variant flex items-center justify-center font-bold">
+<span class="material-symbols-outlined text-headline-sm">description</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-semibold text-on-surface truncate">October_Regional_Inventory_Snapshots.csv</span>
+<div class="flex items-center gap-1.5 text-label-sm font-code-mono text-outline">
+<span>#BAT-98394</span>
+<span>•</span>
+<span>S3 Bucket Hook</span>
+</div>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-4 whitespace-nowrap">
+<div class="font-code-mono font-medium text-on-surface">14.6 MB</div>
+<div class="font-label-sm text-outline">92,100 rows • 12 cols</div>
+</td>
+<td class="py-3.5 px-4 whitespace-nowrap">
+<div class="font-medium text-on-surface">Elena Rostova</div>
+<div class="font-label-sm text-outline">Nov 18, 14:00 UTC</div>
+</td>
+<td class="py-3.5 px-4">
+<div class="font-code-mono text-label-sm text-on-surface truncate max-w-xs font-semibold">dw.beverage_sales.fact_inventory_daily</div>
+<div class="font-label-sm text-outline">Partitioned by Month</div>
+</td>
+<td class="py-3.5 px-4 whitespace-nowrap">
+<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container-high text-secondary font-label-sm text-label-sm font-semibold">
+<span class="material-symbols-outlined text-[14px]">check_circle</span>
+<span>Ingested to Warehouse</span>
+</div>
+</td>
+<td class="py-3.5 px-4 whitespace-nowrap">
+<div class="flex items-center gap-1.5">
+<div class="w-12 bg-surface-container-high rounded-full h-1.5">
+<div class="bg-secondary h-1.5 rounded-full" style="width: 99.8%"></div>
+</div>
+<span class="font-code-mono text-label-sm font-semibold text-secondary">99.80%</span>
+</div>
+</td>
+<td class="py-3.5 px-4 text-right whitespace-nowrap">
+<div class="flex items-center justify-end gap-1">
+<button class="px-2.5 py-1 rounded bg-surface-container hover:bg-surface-container-high text-on-surface font-label-sm text-label-sm font-medium transition-all">
+                    Lineage
+                  </button>
+<button class="p-1 rounded text-outline hover:text-on-surface hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined text-body-md">more_vert</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 4: Ready for ETL Action -->
+<tr class="hover:bg-surface-container-low/60 transition-colors">
+<td class="py-3.5 px-4 text-center">
+<input class="rounded text-primary focus:ring-primary h-4 w-4" type="checkbox"/>
+</td>
+<td class="py-3.5 px-4">
+<div class="flex items-center gap-space-sm">
+<div class="h-9 w-9 rounded-lg bg-primary-fixed text-primary flex items-center justify-center font-bold">
+<span class="material-symbols-outlined text-headline-sm">table_view</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-semibold text-on-surface truncate">Q4_Sales_Projections_Draft_v1.xlsx</span>
+<div class="flex items-center gap-1.5 text-label-sm font-code-mono text-outline">
+<span>#BAT-98440</span>
+<span>•</span>
+<span>Manual Upload</span>
+</div>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-4 whitespace-nowrap">
+<div class="font-code-mono font-medium text-on-surface">2.1 MB</div>
+<div class="font-label-sm text-outline">6,500 rows • 9 cols</div>
+</td>
+<td class="py-3.5 px-4 whitespace-nowrap">
+<div class="font-medium text-on-surface">Marcus Vance</div>
+<div class="font-label-sm text-outline">12 mins ago</div>
+</td>
+<td class="py-3.5 px-4">
+<div class="font-label-sm text-outline-variant italic">Pending schema definition</div>
+<div class="font-label-sm text-primary font-medium cursor-pointer hover:underline">Select Target Table</div>
+</td>
+<td class="py-3.5 px-4 whitespace-nowrap">
+<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary-fixed text-on-primary-fixed-variant font-label-sm text-label-sm font-semibold">
+<span class="material-symbols-outlined text-[14px]">hourglass_empty</span>
+<span>Ready for ETL</span>
+</div>
+</td>
+<td class="py-3.5 px-4 whitespace-nowrap">
+<div class="flex items-center gap-1.5">
+<div class="w-12 bg-surface-container-high rounded-full h-1.5">
+<div class="bg-secondary h-1.5 rounded-full" style="width: 100%"></div>
+</div>
+<span class="font-code-mono text-label-sm font-semibold text-secondary">100%</span>
+</div>
+</td>
+<td class="py-3.5 px-4 text-right whitespace-nowrap">
+<div class="flex items-center justify-end gap-1">
+<button class="px-2.5 py-1 rounded bg-primary text-on-primary font-label-sm text-label-sm font-semibold shadow-sm hover:bg-primary-container transition-all">
+                    Start Ingestion
+                  </button>
+<button class="p-1 rounded text-outline hover:text-on-surface hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined text-body-md">more_vert</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 5: In Progress Streaming Parquet -->
+<tr class="hover:bg-surface-container-low/60 transition-colors">
+<td class="py-3.5 px-4 text-center">
+<input class="rounded text-primary focus:ring-primary h-4 w-4" type="checkbox"/>
+</td>
+<td class="py-3.5 px-4">
+<div class="flex items-center gap-space-sm">
+<div class="h-9 w-9 rounded-lg bg-surface-container text-surface-tint flex items-center justify-center font-bold">
+<span class="material-symbols-outlined text-headline-sm">dataset</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-semibold text-on-surface truncate">Distributor_POS_Raw_Logs_Week46.parquet</span>
+<div class="flex items-center gap-1.5 text-label-sm font-code-mono text-outline">
+<span>#BAT-98445</span>
+<span>•</span>
+<span>Kafka Ingest Worker</span>
+</div>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-4 whitespace-nowrap">
+<div class="font-code-mono font-medium text-on-surface">84.2 MB</div>
+<div class="font-label-sm text-outline">540,200 rows</div>
+</td>
+<td class="py-3.5 px-4 whitespace-nowrap">
+<div class="font-medium text-on-surface">System Daemon</div>
+<div class="font-label-sm text-outline">In progress (45%)</div>
+</td>
+<td class="py-3.5 px-4">
+<div class="font-code-mono text-label-sm text-on-surface truncate max-w-xs font-semibold">dw.beverage_sales.staging_raw_pos</div>
+<div class="font-label-sm text-outline">Append Mode (Micro-batch)</div>
+</td>
+<td class="py-3.5 px-4 whitespace-nowrap">
+<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary/10 text-primary font-label-sm text-label-sm font-semibold">
+<span class="material-symbols-outlined text-[14px] animate-spin">sync</span>
+<span>Processing ETL (Stage 3/7)</span>
+</div>
+</td>
+<td class="py-3.5 px-4 whitespace-nowrap">
+<span class="font-code-mono text-label-sm text-outline italic">Validating stream...</span>
+</td>
+<td class="py-3.5 px-4 text-right whitespace-nowrap">
+<div class="flex items-center justify-end gap-1">
+<button class="px-2.5 py-1 rounded bg-surface-container hover:bg-surface-container-high text-on-surface font-label-sm text-label-sm font-medium transition-all">
+                    View Logs
+                  </button>
+<button class="p-1 rounded text-outline hover:text-on-surface hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined text-body-md">pause</span>
+</button>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<!-- Detailed File Staging Inspector (Drawer Panel for Q3_Global_Beverage_Sales_v2.xlsx) -->
+<div class="px-space-xl pb-space-xl">
+<div class="rounded-xl bg-surface-container-lowest shadow-md overflow-hidden">
+<!-- Inspector Header Band -->
+<div class="p-space-lg bg-surface-container-low flex flex-col md:flex-row md:items-center justify-between gap-space-md">
+<div class="flex items-center gap-space-md min-w-0">
+<div class="h-12 w-12 rounded-xl bg-primary text-on-primary flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-headline-md">database</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-space-sm flex-wrap">
+<span class="font-headline-md text-headline-md text-on-surface">Staged Telemetry: Q3_Global_Beverage_Sales_v2.xlsx</span>
+<span class="px-2 py-0.5 rounded-full bg-error-container text-on-error-container font-label-sm text-label-sm font-semibold">14 Quarantined Anomalies</span>
+</div>
+<div class="flex items-center gap-space-md font-code-mono text-label-sm text-on-surface-variant mt-1 flex-wrap">
+<span>URI: s3://df-lakehouse-raw-ingest-us-east-1/uploads/2024/11/19/Q3_Global_Bev.xlsx</span>
+<span>•</span>
+<span class="flex items-center gap-1 text-secondary">
+<span class="material-symbols-outlined text-[13px]">fingerprint</span>
+                SHA-256: 8bfa8319f0...e4c (verified)
+              </span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-space-sm">
+<button class="px-space-md py-2 rounded-lg bg-surface-container-highest text-on-surface font-body-sm font-semibold hover:bg-surface-container transition-all flex items-center gap-1.5">
+<span class="material-symbols-outlined text-body-md text-primary">psychology</span>
+<span>Trigger AI Re-analysis</span>
+</button>
+<button class="px-space-md py-2 rounded-lg bg-primary text-on-primary font-body-sm font-semibold hover:bg-primary-container transition-all shadow-sm flex items-center gap-1.5">
+<span class="material-symbols-outlined text-body-md">play_circle</span>
+<span>Launch ETL DAG Monitor</span>
+</button>
+</div>
+</div>
+<!-- Inspector Sub-Tabs -->
+<div class="px-space-lg flex items-center gap-space-md bg-surface-container-lowest overflow-x-auto">
+<button class="py-3 font-body-sm text-body-sm font-semibold text-primary shadow-[inset_0_-2px_0_currentColor] flex items-center gap-1.5 whitespace-nowrap">
+<span class="material-symbols-outlined text-body-md">table_chart</span>
+<span>Sample Preview (5 of 18,450)</span>
+</button>
+<button class="py-3 font-body-sm text-body-sm font-medium text-on-surface-variant hover:text-on-surface flex items-center gap-1.5 transition-colors whitespace-nowrap">
+<span class="material-symbols-outlined text-body-md">schema</span>
+<span>Schema Mapping (14 cols)</span>
+</button>
+<button class="py-3 font-body-sm text-body-sm font-semibold text-error hover:text-on-error-container flex items-center gap-1.5 transition-colors whitespace-nowrap">
+<span class="material-symbols-outlined text-body-md">rule</span>
+<span>Quarantine Log (14 Flagged Rows)</span>
+</button>
+<button class="py-3 font-body-sm text-body-sm font-medium text-on-surface-variant hover:text-on-surface flex items-center gap-1.5 transition-colors whitespace-nowrap">
+<span class="material-symbols-outlined text-body-md">account_tree</span>
+<span>ETL Lineage Graph</span>
+</button>
+</div>
+<!-- Live Mini-Table Inspector Content -->
+<div class="p-space-lg flex flex-col gap-space-md">
+<!-- Isolation Alert Note -->
+<div class="p-space-md rounded-lg bg-error-container/40 flex items-start gap-space-sm">
+<span class="material-symbols-outlined text-error text-body-lg mt-0.5">notification_important</span>
+<div class="flex flex-col font-body-sm text-body-sm">
+<span class="font-semibold text-on-surface">Data Isolation Notice: 14 rows blocked by foreign key constraint validator.</span>
+<span class="text-on-surface-variant">Records #1042 through #1055 reference unregistered Retailer Store ID <code class="font-code-mono text-label-sm px-1 py-0.5 rounded bg-surface-container-lowest text-error">RET-UNKNOWN-889</code>. Remaining 18,436 clean records are ready for load to PostgreSQL.</span>
+</div>
+<div class="ml-auto flex items-center gap-space-xs">
+<button class="px-space-md py-1 rounded-md bg-surface-container-lowest text-on-surface font-label-sm text-label-sm font-semibold hover:bg-surface-container transition-all shadow-sm">
+              Auto-Impute Default FK
+            </button>
+</div>
+</div>
+<!-- Mini Preview Table -->
+<div class="rounded-lg overflow-hidden shadow-inner bg-surface-container-low">
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container text-on-surface-variant font-label-sm text-label-sm uppercase tracking-wider">
+<th class="py-2.5 px-3">Transaction_ID</th>
+<th class="py-2.5 px-3">Sale_Date</th>
+<th class="py-2.5 px-3">Retailer_Name</th>
+<th class="py-2.5 px-3 text-right">Units_Sold</th>
+<th class="py-2.5 px-3 text-right">Total_Sales (USD)</th>
+<th class="py-2.5 px-3 text-right">Profit_Margin</th>
+<th class="py-2.5 px-3 text-center">Inference Tag</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-surface-container font-code-mono text-label-sm text-on-surface">
+<tr class="bg-surface-container-lowest hover:bg-surface-container-low transition-colors">
+<td class="py-2 px-3 font-semibold text-primary">TX-2024-89101</td>
+<td class="py-2 px-3">2024-09-01T08:14:00Z</td>
+<td class="py-2 px-3 font-headline-sm text-body-sm text-on-surface font-normal">Metro Superstore #12</td>
+<td class="py-2 px-3 text-right">1,450</td>
+<td class="py-2 px-3 text-right font-semibold">$7,250.00</td>
+<td class="py-2 px-3 text-right text-secondary">34.2%</td>
+<td class="py-2 px-3 text-center">
+<span class="px-2 py-0.5 rounded bg-secondary-container/30 text-on-secondary-container text-[10px] font-bold">EXACT_MATCH</span>
+</td>
+</tr>
+<tr class="bg-surface-container-lowest hover:bg-surface-container-low transition-colors">
+<td class="py-2 px-3 font-semibold text-primary">TX-2024-89102</td>
+<td class="py-2 px-3">2024-09-01T09:30:15Z</td>
+<td class="py-2 px-3 font-headline-sm text-body-sm text-on-surface font-normal">Apex Beverage Outlet</td>
+<td class="py-2 px-3 text-right">820</td>
+<td class="py-2 px-3 text-right font-semibold">$4,100.00</td>
+<td class="py-2 px-3 text-right text-secondary">28.9%</td>
+<td class="py-2 px-3 text-center">
+<span class="px-2 py-0.5 rounded bg-secondary-container/30 text-on-secondary-container text-[10px] font-bold">EXACT_MATCH</span>
+</td>
+</tr>
+<tr class="bg-surface-container-lowest hover:bg-surface-container-low transition-colors">
+<td class="py-2 px-3 font-semibold text-primary">TX-2024-89103</td>
+<td class="py-2 px-3">2024-09-01T11:05:40Z</td>
+<td class="py-2 px-3 font-headline-sm text-body-sm text-on-surface font-normal">Pacific Quick Mart</td>
+<td class="py-2 px-3 text-right">2,100</td>
+<td class="py-2 px-3 text-right font-semibold">$10,500.00</td>
+<td class="py-2 px-3 text-right text-secondary">31.5%</td>
+<td class="py-2 px-3 text-center">
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-primary text-[10px] font-bold">TYPE_CAST_ISO</span>
+</td>
+</tr>
+<!-- Anomaly Highlight Row -->
+<tr class="bg-error-container/20 hover:bg-error-container/30 transition-colors">
+<td class="py-2 px-3 font-semibold text-error">TX-2024-89104</td>
+<td class="py-2 px-3">2024-09-01T12:00:00Z</td>
+<td class="py-2 px-3 font-headline-sm text-body-sm text-error font-medium">RET-UNKNOWN-889 [Unresolved]</td>
+<td class="py-2 px-3 text-right text-error font-semibold">45</td>
+<td class="py-2 px-3 text-right text-error font-semibold">$225.00</td>
+<td class="py-2 px-3 text-right text-error font-semibold">12.0%</td>
+<td class="py-2 px-3 text-center">
+<span class="px-2 py-0.5 rounded bg-error-container text-on-error-container text-[10px] font-bold">QUARANTINED</span>
+</td>
+</tr>
+<tr class="bg-surface-container-lowest hover:bg-surface-container-low transition-colors">
+<td class="py-2 px-3 font-semibold text-primary">TX-2024-89105</td>
+<td class="py-2 px-3">2024-09-01T13:12:22Z</td>
+<td class="py-2 px-3 font-headline-sm text-body-sm text-on-surface font-normal">Urban Pantry Depot</td>
+<td class="py-2 px-3 text-right">3,400</td>
+<td class="py-2 px-3 text-right font-semibold">$17,000.00</td>
+<td class="py-2 px-3 text-right text-secondary">36.1%</td>
+<td class="py-2 px-3 text-center">
+<span class="px-2 py-0.5 rounded bg-secondary-container/30 text-on-secondary-container text-[10px] font-bold">EXACT_MATCH</span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<!-- Bottom Actions & Staging Lifecycle Controls -->
+<div class="flex flex-col sm:flex-row items-center justify-between gap-space-sm pt-space-xs">
+<div class="flex items-center gap-space-md text-on-surface-variant font-body-sm text-body-sm">
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px] text-secondary">check_circle</span>
+              Target Schema Compatibility: 100% matched
+            </span>
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px] text-primary">memory</span>
+              Engine: PySpark 3.5 Native Worker
+            </span>
+</div>
+<div class="flex items-center gap-space-sm">
+<button class="px-space-md py-1.5 rounded-lg bg-surface-container-low text-on-surface hover:bg-surface-container font-body-sm font-semibold transition-all">
+              Archive to Cold Glacier
+            </button>
+<button class="px-space-md py-1.5 rounded-lg bg-primary text-on-primary hover:bg-primary-container font-body-sm font-semibold transition-all shadow-sm">
+              Dispatch 18,436 Validated Rows
+            </button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div></main></div></body></html>
