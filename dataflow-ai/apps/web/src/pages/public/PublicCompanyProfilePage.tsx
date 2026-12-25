@@ -397,7 +397,7 @@ export default function PublicCompanyProfilePage({ defaultSlug }: { defaultSlug?
 
         <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-4">
           {(plansQ.data?.items ?? []).map((p) => {
-            const featured = p.code === 'sme_growth';
+            const featured = p.code === 'ab_business' || Boolean((p as { recommended?: boolean }).recommended);
             const isTrial = p.code === 'free_trial';
             const title = lang === 'km' && p.nameKm ? p.nameKm : p.name;
             const desc = lang === 'km' && p.descriptionKm ? p.descriptionKm : p.description;
@@ -410,7 +410,7 @@ export default function PublicCompanyProfilePage({ defaultSlug }: { defaultSlug?
                 : billingCycle === 'ANNUAL'
                   ? `$${Math.round(p.annualPriceCents / 1200)}`
                   : `$${Math.round(p.monthlyPriceCents / 100)}`;
-            const periodLabel = p.isCustomPrice ? '' : isTrial ? (lang === 'km' ? '/ ៣០ ថ្ងៃ' : '/ 30 days') : lang === 'km' ? '/ ខែ' : '/ month';
+            const periodLabel = p.isCustomPrice ? '' : isTrial ? (lang === 'km' ? '/ ១៤ ថ្ងៃ' : '/ 14 days') : lang === 'km' ? '/ ខែ' : '/ month';
             const e = p.entitlements;
             const features = [
               `${e.maxWorkspaces < 0 ? (lang === 'km' ? 'គ្មានដែនកំណត់' : 'Unlimited') : e.maxWorkspaces} ${lang === 'km' ? 'ក្រុមហ៊ុន' : 'Workspaces'}`,
@@ -473,8 +473,8 @@ export default function PublicCompanyProfilePage({ defaultSlug }: { defaultSlug?
                       : 'Contact Sales'
                     : isTrial
                       ? lang === 'km'
-                        ? 'សាកល្បងឥតគិតថ្លៃ ៣០ ថ្ងៃ'
-                        : 'Start 30-Day Free Trial'
+                        ? 'សាកល្បងឥតគិតថ្លៃ ១៤ ថ្ងៃ'
+                        : 'Start 14-Day Free Trial'
                       : lang === 'km'
                         ? 'ជ្រើសរើសកញ្ចប់'
                         : 'Choose Plan'}

@@ -1,4 +1,5 @@
 import { Prisma } from '@dataflow/database';
+import { assertPlanCount } from './planLimits';
 import { prisma, HttpError } from './core';
 
 /**
@@ -131,6 +132,7 @@ export async function createWarehouse(
   const code = input.code.trim().toUpperCase();
   await assertBranch(companyId, input.branchId);
   await assertNameAndCodeFree(companyId, name, code);
+  if (input.type !== 'DAMAGED') await assertPlanCount(companyId, 'warehouses');
   return prisma.warehouse.create({
     data: { companyId, code, name, type: input.type, branchId: input.branchId ?? null, address: input.address ?? null },
     include: { branch: { select: { id: true, code: true, name: true } } },

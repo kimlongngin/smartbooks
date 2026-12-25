@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { assertPlanCount } from '../lib/planLimits';
 import { z } from 'zod';
 import type { Prisma as P } from '@dataflow/database';
 import { prisma, ah, parse, HttpError, notFound } from '../lib/core';
@@ -187,6 +188,7 @@ payrollRouter.post(
     const resolvedDept = deptRec?.name ?? body.department;
     const resolvedPos = posRec?.title ?? body.position;
     const resolvedHireDate = body.hireDate ? new Date(body.hireDate) : new Date();
+    await assertPlanCount(company!.id, 'payroll_employees');
 
     const emp = await prisma.employee.create({
       data: {

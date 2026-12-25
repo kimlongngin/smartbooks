@@ -1,4 +1,5 @@
 import type { AiSalesAgentSettings, AiSalesTurn, Prisma, SalesConversation } from '@prisma/client';
+import { assertFeatureAllowed, getPlanEntitlements, reserveQuota } from './subscriptions';
 import { config } from '../config';
 import { prisma, logger, HttpError } from './core';
 import { publishChatEvent } from './chatRealtime';
@@ -2691,7 +2692,24 @@ async function answerOnce(conversationId: string, trigger: 'INBOUND' | 'MANUAL')
   // The web chat link always answers by itself: the visitor is waiting on the page, and nothing there happens
   // without them (orders are only offered; the customer confirms and pays first, within the web chat limits).
   // Other channels follow their own Suggest/Auto rule (or the agent-wide mode). "Ask AI" from the inbox always drafts.
-  const mode: AgentMode = trigger === 'MANUAL' ? 'SUGGEST' : web || rule.mode === 'AUTO' ? 'AUTO' : 'SUGGEST';
+  // Plan: the agent is on Business and up; answering customers on its own (Auto) is on Pro and up.
+  const { entitlements: plan } = await getPlanEntitlements(conv.companyId);
+  if (!plan.aiSalesAgent) {
+    if (trigger === 'INBOUND') return null;
+    await assertFeatureAllowed(conv.companyId, 'aiSalesAgent');
+  }
+  const autoAllowed = web || plan.aiAgentAuto;
+  const mode: AgentMode = trigger === 'MANUAL' ? 'SUGGEST' : web || (rule.mode === 'AUTO' && autoAllowed) ? 'AUTO' : 'SUGGEST';
+  // Every answer uses one AI reply from the month's allowance.
+  try {
+    await reserveQuota(conv.companyId, 'ai');
+  } catch (err) {
+    if (trigger === 'INBOUND') {
+      logger.info({ companyId: conv.companyId }, '[ai-sales] monthly AI replies used up; not answering');
+      return null;
+    }
+    throw err;
+  }
   const turn = await prisma.aiSalesTurn.create({
     data: {
       companyId: conv.companyId,

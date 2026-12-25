@@ -1,4 +1,5 @@
 import { priceLines } from './pricing';
+import { assertFeatureAllowed } from './subscriptions';
 import { z } from 'zod';
 import type { CompanyRole } from '@dataflow/shared';
 import { Prisma } from '@dataflow/database';
@@ -208,6 +209,7 @@ export async function posCheckout(params: {
     .sort((a, b) => Number(a.method === 'CASH') - Number(b.method === 'CASH') || a.i - b.i);
   const tenderedTotal = pays.length ? Number(pays.reduce((s, p) => s + p.tendered, 0).toFixed(2)) : undefined;
   if (input.offlineSoldAt && !input.notes) input.notes = `Sold offline at ${input.offlineSoldAt}, sent when back online`;
+  if (pays.length > 1 && !input.offlineSoldAt) await assertFeatureAllowed(companyId, 'posAdvanced');
 
   const ensurePayment = async (orderId: string) => {
     for (const p of pays) {
@@ -293,6 +295,7 @@ export async function posCheckout(params: {
   let order;
   try {
     order = await createSalesOrder({
+      planCountExempt: Boolean(input.offlineSoldAt),
       companyId,
       companyRole: params.companyRole,
       isPlatformAdmin: params.isPlatformAdmin,

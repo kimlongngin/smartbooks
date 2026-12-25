@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { assertFeatureAllowed } from '../lib/subscriptions';
 import { z } from 'zod';
 import { prisma, ah, parse, HttpError, audit, notFound } from '../lib/core';
 import { resolveActiveCompany, assertCompanyRole } from '../middleware/company';
@@ -55,6 +56,7 @@ tablesRouter.post(
   ah(async (req, res) => {
     const company = await resolveActiveCompany(req, { required: true });
     assertCompanyRole(req, company!, 'ADMIN');
+    await assertFeatureAllowed(company!.id, 'tableOrdering');
     const body = parse(z.union([z.object({ tables: z.array(tableInput).min(1).max(100) }), tableInput]), req.body);
     const list = 'tables' in body ? body.tables : [body];
     const labels = list.map((t) => t.label.toLowerCase());

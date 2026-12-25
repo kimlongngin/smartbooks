@@ -1,4 +1,6 @@
 import { randomBytes } from 'node:crypto';
+import { assertFeatureAllowed } from './subscriptions';
+import { assertPlanCount } from './planLimits';
 import type { Prisma } from '@dataflow/database';
 import { prisma, HttpError } from './core';
 import { publicWebUrl } from './payLinks';
@@ -122,6 +124,10 @@ export async function addRound(params: {
   actor?: { id: string; name: string } | null;
 }) {
   const { companyId, table } = params;
+  await assertFeatureAllowed(companyId, 'tableOrdering').catch((err) => {
+    if (params.source === 'CUSTOMER') throw new HttpError(409, 'Ordering from the table is not available right now. Please ask the staff.');
+    throw err;
+  });
   const qty = new Map<string, number>();
   for (const it of params.items) qty.set(it.productId, (qty.get(it.productId) ?? 0) + it.quantity);
   const ids = [...qty.keys()];
@@ -173,6 +179,7 @@ export async function addRound(params: {
     let opened = false;
     if (!order) {
       const company = await tx.company.findUniqueOrThrow({ where: { id: companyId }, select: { baseCurrency: true } });
+      await assertPlanCount(companyId, 'sales_month');
       const orderNumber = await nextDocumentNumber(companyId, 'ORDER', 'ORD');
       order = await tx.salesOrder.create({
         data: {

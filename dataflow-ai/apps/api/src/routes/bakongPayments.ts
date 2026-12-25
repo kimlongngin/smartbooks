@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { ah, audit, HttpError, prisma } from '../lib/core';
 import { requireAuth } from '../middleware/auth';
 import { requireCompany } from '../middleware/company';
-import { getActiveSubscription } from '../lib/subscriptions';
+import { assertPurchasablePlan, getActiveSubscription, paidPeriodFor } from '../lib/subscriptions';
 import { calculateModularQuote, getNow, syncEntitlementsOnVerifiedPayment } from '../lib/entitlements';
 import { generateDynamicKhqr, getBakongConfig, recordSandboxSettlement, verifyBakongTransactionByMd5 } from '../lib/bakongKhqr';
 
@@ -94,8 +94,8 @@ export async function verifyAndActivateBakongIntent(intentId: string, actorId?: 
   const targetPlan = intent.invoice.planCode
     ? await prisma.subscriptionPlan.findUnique({ where: { code: intent.invoice.planCode } })
     : null;
-  const periodDays = intent.invoice.billingCycle === 'ANNUAL' ? 365 : 30;
-  const periodEnd = new Date(now.getTime() + periodDays * 86400_000);
+  const period = await paidPeriodFor(intent.invoice.subscriptionId, targetPlan?.id ?? null, intent.invoice.billingCycle, now);
+  const periodEnd = period.end;
 
   const txResult = await prisma.$transaction(async (tx) => {
     // Guard against duplicate transaction hash or double-paid invoice
@@ -145,9 +145,10 @@ export async function verifyAndActivateBakongIntent(intentId: string, actorId?: 
       where: { id: intent.invoice.subscriptionId },
       data: {
         ...(targetPlan ? { planId: targetPlan.id } : {}),
+        ...(period.planChanged ? { customEntitlements: Prisma.DbNull } : {}),
         status: 'ACTIVE',
         billingCycle: intent.invoice.billingCycle,
-        currentPeriodStart: now,
+        currentPeriodStart: period.start,
         currentPeriodEnd: periodEnd,
         gracePeriodEndsAt: null,
         cancelAtPeriodEnd: false,
@@ -161,7 +162,7 @@ export async function verifyAndActivateBakongIntent(intentId: string, actorId?: 
     await syncEntitlementsOnVerifiedPayment(tx, {
       companyId: intent.companyId,
       subscriptionId: intent.invoice.subscriptionId,
-      planCode: intent.invoice.planCode ?? targetPlan?.code ?? 'starter',
+      planCode: intent.invoice.planCode ?? targetPlan?.code ?? 'ab_starter',
       billingCycle: intent.invoice.billingCycle,
       selectedModules: Array.isArray(intent.invoice.selectedModules) ? (intent.invoice.selectedModules as string[]) : null,
       extraSeats: intent.invoice.extraSeats ?? 0,
@@ -220,7 +221,7 @@ bakongPaymentsRouter.get(
 );
 
 const createIntentSchema = z.object({
-  planCode: z.enum(['starter', 'sme_growth']),
+  planCode: z.string().trim().min(2).max(40),
   billingCycle: z.enum(['MONTHLY', 'ANNUAL']).default('MONTHLY'),
   currency: z.enum(['USD', 'KHR']).default('USD'),
   selectedModules: z.array(z.string().trim().min(2).max(60)).max(30).default([]),
@@ -247,6 +248,7 @@ bakongPaymentsRouter.post(
       return res.status(200).json({ intent: existing, qrDataUrl, bakong: cfg, idempotentReplay: true });
     }
 
+    await assertPurchasablePlan(companyId, body.planCode);
     const [sub, quote] = await Promise.all([
       getActiveSubscription(companyId),
       calculateModularQuote({

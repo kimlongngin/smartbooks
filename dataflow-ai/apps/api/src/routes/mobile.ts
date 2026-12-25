@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { aiLimitReply, useAiReply } from '../lib/planLimits';
 import type { Prisma } from '@dataflow/database';
 import argon2 from 'argon2';
 import rateLimit from 'express-rate-limit';
@@ -1407,6 +1408,9 @@ mobileRouter.post(
     if (extras.policyReply) {
       // Outside this person's access: say so plainly instead of asking the model.
       return res.json({ reply: extras.policyReply, source: 'policy', persona, facts: [], blocks: extras.blocks.filter((b) => b.type !== 'notice'), followUps: [] });
+    }
+    if (!(await useAiReply(companyId))) {
+      return res.json({ reply: aiLimitReply(/[ក-៿]/.test(question)), source: 'policy', persona, facts: [], blocks: extras.blocks, followUps: [] });
     }
     const answer = await answerAssistant({
       persona,

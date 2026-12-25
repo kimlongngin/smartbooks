@@ -4,6 +4,7 @@
  * Combine Reports, custom builder, QuickReport + transaction history/journal, budgets & forecasts, mail settings.
  */
 import { Router, type Request } from 'express';
+import { assertFeatureAllowed } from '../lib/subscriptions';
 import { z } from 'zod';
 import { ah, parse, audit, prisma, HttpError } from '../lib/core';
 import { resolveActiveCompany, assertCompanyRole, type ActiveCompanyContext } from '../middleware/company';
@@ -346,6 +347,7 @@ reportsRouter.post(
   ah(async (req, res) => {
     const ctx = await company(req);
     const b = parse(scheduleSchema, req.body);
+    await assertFeatureAllowed(ctx.id, 'scheduledReports');
     await assertScheduleAccess(req, ctx, b.reports.map((r) => r.key));
     if (b.recipients.length && !(await getMailSettings(ctx.id))) throw new HttpError(409, 'Set up the mail account first (Mail settings), or turn email off and use in-app only.');
     const a = actor(req);
@@ -391,6 +393,7 @@ reportsRouter.post(
     const ctx = await company(req);
     const cur = await prisma.scheduledReport.findFirst({ where: { id: req.params.id, companyId: ctx.id } });
     if (!cur) throw new HttpError(404, 'Schedule not found');
+    await assertFeatureAllowed(ctx.id, 'scheduledReports');
     await assertScheduleAccess(req, ctx, ((cur.reports as Array<{ key: string }>) ?? []).map((r) => r.key));
     const r = await deliverSchedule(cur.id, { manual: true });
     if (!r.ok) throw new HttpError(502, r.error ?? 'Sending failed');
@@ -462,6 +465,7 @@ reportsRouter.post(
     const ctx = await company(req);
     await assertModuleEntitlement(ctx.id, 'accounting_finance', 'READ');
     await assertUserModuleAccess(req, ctx, 'accounting_finance', 'READ');
+    await assertFeatureAllowed(ctx.id, 'customReports');
     const b = parse(
       z.object({
         from: day,
@@ -513,6 +517,7 @@ reportsRouter.post(
   ah(async (req, res) => {
     const ctx = await company(req);
     const b = parse(combineSchema.extend({ reportKey: z.string() }), req.body);
+    await assertFeatureAllowed(ctx.id, 'customReports');
     await assertCombineAccess(req, ctx, b.companyIds, [b.reportKey]);
     res.json(await combineReports(b.companyIds, b.reportKey, b.params as ReportParams));
   }),
@@ -522,6 +527,7 @@ reportsRouter.post(
   ah(async (req, res) => {
     const ctx = await company(req);
     const b = parse(combineSchema.extend({ reportKeys: z.array(z.string()).min(1).max(10) }), req.body);
+    await assertFeatureAllowed(ctx.id, 'customReports');
     await assertCombineAccess(req, ctx, b.companyIds, b.reportKeys);
     sendFile(res, await combineXlsx(b.companyIds, b.reportKeys, b.params as ReportParams, b.lang as Lang), `combined-reports-${new Date().toISOString().slice(0, 10)}`, 'xlsx');
   }),

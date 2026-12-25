@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { assertPlanCount } from '../lib/planLimits';
 import { COMPANY_ASSETS_DIR } from '../lib/payLinks';
 import multer from 'multer';
 import { randomUUID } from 'node:crypto';
@@ -241,6 +242,7 @@ companySettingsRouter.post(
     const company = await resolveActiveCompany(req, { required: true });
     assertCompanyRole(req, company!, 'ADMIN');
     const body = parse(branchSchema, req.body);
+    await assertPlanCount(company!.id, 'branches');
 
     if (body.isHeadOffice) {
       await prisma.companyBranch.updateMany({ where: { companyId: company!.id }, data: { isHeadOffice: false } });

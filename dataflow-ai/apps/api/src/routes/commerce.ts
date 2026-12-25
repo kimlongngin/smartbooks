@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { assertPlanCount, assertSocialAccountSlot } from '../lib/planLimits';
 import multer from 'multer';
 import { randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
@@ -386,6 +387,7 @@ commerceRouter.post(
     if (!body.sku) body.sku = body.shortCode?.trim() || shortCode;
     await assertIdentifiersAvailable(company!.id, { sku: body.sku, barcode: body.barcode, shortCode, variants: body.variants });
     await assertProductAccounts(company!.id, body);
+    await assertPlanCount(company!.id, 'products');
     const slug = slugifyProduct(body.name, body.sku);
 
     const product = await prisma.product.create({
@@ -1786,6 +1788,7 @@ commerceRouter.post(
       }),
       req.body,
     );
+    await assertSocialAccountSlot(company!.id, body.platform, body.pageId);
     const account = await prisma.socialAccount.upsert({
       where: { companyId_platform_pageId: { companyId: company!.id, platform: body.platform, pageId: body.pageId } },
       create: {
@@ -2133,6 +2136,7 @@ commerceRouter.post(
     const subtotal = Number((unitPrice * body.quantity).toFixed(2));
     const orderNumber = await nextDocumentNumber(company!.id, 'ORDER', 'ORD');
     const channel = comment.platform === 'INSTAGRAM' ? 'INSTAGRAM' : 'FACEBOOK';
+    await assertPlanCount(company!.id, 'sales_month');
 
     const order = await prisma.salesOrder.create({
       data: {
@@ -2315,6 +2319,7 @@ commerceRouter.post(
     const subtotal = Number((unitPrice * body.quantity).toFixed(2));
     const orderNumber = await nextDocumentNumber(company!.id, 'ORDER', 'ORD');
     const ordChannel = body.channel === 'INSTAGRAM_DM' ? 'INSTAGRAM' : 'FACEBOOK';
+    await assertPlanCount(company!.id, 'sales_month');
 
     const order = await prisma.salesOrder.create({
       data: {
@@ -2631,6 +2636,9 @@ publicCommerceRouter.post(
     const product = await prisma.product.findFirst({ where: { id: req.params.productId, status: 'PUBLISHED' } });
     if (!product) throw notFound('Product');
     await assertPublicModuleActive(product.companyId, 'sales_commerce', 'This product page');
+    await assertPlanCount(product.companyId, 'sales_month').catch(() => {
+      throw new HttpError(409, 'This shop cannot take online orders right now. Please contact the shop directly.');
+    });
 
     const unitPrice = Math.max(0, Number((product.sellingPrice - product.discountAmount).toFixed(2)));
     const subtotal = Number((unitPrice * body.quantity).toFixed(2));
@@ -3045,6 +3053,7 @@ commerceRouter.post(
     // Products without a manufacturer barcode get a company-assigned internal SKU (printed as Code 128, never a GTIN).
     const sku = body.sku?.trim() || (await allocateInternalSku(company!.id, barcode || body.name));
     await assertIdentifiersAvailable(company!.id, { sku, barcode });
+    await assertPlanCount(company!.id, 'products');
 
     const slug = `${body.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'item'}-${Math.floor(1000 + Math.random() * 9000)}`;
     const product = await prisma.product.create({

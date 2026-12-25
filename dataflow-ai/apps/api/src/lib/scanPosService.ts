@@ -1,4 +1,5 @@
 import { createHash, randomUUID } from 'node:crypto';
+import { assertPlanCount } from './planLimits';
 import * as XLSX from 'xlsx';
 import { Prisma } from '@dataflow/database';
 import { prisma, HttpError } from './core';
@@ -1081,6 +1082,7 @@ export async function previewOrCommitProductImport(params: {
           updated++;
         } else {
           const slugBase = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'item';
+          await assertPlanCount(companyId, 'products');
           const createdProd = await prisma.product.create({
             data: {
               companyId,

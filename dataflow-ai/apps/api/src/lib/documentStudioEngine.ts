@@ -739,6 +739,8 @@ export async function renderDocumentPdfBuffer(
     snapshotData: unknown;
     snapshotLayout: unknown;
     snapshotBranding?: unknown;
+    /** When given, Free-plan companies get a small "Powered by AutoBooks" line. */
+    companyId?: string;
   },
   style: DocumentReportStyle = 'modern',
   extras: {
@@ -746,6 +748,11 @@ export async function renderDocumentPdfBuffer(
     payQr?: { qrText?: string; imagePath?: string; title: string; lines: string[] };
   } = {},
 ): Promise<Buffer> {
+  let poweredBy = false;
+  if (doc.companyId) {
+    const { getPlanEntitlements } = await import('./subscriptions');
+    poweredBy = Boolean((await getPlanEntitlements(doc.companyId).catch(() => null))?.entitlements.poweredByBranding);
+  }
   const baseSize = PAPER_SIZES_PT[doc.paperSize] ?? PAPER_SIZES_PT.A4;
   const isThermal = doc.paperSize === 'THERMAL_58MM' || doc.paperSize === 'THERMAL_80MM';
   const size: [number, number] =
@@ -1270,6 +1277,11 @@ export async function renderDocumentPdfBuffer(
           pdf.y = fy + 14;
         }
       }
+    }
+
+    if (poweredBy) {
+      pdf.moveDown(0.6);
+      pdf.font('Helvetica').fillColor('#94A3B8').fontSize(isThermal ? 6.5 : 7.5).text('Powered by AutoBooks', margin, pdf.y, { width: contentWidth, align: 'center' });
     }
 
     if (layout.showPageNumbers && !isThermal) {

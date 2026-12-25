@@ -23,6 +23,9 @@ export function ProductsSection() {
   const [params, setParams] = useSearchParams();
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<Filter>('ALL');
+  const [cat, setCat] = useState('');
+  const [sup, setSup] = useState('');
+  const [sort, setSort] = useState<'name' | 'stock_asc' | 'stock_desc' | 'price_desc' | 'new'>('name');
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<ProductRow | null>(null);
 
@@ -52,16 +55,30 @@ export function ProductsSection() {
     setParams(next, { replace: true });
   }, [params, items, setParams]);
 
+  const categories = useMemo(() => [...new Set(items.map((p) => p.category?.name).filter(Boolean) as string[])].sort((a, b) => a.localeCompare(b)), [items]);
+  const suppliers = useMemo(() => [...new Set(items.map((p) => p.supplierName?.trim()).filter(Boolean) as string[])].sort((a, b) => a.localeCompare(b)), [items]);
+  // Category and supplier narrow the list first; the chips then count inside that.
+  const narrowed = useMemo(
+    () => items.filter((p) => (!cat || (cat === '__none__' ? !p.category : p.category?.name === cat)) && (!sup || (sup === '__none__' ? !p.supplierName?.trim() : p.supplierName?.trim() === sup))),
+    [items, cat, sup],
+  );
   const counts = useMemo(
     () => ({
-      ALL: items.length,
-      NO_COST: items.filter((p) => p.purchaseCost === null || p.purchaseCost <= 0).length,
-      LOW: items.filter((p) => p.trackInventory && p.stockQty > 0 && p.stockQty <= p.lowStockThreshold).length,
-      OUT: items.filter((p) => p.trackInventory && p.stockQty <= 0).length,
+      ALL: narrowed.length,
+      NO_COST: narrowed.filter((p) => p.purchaseCost === null || p.purchaseCost <= 0).length,
+      LOW: narrowed.filter((p) => p.trackInventory && p.stockQty > 0 && p.stockQty <= p.lowStockThreshold).length,
+      OUT: narrowed.filter((p) => p.trackInventory && p.stockQty <= 0).length,
     }),
-    [items],
+    [narrowed],
   );
-  const shown = items.filter((p) =>
+  const sorters: Record<typeof sort, (a: ProductRow, b: ProductRow) => number> = {
+    name: (a, b) => a.name.localeCompare(b.name),
+    stock_asc: (a, b) => a.stockQty - b.stockQty,
+    stock_desc: (a, b) => b.stockQty - a.stockQty,
+    price_desc: (a, b) => b.sellingPrice - a.sellingPrice,
+    new: () => 0,
+  };
+  const shown = [...narrowed].sort(sorters[sort]).filter((p) =>
     filter === 'NO_COST'
       ? p.purchaseCost === null || p.purchaseCost <= 0
       : filter === 'LOW'
@@ -95,6 +112,46 @@ export function ProductsSection() {
             className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-3 text-[15px] focus:border-blue-400 focus:bg-white focus:outline-none"
           />
         </div>
+        <select value={cat} onChange={(e) => setCat(e.target.value)} aria-label={t('Category', 'ប្រភេទ')} className="h-11 rounded-xl border border-slate-200 bg-white px-3 text-[14px] font-semibold text-slate-700">
+          <option value="">{t('All categories', 'ប្រភេទទាំងអស់')}</option>
+          {categories.map((c) => (
+            <option key={c} value={c}>
+              {c}
+            </option>
+          ))}
+          <option value="__none__">{t('No category', 'គ្មានប្រភេទ')}</option>
+        </select>
+        <select value={sup} onChange={(e) => setSup(e.target.value)} aria-label={t('Supplier', 'អ្នកផ្គត់ផ្គង់')} className="h-11 rounded-xl border border-slate-200 bg-white px-3 text-[14px] font-semibold text-slate-700">
+          <option value="">{t('All suppliers', 'អ្នកផ្គត់ផ្គង់ទាំងអស់')}</option>
+          {suppliers.map((c) => (
+            <option key={c} value={c}>
+              {c}
+            </option>
+          ))}
+          <option value="__none__">{t('No supplier set', 'មិនទាន់កំណត់អ្នកផ្គត់ផ្គង់')}</option>
+        </select>
+        <select value={sort} onChange={(e) => setSort(e.target.value as typeof sort)} aria-label={t('Sort', 'តម្រៀប')} className="h-11 rounded-xl border border-slate-200 bg-white px-3 text-[14px] font-semibold text-slate-700">
+          <option value="name">{t('Name A–Z', 'ឈ្មោះ')}</option>
+          <option value="new">{t('Newest first', 'ថ្មីមុន')}</option>
+          <option value="stock_asc">{t('Least stock first', 'ស្តុកតិចមុន')}</option>
+          <option value="stock_desc">{t('Most stock first', 'ស្តុកច្រើនមុន')}</option>
+          <option value="price_desc">{t('Highest price', 'តម្លៃខ្ពស់មុន')}</option>
+        </select>
+        {(cat || sup || filter !== 'ALL' || search || sort !== 'name') && (
+          <button
+            type="button"
+            onClick={() => {
+              setCat('');
+              setSup('');
+              setFilter('ALL');
+              setSearch('');
+              setSort('name');
+            }}
+            className="inline-flex h-11 items-center gap-1 rounded-xl bg-slate-100 px-3 text-[13px] font-semibold text-slate-700 hover:bg-slate-200"
+          >
+            <Icon name="filter_alt_off" className="text-[17px]" /> {t('Clear', 'លុប')}
+          </button>
+        )}
         <div className="flex flex-wrap gap-1.5">
           {chips.map((c) => (
             <button

@@ -931,21 +931,27 @@ export function UserShell({ children, breadcrumb }: { children: ReactNode; bread
             </span>
           </div>
           <CompanySelector collapsed={false} />
-          {entQ.data?.subscription && (entQ.data.subscription.status === 'TRIALING' || entQ.data.subscription.readOnly) && (
+          {entQ.data?.subscription && (entQ.data.subscription.status === 'TRIALING' || entQ.data.subscription.status === 'PAST_DUE' || entQ.data.subscription.readOnly) && (
             <Link
               to={isWorkspaceAdmin ? '/app/billing' : '#'}
               onClick={(e) => !isWorkspaceAdmin && e.preventDefault()}
               aria-disabled={!isWorkspaceAdmin}
               className={cx(
                 'mx-3 mb-2 flex items-center justify-between rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold transition-colors',
-                entQ.data.subscription.readOnly ? 'border-red-200 bg-red-50 text-red-700' : 'border-blue-200 bg-blue-50/70 text-blue-700',
+                entQ.data.subscription.readOnly
+                  ? 'border-red-200 bg-red-50 text-red-700'
+                  : entQ.data.subscription.status === 'PAST_DUE'
+                    ? 'border-amber-200 bg-amber-50 text-amber-800'
+                    : 'border-blue-200 bg-blue-50/70 text-blue-700',
               )}
             >
               <span className="inline-flex items-center gap-1.5">
                 <Icon name={entQ.data.subscription.readOnly ? 'lock' : 'hourglass_top'} className="text-[14px]" />
                 {entQ.data.subscription.readOnly
                   ? `${entQ.data.subscription.status} (${t('Read-Only', 'មើលបានប៉ុណ្ណោះ')})`
-                  : t(`Trial: ${entQ.data.subscription.trialDaysRemaining}d`, `សាកល្បង ${entQ.data.subscription.trialDaysRemaining} ថ្ងៃ`)}
+                  : entQ.data.subscription.status === 'PAST_DUE'
+                    ? t('Payment due', 'ដល់ពេលបង់ប្រាក់')
+                      : t(`Trial: ${entQ.data.subscription.trialDaysRemaining}d`, `សាកល្បង ${entQ.data.subscription.trialDaysRemaining} ថ្ងៃ`)}
               </span>
               {isWorkspaceAdmin && <span className="font-semibold underline">{t('Upgrade', 'ដំឡើង')}</span>}
             </Link>

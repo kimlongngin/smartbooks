@@ -1,4 +1,5 @@
 import type { Prisma as P } from '@dataflow/database';
+import { assertFeatureAllowed } from './subscriptions';
 import { prisma, HttpError } from './core';
 import { nextDocumentNumber } from './documentStudioEngine';
 import { emitNotification } from './notificationsEngine';
@@ -240,6 +241,7 @@ export async function createTransfer(
   actor: Actor,
   input: { fromWarehouseId: string; toWarehouseId: string; reason?: string | null; notes?: string | null; lines: TransferLineInput[] },
 ) {
+  await assertFeatureAllowed(companyId, 'stockTransfers');
   await resolveRoute(companyId, input.fromWarehouseId, input.toWarehouseId);
   const lines = await buildLines(companyId, input.lines);
   const transferNumber = await nextDocumentNumber(companyId, 'STOCK_TRANSFER', 'TRF');

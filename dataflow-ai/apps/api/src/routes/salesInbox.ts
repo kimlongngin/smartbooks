@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { assertFeatureAllowed } from '../lib/subscriptions';
 import multer from 'multer';
 import { z } from 'zod';
 import QRCode from 'qrcode';
@@ -485,6 +486,7 @@ salesInboxRouter.post(
   ah(async (req, res) => {
     const company = (await resolveActiveCompany(req, { required: true }))!;
     assertCompanyRole(req, company, 'MEMBER');
+    await assertFeatureAllowed(company.id, 'voiceInbox');
     const conv = await prisma.salesConversation.findFirst({ where: { id: req.params.id, companyId: company.id } });
     if (!conv) throw notFound('Conversation');
     const viewer = await viewerFor(req, company);

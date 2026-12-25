@@ -81,7 +81,7 @@ export default function BakongCheckoutPage() {
   const qc = useQueryClient();
   const activeCompany = useActiveCompany();
 
-  const planCode = (params.get('plan') === 'starter' ? 'starter' : 'sme_growth') as 'starter' | 'sme_growth';
+  const planCode = (params.get('plan') || 'ab_business').trim();
   const billingCycle = (params.get('cycle') === 'ANNUAL' ? 'ANNUAL' : 'MONTHLY') as 'MONTHLY' | 'ANNUAL';
   const selectedModulesParam = params.get('modules') ?? '';
   const selectedModules = useMemo(
@@ -104,10 +104,21 @@ export default function BakongCheckoutPage() {
     window.localStorage.setItem('nexora-lang', next);
   };
 
+  const plansQ = useQuery({
+    queryKey: ['public', 'plans'],
+    queryFn: () => api<{ items: { code: string; name: string; nameKm: string | null }[] }>('/public/plans'),
+  });
+  const currentQ = useQuery({
+    queryKey: ['subscriptions', 'entitlements', activeCompany?.id],
+    queryFn: () => api<{ subscription: { planCode: string; planName: string; planNameKm?: string | null } }>('/subscriptions/entitlements'),
+    enabled: Boolean(activeCompany?.id),
+  });
   const planLabel = useMemo(() => {
-    if (planCode === 'starter') return km ? 'កញ្ចប់ Starter' : 'Starter Plan';
-    return km ? 'កញ្ចប់ SME Growth' : 'SME Growth Plan';
-  }, [planCode, km]);
+    const p = plansQ.data?.items.find((x) => x.code === planCode);
+    const cur = currentQ.data?.subscription;
+    const name = p ? (km && p.nameKm ? p.nameKm : p.name) : cur?.planCode === planCode ? (km && cur.planNameKm ? cur.planNameKm : cur.planName) : planCode;
+    return km ? `គម្រោង ${name}` : `${name} plan`;
+  }, [planCode, km, plansQ.data, currentQ.data]);
 
   // Load existing intent if ?intent=<id> is in URL
   const existingIntentQ = useQuery({
@@ -123,7 +134,7 @@ export default function BakongCheckoutPage() {
   }, [existingIntentQ.data]);
 
   const createIntentMut = useMutation({
-    mutationFn: (opts: { planCode: 'starter' | 'sme_growth'; billingCycle: 'MONTHLY' | 'ANNUAL'; currency: 'USD' | 'KHR'; selectedModules?: string[]; extraSeats?: number; promoCode?: string }) =>
+    mutationFn: (opts: { planCode: string; billingCycle: 'MONTHLY' | 'ANNUAL'; currency: 'USD' | 'KHR'; selectedModules?: string[]; extraSeats?: number; promoCode?: string }) =>
       api<IntentResponse>('/payments/bakong/intents', {
         method: 'POST',
         body: opts,

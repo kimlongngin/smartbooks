@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { assertSocialAccountSlot } from '../lib/planLimits';
 import { Router } from 'express';
 import { z } from 'zod';
 import type { Prisma } from '@prisma/client';
@@ -83,6 +84,7 @@ socialChannelsRouter.post(
       req.body,
     );
     const info = await verifyTelegramChannel(body.botToken, body.chat);
+    await assertSocialAccountSlot(company!.id, 'TELEGRAM_CHANNEL', info.pageId);
     const account = await prisma.socialAccount.upsert({
       where: { companyId_platform_pageId: { companyId: company!.id, platform: 'TELEGRAM_CHANNEL', pageId: info.pageId } },
       create: {
@@ -149,6 +151,7 @@ socialChannelsRouter.post(
     const { username } = parse(z.object({ username: z.string().trim().min(2).max(60) }), req.body);
     const handle = `@${username.replace(/^https?:\/\/(www\.)?tiktok\.com\//i, '').replace(/^@/, '').replace(/[/?#].*$/, '')}`;
     if (!/^@[A-Za-z0-9._]{2,30}$/.test(handle)) throw new HttpError(422, 'Enter your TikTok username, e.g. @myshop');
+    await assertSocialAccountSlot(company!.id, 'TIKTOK', handle);
     const account = await prisma.socialAccount.upsert({
       where: { companyId_platform_pageId: { companyId: company!.id, platform: 'TIKTOK', pageId: handle } },
       create: {
@@ -192,6 +195,11 @@ socialChannelsRouter.get(
     const member = await prisma.companyMember.findFirst({ where: { companyId: st.companyId, userId: req.user!.id, status: 'ACTIVE', role: { in: ['OWNER', 'ADMIN'] } } });
     if (!member) return back('error');
     const { token, displayName } = await exchangeTiktokCode(code);
+    try {
+      await assertSocialAccountSlot(st.companyId, 'TIKTOK', token.open_id);
+    } catch {
+      return back('plan_limit');
+    }
     const account = await prisma.socialAccount.upsert({
       where: { companyId_platform_pageId: { companyId: st.companyId, platform: 'TIKTOK', pageId: token.open_id } },
       create: {

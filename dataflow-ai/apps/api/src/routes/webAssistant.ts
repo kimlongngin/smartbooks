@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { aiLimitReply, useAiReply } from '../lib/planLimits';
 import type { CompanyRole } from '@dataflow/shared';
 import { ah, HttpError } from '../lib/core';
 import { config } from '../config';
@@ -193,6 +194,9 @@ webAssistantRouter.post(
     const ragFacts = ragHits.hits
       .filter((h) => h.hybridScore >= 0.25)
       .map((h) => `Knowledge [${h.title}]: ${h.content.slice(0, 320)}`);
+    if (!(await useAiReply(company.id))) {
+      return res.json({ reply: aiLimitReply(km), source: 'policy', persona, blocks, followUps: [] });
+    }
     const answer = await answerAssistant({
       persona: persona === 'HR' ? 'HR' : persona,
       surface: 'web',

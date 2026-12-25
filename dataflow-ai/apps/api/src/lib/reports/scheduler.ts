@@ -4,6 +4,7 @@
  * nextRunAt forward first, so two API processes never send the same run twice.
  */
 import { prisma, logger } from '../core';
+import { getPlanEntitlements } from '../subscriptions';
 import { emitNotification } from '../notificationsEngine';
 import { runReport } from './catalog';
 import { toPdf, toXlsx } from './export';
@@ -112,6 +113,9 @@ export async function runDueSchedules(now = new Date()) {
     const next = nextRunAt(s, now);
     const claimed = await prisma.scheduledReport.updateMany({ where: { id: s.id, nextRunAt: s.nextRunAt }, data: { nextRunAt: next } });
     if (!claimed.count) continue;
+    // Not on the plan any more (e.g. moved to Free): skip quietly; the schedule is kept for when they upgrade.
+    const { entitlements } = await getPlanEntitlements(s.companyId).catch(() => ({ entitlements: null }));
+    if (!entitlements?.scheduledReports) continue;
     await deliverSchedule(s.id);
     ran++;
   }

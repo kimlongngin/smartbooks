@@ -596,6 +596,19 @@ export default function SalesInvoicesPage() {
 
   // ── online / offline, the waiting-sales queue and the customer screen ──
   const online = useOnline();
+  // Plan: offline selling, the customer screen and split payments are on Starter and up.
+  const planQ = useQuery({
+    queryKey: ['subscriptions', 'entitlements', activeCompany?.id],
+    queryFn: () => api<{ quotas?: { posAdvanced?: boolean } }>('/subscriptions/entitlements'),
+    enabled: Boolean(activeCompany?.id),
+    staleTime: 60_000,
+    retry: false,
+  });
+  const posAdvanced = planQ.data?.quotas?.posAdvanced !== false;
+  const posUpgradeMsg = tx(
+    'Offline selling, the customer screen and split payments are on the Starter plan and up. Upgrade in Billing & Plan.',
+    'ការលក់ពេលគ្មានអ៊ីនធឺណិត អេក្រង់អតិថិជន និងការបង់ច្រើនវិធី មានក្នុងគម្រោង ចាប់ផ្តើម ឡើងទៅ។ សូមដំឡើងគម្រោង។',
+  );
   const offlineQ = useOfflineQueue(cid);
   const [showOfflineModal, setShowOfflineModal] = useState(false);
   const [offlineDone, setOfflineDone] = useState<OfflineSale | null>(null);
@@ -836,6 +849,7 @@ export default function SalesInvoicesPage() {
     mutationFn: async (): Promise<{ offline: OfflineSale } | { offline?: undefined; orderNumber: string; preview: SalesDoc | null }> => {
       if (cart.length === 0) throw new Error('Please select at least one product');
       const body = checkoutBody(paysForServer());
+      if (!online && !posAdvanced) throw new Error(posUpgradeMsg);
       if (!online) return { offline: queueOffline(body) };
       let res: { order: { id: string; orderNumber: string }; invoiceDocumentId: string | null; receiptDocumentId: string | null; changeDue: number; replayed: boolean };
       try {
@@ -845,6 +859,7 @@ export default function SalesInvoicesPage() {
         // The internet dropped while sending: keep the sale (same key, so it is never made twice).
         if (isNetworkError(e)) {
           reportNetwork(false);
+          if (!posAdvanced) throw new Error(tx('No internet. Try again when you are back online.', 'គ្មានអ៊ីនធឺណិត។ សូមព្យាយាមម្ដងទៀតពេលមានអ៊ីនធឺណិត។'));
           return { offline: queueOffline(body) };
         }
         throw e;
@@ -956,6 +971,10 @@ export default function SalesInvoicesPage() {
   };
   const setLine = (id: string, patch: Partial<PayLine>) => setPayLines((ls) => ls.map((l) => (l.id === id ? { ...l, ...patch } : l)));
   const addSplitLine = () => {
+    if (!posAdvanced) {
+      toast.info(posUpgradeMsg);
+      return;
+    }
     const used = new Set(payLines.map((l) => l.method));
     const next = (['CASH', 'KHQR', 'BANK_TRANSFER', 'CARD'] as PayMethod[]).find((m) => !used.has(m) && (online || m !== 'KHQR')) ?? 'CARD';
     setPayLines((ls) => [...ls, { id: safeRandomId(), method: next, amount: cartSummary.balance > 0 ? cartSummary.balance.toFixed(2) : '', reference: '' }]);
@@ -1403,7 +1422,7 @@ export default function SalesInvoicesPage() {
                     {tx('Offline sales', 'ការលក់ក្រៅបណ្តាញ')}
                     {offlineQ.waiting + offlineQ.failed > 0 && <b>({offlineQ.waiting + offlineQ.failed})</b>}
                   </button>
-                  <button type="button" onClick={() => (display.isOpen ? display.close() : !display.open() && toast.error(tx('Allow pop-ups for AutoBooks to open the customer screen', 'សូមអនុញ្ញាត pop-up ដើម្បីបើកអេក្រង់អតិថិជន')))} className={cx('ml-auto inline-flex items-center gap-1 rounded-full px-2 py-0.5', display.isOpen ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200')}>
+                  <button type="button" onClick={() => (display.isOpen ? display.close() : !posAdvanced ? toast.info(posUpgradeMsg) : !display.open() && toast.error(tx('Allow pop-ups for AutoBooks to open the customer screen', 'សូមអនុញ្ញាត pop-up ដើម្បីបើកអេក្រង់អតិថិជន')))} className={cx('ml-auto inline-flex items-center gap-1 rounded-full px-2 py-0.5', display.isOpen ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200')}>
                     <Icon name="connected_tv" className="text-[14px]" />
                     {display.isOpen ? tx('Customer screen on', 'អេក្រង់អតិថិជន បើក') : tx('Customer screen', 'អេក្រង់អតិថិជន')}
                   </button>
@@ -1444,7 +1463,7 @@ export default function SalesInvoicesPage() {
                 {(
                   [
                     { icon: 'barcode_scanner', label: tx('Camera scan', 'ស្កេនកាមេរ៉ា'), on: showScannerBar, click: () => setShowScannerBar((v) => !v), cls: 'bg-slate-100 text-slate-700' },
-                    { icon: 'connected_tv', label: tx('Customer screen', 'អេក្រង់អតិថិជន'), on: display.isOpen, click: () => (display.isOpen ? display.close() : !display.open() && toast.error(tx('Allow pop-ups for AutoBooks to open the customer screen', 'សូមអនុញ្ញាត pop-up ដើម្បីបើកអេក្រង់អតិថិជន'))), cls: 'bg-sky-50 text-sky-700' },
+                    { icon: 'connected_tv', label: tx('Customer screen', 'អេក្រង់អតិថិជន'), on: display.isOpen, click: () => (display.isOpen ? display.close() : !posAdvanced ? toast.info(posUpgradeMsg) : !display.open() && toast.error(tx('Allow pop-ups for AutoBooks to open the customer screen', 'សូមអនុញ្ញាត pop-up ដើម្បីបើកអេក្រង់អតិថិជន'))), cls: 'bg-sky-50 text-sky-700' },
                     { icon: 'pause_circle', label: tx('Held orders', 'ការលក់ដែលផ្អាក'), on: false, click: () => setShowHeldModal(true), cls: 'bg-pink-50 text-pink-700', badge: heldOrders.length },
                     { icon: 'add_circle', label: tx('Custom item', 'ទំនិញផ្សេង'), on: showCustomItem, click: () => setShowCustomItem((v) => !v), cls: 'bg-indigo-50 text-indigo-700' },
                     { icon: offlineQ.waiting ? 'cloud_upload' : 'cloud_done', label: tx('Offline sales', 'ការលក់ក្រៅបណ្តាញ'), on: false, click: () => setShowOfflineModal(true), cls: offlineQ.failed ? 'bg-red-50 text-red-700' : 'bg-amber-50 text-amber-700', badge: offlineQ.waiting + offlineQ.failed },
@@ -1728,8 +1747,8 @@ export default function SalesInvoicesPage() {
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
                       <span className="text-[11px] font-bold uppercase text-slate-500">{tx('Payments', 'ការទូទាត់')}</span>
-                      <button type="button" onClick={addSplitLine} disabled={payLines.length >= 4} className="inline-flex items-center gap-1 rounded-lg bg-blue-50 px-2.5 py-1 text-[11.5px] font-bold text-blue-700 hover:bg-blue-100 disabled:opacity-40">
-                        <Icon name="call_split" className="text-[15px]" />
+                      <button type="button" onClick={addSplitLine} disabled={payLines.length >= 4} title={posAdvanced ? undefined : posUpgradeMsg} className={cx('inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11.5px] font-bold disabled:opacity-40', posAdvanced ? 'bg-blue-50 text-blue-700 hover:bg-blue-100' : 'bg-slate-100 text-slate-400')}>
+                        <Icon name={posAdvanced ? 'call_split' : 'lock'} className="text-[15px]" />
                         {tx('Split payment', 'បង់ច្រើនវិធី')}
                       </button>
                     </div>

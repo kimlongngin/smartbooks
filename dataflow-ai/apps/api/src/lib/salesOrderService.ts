@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { assertPlanCount } from './planLimits';
 import { getUsableWarehouse } from './warehouseService';
 import type { CompanyRole } from '@dataflow/shared';
 import { prisma, HttpError } from './core';
@@ -136,8 +137,11 @@ export async function createSalesOrder(params: {
   /** Paid at the counter right after this (POS): only the rest counts against the credit limit. */
   payNow?: number;
   extra?: { batchRef?: string | null; isFinanceCharge?: boolean };
+  /** A sale made offline earlier and sent now: always saved, so no sale is lost. */
+  planCountExempt?: boolean;
 }) {
   const { companyId, actor, input: body } = params;
+  if (!params.planCountExempt && !params.extra?.isFinanceCharge) await assertPlanCount(companyId, 'sales_month');
 
   // A customer link must belong to the same company (never trust a client-supplied id).
   if (body.customerId) {

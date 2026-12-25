@@ -4,7 +4,10 @@ import { z } from 'zod';
 import { ah, audit, HttpError, prisma } from '../lib/core';
 import { requireAuth, isAdmin } from '../middleware/auth';
 import { requireCompany, assertCompanyRole } from '../middleware/company';
+import { FREE_PLAN_CODE, PLAN_RANK } from '../lib/planCatalog';
+import { getPlanUsageCounts } from '../lib/planLimits';
 import {
+  assertPurchasablePlan,
   createPlanCheckout,
   currentPeriodKey,
   getActiveSubscription,
@@ -25,6 +28,17 @@ import { getPaymentProvider } from '../lib/paymentProvider';
 
 // ───────────────────────────── 1. Public Plans API (no auth) ─────────────────────────────
 
+/** Add-ons shown on the pricing page (bought through support for now; extra users can be added at checkout). */
+const PLAN_ADDONS = [
+  { code: 'extra_user', name: 'Extra user', nameKm: 'អ្នកប្រើបន្ថែម', monthlyPriceCents: 300, unit: 'user', unitKm: 'នាក់' },
+  { code: 'self_service_seat', name: 'Staff self-service seat', nameKm: 'កៅអីបុគ្គលិកប្រើខ្លួនឯង', monthlyPriceCents: 100, unit: 'staff', unitKm: 'នាក់' },
+  { code: 'extra_branch', name: 'Extra branch', nameKm: 'សាខាបន្ថែម', monthlyPriceCents: 1000, unit: 'branch', unitKm: 'សាខា' },
+  { code: 'payroll_10', name: 'Payroll +10 staff', nameKm: 'ប្រាក់ខែ +១០ នាក់', monthlyPriceCents: 500, unit: '10 staff', unitKm: '១០ នាក់' },
+  { code: 'ai_1000', name: '+1,000 AI replies', nameKm: '+១,០០០ ការឆ្លើយតប AI', monthlyPriceCents: 500, unit: 'month', unitKm: 'ខែ' },
+  { code: 'social_channel', name: 'Extra social channel', nameKm: 'បណ្ដាញសង្គមបន្ថែម', monthlyPriceCents: 500, unit: 'channel', unitKm: 'បណ្ដាញ' },
+  { code: 'setup', name: 'Setup help (one time)', nameKm: 'ជំនួយរៀបចំ (ម្ដង)', oneTimeFromCents: 4900, tiersCents: [4900, 14900, 29900] },
+];
+
 export const publicPlansRouter = Router();
 
 publicPlansRouter.get(
@@ -40,22 +54,26 @@ publicPlansRouter.get(
     ]);
 
     const audienceMap: Record<string, { targetCustomer: string; targetCustomerKm: string; recommended?: boolean }> = {
-      free_trial: {
-        targetCustomer: 'New companies exploring all AutoBooks modules risk-free for 30 days',
-        targetCustomerKm: 'ក្រុមហ៊ុនថ្មីដែលសាកល្បងមុខងារទាំងអស់របស់ AutoBooks រយៈពេល ៣០ ថ្ងៃ',
+      free: {
+        targetCustomer: 'A small shop starting out, one person selling',
+        targetCustomerKm: 'ហាងតូចទើបចាប់ផ្តើម មនុស្សម្នាក់លក់',
       },
-      starter: {
-        targetCustomer: 'Small shops & solo founders needing Sales, Documents, BI & selective add-ons',
-        targetCustomerKm: 'អាជីវកម្មខ្នាតតូច និងម្ចាស់ហាងដែលត្រូវការការលក់ ឯកសារ និង BI',
+      ab_starter: {
+        targetCustomer: 'One shop, café or stall with a small team',
+        targetCustomerKm: 'ហាង ហាងកាហ្វេ ឬតូបមួយ ជាមួយក្រុមតូច',
       },
-      sme_growth: {
-        targetCustomer: 'Growing SMEs running Sales, Accounting, Payroll, Education & Smart Forms together',
-        targetCustomerKm: 'សហគ្រាស SME កំពុងរីកចម្រើនដែលប្រើការលក់ គណនេយ្យ ប្រាក់ខែ និងវគ្គសិក្សា',
+      ab_business: {
+        targetCustomer: 'A growing business that needs accounting, tax, payroll and more than one branch',
+        targetCustomerKm: 'អាជីវកម្មកំពុងរីកចម្រើន ដែលត្រូវការគណនេយ្យ ពន្ធ ប្រាក់ខែ និងសាខាច្រើនជាងមួយ',
         recommended: true,
       },
+      ab_pro: {
+        targetCustomer: 'Several branches, a bigger team and AI that answers customers',
+        targetCustomerKm: 'សាខាច្រើន ក្រុមធំ និង AI ឆ្លើយអតិថិជន',
+      },
       enterprise: {
-        targetCustomer: 'Multi-branch groups requiring unlimited quotas, API integrations & dedicated SLA',
-        targetCustomerKm: 'ក្រុមហ៊ុនធំ និងពហុសាខាដែលត្រូវការការភ្ជាប់ API និងដែនកំណត់គ្មានកំណត់',
+        targetCustomer: 'Groups and chains that need unlimited use, own setup and support',
+        targetCustomerKm: 'ក្រុមហ៊ុន និងខ្សែសង្វាក់ធំ ដែលត្រូវការការប្រើមិនកំណត់ ការរៀបចំ និងជំនួយផ្ទាល់',
       },
     };
 
@@ -69,7 +87,8 @@ publicPlansRouter.get(
         .map((m) => ({ code: m.code, name: m.name, nameKm: m.nameKm })),
     }));
 
-    res.json({ items: enriched });
+    const trial = await prisma.subscriptionPlan.findUnique({ where: { code: 'free_trial' }, select: { trialDays: true } });
+    res.json({ items: enriched, trialDays: trial?.trialDays ?? 14, addons: PLAN_ADDONS });
   }),
 );
 
@@ -128,6 +147,8 @@ subscriptionsRouter.get(
       pendingChange: entitlementSummary.subscription.pendingChange,
       userRole: entitlementSummary.userRole,
       userPermissions: entitlementSummary.userPermissions,
+      quotas: entitlementSummary.quotas,
+      planUsage: { ...(await getPlanUsageCounts(req.company!.id)), ai_month: entitlementSummary.usage.aiRequestsUsed, members: entitlementSummary.usage.membersUsed },
       history,
     });
   }),
@@ -145,7 +166,8 @@ subscriptionsRouter.get(
   '/usage',
   ah(async (req, res) => {
     const data = await resolveWorkspaceEntitlements(req.company!.id, req.user!.id, isAdmin(req));
-    res.json({ subscription: data.subscription, quotas: data.quotas, usage: data.usage });
+    const planUsage = await getPlanUsageCounts(req.company!.id);
+    res.json({ subscription: data.subscription, quotas: data.quotas, usage: data.usage, planUsage });
   }),
 );
 
@@ -158,7 +180,7 @@ subscriptionsRouter.get(
 );
 
 const quoteSchema = z.object({
-  planCode: z.enum(['starter', 'sme_growth']),
+  planCode: z.string().trim().min(2).max(40),
   billingCycle: z.enum(['MONTHLY', 'ANNUAL']).default('MONTHLY'),
   selectedModules: z.array(z.string().trim().min(2).max(60)).max(30).default([]),
   extraSeats: z.number().int().min(0).max(500).default(0),
@@ -175,7 +197,7 @@ subscriptionsRouter.post(
 );
 
 const checkoutSchema = z.object({
-  planCode: z.enum(['starter', 'sme_growth']),
+  planCode: z.string().trim().min(2).max(40),
   billingCycle: z.enum(['MONTHLY', 'ANNUAL']).default('MONTHLY'),
   selectedModules: z.array(z.string().trim().min(2).max(60)).max(30).default([]),
   extraSeats: z.number().int().min(0).max(500).default(0),
@@ -189,6 +211,7 @@ subscriptionsRouter.post(
   requireCompany('ADMIN'),
   ah(async (req, res) => {
     const body = checkoutSchema.parse(req.body);
+    await assertPurchasablePlan(req.company!.id, body.planCode);
     const result = await createPlanCheckout({
       companyId: req.company!.id,
       actorId: req.user!.id,
@@ -211,6 +234,10 @@ subscriptionsRouter.post(
   ah(async (req, res) => {
     const body = quoteSchema.parse(req.body);
     const sub = await getActiveSubscription(req.company!.id);
+    if ((PLAN_RANK[body.planCode] ?? 0) > (PLAN_RANK[sub.plan.code] ?? 0)) {
+      throw new HttpError(400, 'An upgrade starts at once: pay for the new plan with KHQR instead of scheduling it.');
+    }
+    if (body.planCode !== FREE_PLAN_CODE) await assertPurchasablePlan(req.company!.id, body.planCode);
     const quote = await calculateModularQuote(body);
 
     const updated = await prisma.workspaceSubscription.update({

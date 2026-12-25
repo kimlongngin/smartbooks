@@ -8,7 +8,9 @@ import {
   ensureFeatureCatalogSeeded,
   getNow,
   syncEntitlementsOnVerifiedPayment,
+  syncPlanModulesForAdminPlanChange,
 } from './entitlements';
+import { FEATURE_MIN_PLAN, FREE_PLAN_CODE, newPlanModules } from './planCatalog';
 
 async function writeAudit(data: { actorId?: string; companyId?: string; action: string; entityType: string; entityId?: string; details?: Record<string, unknown> }) {
   await prisma.auditLog.create({
@@ -59,6 +61,26 @@ export interface PlanEntitlements {
   maxSocialAccounts: number;
   /** Own limit so social publishing can be priced independently of documents. Falls back to maxDocumentsPerMonth when a plan doesn't set it. */
   maxSocialPostsPerMonth: number;
+  // AutoBooks plan limits (-1 = unlimited)
+  maxBranches: number;
+  maxWarehouses: number;
+  /** Sales orders created in one calendar month. */
+  maxSalesPerMonth: number;
+  /** Active employees on payroll. */
+  maxPayrollEmployees: number;
+  /** POS extras: selling with no internet, the customer screen and split payments. */
+  posAdvanced: boolean;
+  tableOrdering: boolean;
+  stockTransfers: boolean;
+  /** AI sales agent drafts replies in the inbox (Suggest mode). */
+  aiSalesAgent: boolean;
+  /** AI sales agent may answer customers on its own (otherwise it only suggests replies). */
+  aiAgentAuto: boolean;
+  voiceInbox: boolean;
+  scheduledReports: boolean;
+  customReports: boolean;
+  /** Receipts carry "Powered by AutoBooks". */
+  poweredByBranding: boolean;
 }
 
 export const DEFAULT_ENTITLEMENTS: PlanEntitlements = {
@@ -88,10 +110,23 @@ export const DEFAULT_ENTITLEMENTS: PlanEntitlements = {
   maxDocumentTemplates: 25,
   maxDocumentsPerMonth: 500,
   documentAutomation: true,
-  maxProducts: 500,
+  maxProducts: -1,
   socialPublishingEnabled: true,
   maxSocialAccounts: 5,
   maxSocialPostsPerMonth: 500,
+  maxBranches: -1,
+  maxWarehouses: -1,
+  maxSalesPerMonth: -1,
+  maxPayrollEmployees: -1,
+  posAdvanced: true,
+  tableOrdering: true,
+  stockTransfers: true,
+  aiSalesAgent: true,
+  aiAgentAuto: true,
+  voiceInbox: true,
+  scheduledReports: true,
+  customReports: true,
+  poweredByBranding: false,
 };
 
 export const GRACE_PERIOD_DAYS = Number(process.env.SUBSCRIPTION_GRACE_DAYS ?? 14);
@@ -125,7 +160,7 @@ export type SubWithPlan = WorkspaceSubscription & { plan: SubscriptionPlan };
 // A new workspace's first page load asks for its subscription from several requests at once; they share one start.
 const trialStarts = new Map<string, Promise<SubWithPlan>>();
 
-/** Start a single 30-day Free Trial for a newly created workspace. Prevents repeat trials on the same workspace or legal business identity. */
+/** Start a single 14-day Free Trial for a newly created workspace. Prevents repeat trials on the same workspace or legal business identity. */
 export function startWorkspaceTrial(companyId: string): Promise<SubWithPlan> {
   const running = trialStarts.get(companyId);
   if (running) return running;
@@ -168,9 +203,9 @@ async function createWorkspaceTrial(companyId: string): Promise<SubWithPlan> {
     ? await prisma.workspaceSubscription.findFirst({ where: { businessIdentityHash: bizHash, trialUsed: true }, select: { id: true } })
     : null;
 
-  const trialDays = trialPlan.trialDays > 0 ? trialPlan.trialDays : 30;
+  const trialDays = trialPlan.trialDays > 0 ? trialPlan.trialDays : 14;
 
-  // One free trial per account: every company the same person creates shares their first trial's 30 days.
+  // One free trial per account: every company the same person creates shares their first trial's days.
   // (Platform admins setting up workspaces for customers are exempt.)
   const creatorIsPlatformAdmin = company?.createdBy?.role?.name === 'ADMIN';
   const firstAccountTrial =
@@ -185,6 +220,48 @@ async function createWorkspaceTrial(companyId: string): Promise<SubWithPlan> {
   const accountTrialUsedUp = Boolean(accountTrialEndsAt && accountTrialEndsAt.getTime() <= now.getTime());
 
   const notEligible = Boolean(priorTrialForBusiness) || accountTrialUsedUp;
+  if (notEligible) {
+    const freePlan = await prisma.subscriptionPlan.findUnique({ where: { code: FREE_PLAN_CODE } });
+    if (freePlan) {
+      const freeSub = await prisma.workspaceSubscription.create({
+        data: {
+          companyId,
+          planId: freePlan.id,
+          status: 'ACTIVE',
+          billingCycle: 'MONTHLY',
+          trialUsed: true,
+          currentPeriodStart: now,
+          currentPeriodEnd: FREE_PERIOD_END,
+          businessIdentityHash: bizHash,
+        },
+        include: { plan: true },
+      });
+      await prisma.workspaceModuleEntitlement.createMany({
+        data: newPlanModules(FREE_PLAN_CODE).map((code) => ({
+          companyId,
+          subscriptionId: freeSub.id,
+          moduleCode: code,
+          source: 'PLAN' as const,
+          status: 'ACTIVE' as const,
+          priceCents: 0,
+          billingCycle: 'MONTHLY' as const,
+          activatedAt: now,
+          expiresAt: FREE_PERIOD_END,
+        })),
+        skipDuplicates: true,
+      });
+      await prisma.subscriptionNotification.create({
+        data: {
+          companyId,
+          type: 'TRIAL_NOT_ELIGIBLE',
+          message: priorTrialForBusiness
+            ? 'This registered business already used its free trial, so this company starts on the Free plan. Upgrade any time in Billing & Plan.'
+            : 'Your account already used its free trial, so this company starts on the Free plan. Upgrade any time in Billing & Plan.',
+        },
+      });
+      return freeSub;
+    }
+  }
   const trialEndsAt = notEligible ? now : accountTrialEndsAt ?? new Date(now.getTime() + trialDays * 86400_000);
   const initialStatus: SubscriptionStatus = notEligible ? 'EXPIRED' : 'TRIALING';
 
@@ -230,8 +307,8 @@ async function createWorkspaceTrial(companyId: string): Promise<SubWithPlan> {
         companyId,
         type: 'TRIAL_NOT_ELIGIBLE',
         message: priorTrialForBusiness
-          ? 'A 30-day free trial was already used for this registered business identity. Select a modular subscription plan to activate.'
-          : 'Your account already used its 30-day free trial. Choose a plan in Billing & Plan to activate this company.',
+          ? 'A free trial was already used for this registered business identity. Choose a plan in Billing & Plan.'
+          : 'Your account already used its free trial. Choose a plan in Billing & Plan.',
       },
     });
   }
@@ -240,11 +317,106 @@ async function createWorkspaceTrial(companyId: string): Promise<SubWithPlan> {
 }
 
 /**
- * Loads the workspace subscription and enforces request-time lifecycle transitions:
- * - Trial reminders at 7 days, 3 days, and 1 day remaining (idempotent)
- * - Automatic expiration when trialEndsAt <= now (preserves historical data in read-only grace period)
- * - Automatic expiration of unpaid paid periods when currentPeriodEnd <= now
- * - Period-end cancellation transition when cancelAtPeriodEnd && currentPeriodEnd <= now
+ * The paid period a verified payment buys. Paying early for the same plan adds the time on after the current
+ * period (nothing is lost); a new plan (upgrade) starts now.
+ */
+export async function paidPeriodFor(subscriptionId: string, targetPlanId: string | null, cycle: BillingCycle, now: Date) {
+  const cur = await prisma.workspaceSubscription.findUnique({ where: { id: subscriptionId }, select: { planId: true, status: true, currentPeriodEnd: true } });
+  const days = cycle === 'ANNUAL' ? 365 : 30;
+  const samePlan = Boolean(cur && (!targetPlanId || cur.planId === targetPlanId));
+  const renewing = samePlan && cur!.status === 'ACTIVE' && cur!.currentPeriodEnd.getTime() > now.getTime();
+  const start = renewing ? cur!.currentPeriodEnd : now;
+  return { start, end: new Date(start.getTime() + days * 86400_000), planChanged: !samePlan };
+}
+
+/**
+ * Plans a company may pay for: the public paid plans, or the plan it is already on (renewing an old plan).
+ * Free needs no payment (choose it as a change at period end); Enterprise is agreed with sales.
+ */
+export async function assertPurchasablePlan(companyId: string, planCode: string): Promise<void> {
+  const plan = await prisma.subscriptionPlan.findUnique({ where: { code: planCode } });
+  if (!plan || !plan.isActive) throw new HttpError(404, `Plan "${planCode}" was not found.`);
+  if (plan.code === FREE_PLAN_CODE || plan.code === 'free_trial') throw new HttpError(400, 'The Free plan needs no payment.');
+  if (plan.isCustomPrice) throw new HttpError(400, 'Enterprise is set up with our sales team. Please contact us.');
+  if (!plan.isPublic) {
+    const sub = await prisma.workspaceSubscription.findUnique({ where: { companyId }, select: { planId: true } });
+    if (sub?.planId !== plan.id) throw new HttpError(400, 'This plan is no longer sold. Please choose one of the current plans.');
+  }
+}
+
+/** Days of normal use after a missed or failed renewal before the company moves to Free. */
+export const PAST_DUE_DAYS = Number(process.env.SUBSCRIPTION_PAST_DUE_DAYS ?? 7);
+const FREE_PERIOD_END = new Date(Date.UTC(2099, 11, 31));
+
+/**
+ * Moves a company to the Free plan. It keeps selling; data from paid modules stays readable and exportable for
+ * RETENTION_DAYS. Safe when several requests arrive at once: only the first one changes anything.
+ */
+export async function moveToFreePlan(sub: SubWithPlan, notice: { type: string; message: string } | null): Promise<SubWithPlan> {
+  await ensureFeatureCatalogSeeded();
+  const free = await prisma.subscriptionPlan.findUnique({ where: { code: FREE_PLAN_CODE } });
+  if (!free) return sub;
+  const now = getNow();
+  const freeModules = newPlanModules(FREE_PLAN_CODE);
+  const moved = await prisma.$transaction(async (tx) => {
+    const n = await tx.workspaceSubscription.updateMany({
+      where: { id: sub.id, status: sub.status, planId: sub.planId },
+      data: {
+        planId: free.id,
+        status: 'ACTIVE',
+        billingCycle: 'MONTHLY',
+        currentPeriodStart: now,
+        currentPeriodEnd: FREE_PERIOD_END,
+        gracePeriodEndsAt: null,
+        cancelAtPeriodEnd: false,
+        customEntitlements: Prisma.DbNull,
+        extraSeats: 0,
+        pendingChange: Prisma.DbNull,
+      },
+    });
+    if (n.count === 0) return false;
+    await tx.workspaceModuleEntitlement.updateMany({
+      where: { companyId: sub.companyId, source: { not: 'ADMIN_GRANT' }, moduleCode: { notIn: freeModules }, status: { in: ['ACTIVE', 'SCHEDULED_REMOVAL'] } },
+      data: { status: 'EXPIRED', expiresAt: now },
+    });
+    await syncPlanModulesForAdminPlanChange(tx, {
+      companyId: sub.companyId,
+      subscriptionId: sub.id,
+      planCode: FREE_PLAN_CODE,
+      billingCycle: 'MONTHLY',
+      periodEnd: FREE_PERIOD_END,
+      now,
+    });
+    if (notice) await tx.subscriptionNotification.create({ data: { companyId: sub.companyId, type: notice.type, message: notice.message } });
+    return true;
+  });
+  const fresh = await prisma.workspaceSubscription.findUnique({ where: { id: sub.id }, include: { plan: true } });
+  if (moved) {
+    await writeAudit({
+      companyId: sub.companyId,
+      action: 'subscription.moved_to_free',
+      entityType: 'workspace_subscription',
+      entityId: sub.id,
+      details: { fromPlan: sub.plan.code, fromStatus: sub.status, reason: notice?.type ?? null },
+    }).catch(() => undefined);
+  }
+  return fresh ?? sub;
+}
+
+const FREE_NOTE = `You are on the Free plan now and can keep selling. Records from paid features stay read-only and can be exported for ${RETENTION_DAYS} days. Upgrade any time in Billing & Plan.`;
+
+async function remindOnce(companyId: string, type: string, since: Date, message: string) {
+  const sent = await prisma.subscriptionNotification.findFirst({ where: { companyId, type, createdAt: { gte: since } }, select: { id: true } });
+  if (!sent) await prisma.subscriptionNotification.create({ data: { companyId, type, message } });
+}
+
+/**
+ * Loads the workspace subscription and applies request-time lifecycle changes:
+ * - Trial reminders at 7, 3 and 1 days left; when the trial ends the company moves to Free
+ * - Renewal reminders at 7, 3 and 1 days before a paid period ends
+ * - A paid period that ends unpaid (or a failed payment) gives PAST_DUE with PAST_DUE_DAYS of normal use, then Free
+ * - Cancel at period end (or a scheduled change to Free) moves to Free when the period ends
+ * - Old EXPIRED / CANCELED companies move to Free on their next visit
  */
 export async function getActiveSubscription(companyId: string): Promise<SubWithPlan> {
   let sub = await prisma.workspaceSubscription.findUnique({ where: { companyId }, include: { plan: true } });
@@ -253,29 +425,18 @@ export async function getActiveSubscription(companyId: string): Promise<SubWithP
   }
 
   const now = getNow();
+  const trialDays = sub.plan.trialDays > 0 ? sub.plan.trialDays : 14;
 
   if (sub.status === 'TRIALING' && sub.trialEndsAt) {
     const msLeft = sub.trialEndsAt.getTime() - now.getTime();
     const daysLeft = Math.ceil(msLeft / 86400_000);
 
     if (msLeft <= 0) {
-      const graceEnds = new Date(sub.trialEndsAt.getTime() + GRACE_PERIOD_DAYS * 86400_000);
-      sub = await prisma.workspaceSubscription.update({
-        where: { id: sub.id },
-        data: { status: 'EXPIRED', gracePeriodEndsAt: graceEnds },
-        include: { plan: true },
-      });
       await prisma.workspaceModuleEntitlement.updateMany({
-        where: { companyId, source: 'TRIAL' },
-        data: { status: 'EXPIRED' },
+        where: { companyId, source: 'TRIAL', status: 'ACTIVE' },
+        data: { status: 'EXPIRED', expiresAt: sub.trialEndsAt },
       });
-      await prisma.subscriptionNotification.create({
-        data: {
-          companyId,
-          type: 'TRIAL_EXPIRED',
-          message: `Your 30-day Free Trial has expired. Historical business records remain read-only & exportable for ${GRACE_PERIOD_DAYS} days. Upgrade to resume operations.`,
-        },
-      });
+      sub = await moveToFreePlan(sub, { type: 'TRIAL_EXPIRED', message: `Your ${trialDays}-day free trial has ended. ${FREE_NOTE}` });
     } else if (daysLeft <= 1 && !sub.trialReminder1dSentAt) {
       sub = await prisma.workspaceSubscription.update({
         where: { id: sub.id },
@@ -286,7 +447,7 @@ export async function getActiveSubscription(companyId: string): Promise<SubWithP
         data: {
           companyId,
           type: 'TRIAL_1D',
-          message: 'Final day of your 30-day Free Trial! Complete your modular plan checkout today to keep all modules active.',
+          message: `Last day of your ${trialDays}-day free trial. Choose a plan today to keep Business features; otherwise you move to Free tomorrow.`,
         },
       });
     } else if (daysLeft <= 3 && !sub.trialReminder3dSentAt) {
@@ -299,7 +460,7 @@ export async function getActiveSubscription(companyId: string): Promise<SubWithP
         data: {
           companyId,
           type: 'TRIAL_3D',
-          message: `Only ${daysLeft} days left in your 30-day Free Trial. Select the modules you need to avoid interruption.`,
+          message: `${daysLeft} days left in your free trial. Choose a plan in Billing & Plan to keep accounting, payroll and the AI agent.`,
         },
       });
     } else if (daysLeft <= 7 && !sub.trialReminder7dSentAt) {
@@ -312,34 +473,61 @@ export async function getActiveSubscription(companyId: string): Promise<SubWithP
         data: {
           companyId,
           type: 'TRIAL_7D',
-          message: `${daysLeft} days remaining in your 30-day Free Trial. Build your modular subscription plan before expiration.`,
+          message: `${daysLeft} days left in your free trial. See the plans in Billing & Plan.`,
         },
       });
     }
-  } else if (sub.status === 'ACTIVE' && sub.currentPeriodEnd.getTime() <= now.getTime()) {
-    const nextStatus: SubscriptionStatus = sub.cancelAtPeriodEnd ? 'CANCELED' : 'EXPIRED';
-    sub = await prisma.workspaceSubscription.update({
-      where: { id: sub.id },
-      data: {
-        status: nextStatus,
-        gracePeriodEndsAt: new Date(now.getTime() + GRACE_PERIOD_DAYS * 86400_000),
-      },
-      include: { plan: true },
-    });
-    await prisma.workspaceModuleEntitlement.updateMany({
-      where: { companyId, status: { in: ['ACTIVE', 'SCHEDULED_REMOVAL'] } },
-      data: { status: 'EXPIRED' },
-    });
-    await prisma.subscriptionNotification.create({
-      data: {
-        companyId,
-        type: nextStatus === 'CANCELED' ? 'SUBSCRIPTION_CANCELED' : 'RENEWAL_EXPIRED',
-        message:
-          nextStatus === 'CANCELED'
-            ? 'Your subscription ended as scheduled. Historical data and exports remain accessible.'
-            : 'Your paid subscription period has expired awaiting renewal payment. Renew via KHQR to reactivate your modules.',
-      },
-    });
+  } else if (sub.status === 'ACTIVE' && sub.plan.code !== FREE_PLAN_CODE) {
+    const msLeft = sub.currentPeriodEnd.getTime() - now.getTime();
+    const pending = sub.pendingChange as { planCode?: string } | null;
+    if (msLeft <= 0) {
+      if (sub.cancelAtPeriodEnd || pending?.planCode === FREE_PLAN_CODE) {
+        sub = await moveToFreePlan(sub, { type: 'SUBSCRIPTION_CANCELED', message: `Your ${sub.plan.name} plan ended as planned. ${FREE_NOTE}` });
+      } else {
+        const graceEnds = new Date(Math.max(sub.currentPeriodEnd.getTime(), now.getTime() - PAST_DUE_DAYS * 86400_000) + PAST_DUE_DAYS * 86400_000);
+        if (graceEnds.getTime() <= now.getTime()) {
+          sub = await moveToFreePlan(sub, { type: 'RENEWAL_EXPIRED', message: `Your ${sub.plan.name} plan was not renewed. ${FREE_NOTE}` });
+        } else {
+          sub = await prisma.workspaceSubscription.update({
+            where: { id: sub.id },
+            data: { status: 'PAST_DUE', gracePeriodEndsAt: graceEnds },
+            include: { plan: true },
+          });
+          await prisma.subscriptionNotification.create({
+            data: {
+              companyId,
+              type: 'RENEWAL_DUE',
+              message: `Your ${sub.plan.name} plan is due for payment. Everything keeps working for ${PAST_DUE_DAYS} days; pay with KHQR in Billing & Plan to keep it. After that the company moves to Free.`,
+            },
+          });
+        }
+      }
+    } else if (!sub.cancelAtPeriodEnd && !sub.plan.isCustomPrice) {
+      const daysLeft = Math.ceil(msLeft / 86400_000);
+      const step = daysLeft <= 1 ? 1 : daysLeft <= 3 ? 3 : daysLeft <= 7 ? 7 : 0;
+      if (step) {
+        await remindOnce(
+          companyId,
+          `RENEWAL_${step}D`,
+          sub.currentPeriodStart,
+          step === 1
+            ? `Your ${sub.plan.name} plan renews tomorrow. Pay with KHQR in Billing & Plan to keep it running.`
+            : `Your ${sub.plan.name} plan renews in ${daysLeft} days. Pay with KHQR in Billing & Plan.`,
+        );
+      }
+    }
+  } else if (sub.status === 'PAST_DUE') {
+    if (!sub.gracePeriodEndsAt) {
+      sub = await prisma.workspaceSubscription.update({
+        where: { id: sub.id },
+        data: { gracePeriodEndsAt: new Date(now.getTime() + PAST_DUE_DAYS * 86400_000) },
+        include: { plan: true },
+      });
+    } else if (sub.gracePeriodEndsAt.getTime() <= now.getTime()) {
+      sub = await moveToFreePlan(sub, { type: 'RENEWAL_EXPIRED', message: `Payment for your ${sub.plan.name} plan was not received. ${FREE_NOTE}` });
+    }
+  } else if (sub.status === 'EXPIRED' || sub.status === 'CANCELED') {
+    sub = await moveToFreePlan(sub, { type: 'MOVED_TO_FREE', message: FREE_NOTE });
   }
 
   return sub;
@@ -358,30 +546,51 @@ export async function assertWriteAllowed(companyId: string): Promise<{ sub: SubW
   if (sub.status === 'EXPIRED' || sub.status === 'CANCELED') {
     throw new HttpError(402, `Subscription is ${sub.status.toLowerCase()}. Existing dashboards are read-only and exports remain available. Upgrade your plan to continue.`);
   }
-  if (sub.status === 'PAST_DUE') {
-    throw new HttpError(402, 'Subscription payment is past due. Please retry your open invoice to resume operations.');
-  }
   return { sub, entitlements: resolveEntitlements(sub.plan, sub.customEntitlements) };
 }
 
-/** Verify boolean feature entitlement. */
-export async function assertFeatureAllowed(
-  companyId: string,
-  feature:
-    | 'scheduledRefreshes'
-    | 'apiConnections'
-    | 'customDashboardEditing'
-    | 'advancedRbac'
-    | 'formApprovalWorkflows'
-    | 'aiFormGeneration'
-    | 'formDashboardAutomation'
-    | 'publicFormAccess',
-): Promise<PlanEntitlements> {
+export type BooleanFeature = {
+  [K in keyof PlanEntitlements]: PlanEntitlements[K] extends boolean ? K : never;
+}[keyof PlanEntitlements];
+
+const FEATURE_LABEL: Partial<Record<BooleanFeature, { en: string; km: string; plural?: boolean }>> = {
+  posAdvanced: { en: 'Offline selling, the customer screen and split payments', km: 'ការលក់ពេលគ្មានអ៊ីនធឺណិត អេក្រង់អតិថិជន និងការបង់ច្រើនវិធី', plural: true },
+  tableOrdering: { en: 'Table ordering', km: 'ការកុម្ម៉ង់តាមតុ' },
+  stockTransfers: { en: 'Stock transfers between warehouses', km: 'ការផ្ទេរស្តុករវាងឃ្លាំង', plural: true },
+  aiSalesAgent: { en: 'The AI sales agent', km: 'ភ្នាក់ងារលក់ AI' },
+  aiAgentAuto: { en: 'AI answering customers on its own (Auto mode)', km: 'AI ឆ្លើយអតិថិជនដោយខ្លួនឯង (ស្វ័យប្រវត្តិ)' },
+  voiceInbox: { en: 'Voice messages in the inbox', km: 'សារសំឡេងក្នុងប្រអប់សារ', plural: true },
+  scheduledReports: { en: 'Scheduled report emails', km: 'ការផ្ញើរបាយការណ៍តាមកាលវិភាគ', plural: true },
+  customReports: { en: 'Custom reports', km: 'របាយការណ៍ផ្ទាល់ខ្លួន', plural: true },
+  apiConnections: { en: 'API and webhooks', km: 'API និង webhook', plural: true },
+  advancedRbac: { en: 'Advanced permissions', km: 'សិទ្ធិកម្រិតខ្ពស់', plural: true },
+  socialPublishingEnabled: { en: 'Social channels', km: 'បណ្ដាញសង្គម', plural: true },
+};
+
+/** A 402 that the web app shows with an "Upgrade" button. */
+export function upgradeRequired(en: string, km: string, extra: Record<string, unknown> = {}): HttpError {
+  return new HttpError(402, `${en} ${km}`, { upgrade: true, messageEn: en, messageKm: km, ...extra });
+}
+
+/** Throws an upgrade error when the plan does not include a feature. Works for every plan status except suspended / read-only. */
+export async function assertFeatureAllowed(companyId: string, feature: BooleanFeature): Promise<PlanEntitlements> {
   const { entitlements } = await assertWriteAllowed(companyId);
   if (!entitlements[feature]) {
-    throw new HttpError(403, `Feature "${feature}" is not included in your current plan. Upgrade to SME Growth or Enterprise.`);
+    const label = FEATURE_LABEL[feature] ?? { en: `This feature (${feature})`, km: 'មុខងារនេះ' };
+    const plan = FEATURE_MIN_PLAN[feature] ?? { en: 'a higher', km: 'ខ្ពស់ជាង' };
+    throw upgradeRequired(
+      `${label.en} ${label.plural ? 'are' : 'is'} on the ${plan.en} plan and up. Upgrade in Billing & Plan.`,
+      `${label.km} មានក្នុងគម្រោង ${plan.km} ឡើងទៅ។ សូមដំឡើងគម្រោងនៅ វិក្កយបត្រ និងគម្រោង។`,
+      { feature, requiredPlan: plan.en },
+    );
   }
   return entitlements;
+}
+
+/** Plan limits for a company without the write check (for reading limits in a handler that already checked). */
+export async function getPlanEntitlements(companyId: string): Promise<{ sub: SubWithPlan; entitlements: PlanEntitlements }> {
+  const sub = await getActiveSubscription(companyId);
+  return { sub, entitlements: resolveEntitlements(sub.plan, sub.customEntitlements) };
 }
 
 /** Verify export format entitlement (always allowed even during EXPIRED grace period so users can export their data). */
@@ -394,7 +603,7 @@ export async function assertExportFormatAllowed(companyId: string, format: strin
   if (format === 'csv' && (sub.status === 'EXPIRED' || sub.status === 'CANCELED')) return;
   const entitlements = resolveEntitlements(sub.plan, sub.customEntitlements);
   if (!entitlements.exportFormats.includes(format.toLowerCase())) {
-    throw new HttpError(403, `Export format "${format}" requires SME Growth or Enterprise.`);
+    throw new HttpError(403, `Export format "${format}" is not included in your current plan. Upgrade in Billing & Plan.`);
   }
 }
 
@@ -402,7 +611,7 @@ export type QuotaMetric = 'uploads' | 'ai' | 'etl' | 'form_submissions' | 'docum
 
 const COLUMN_MAP: Record<QuotaMetric, { col: string; entKey: keyof PlanEntitlements; label: string }> = {
   uploads: { col: 'uploads_count', entKey: 'maxUploadsPerMonth', label: 'monthly uploads' },
-  ai: { col: 'ai_requests_count', entKey: 'maxAiRequestsPerMonth', label: 'monthly AI requests' },
+  ai: { col: 'ai_requests_count', entKey: 'maxAiRequestsPerMonth', label: 'AI replies' },
   etl: { col: 'etl_runs_count', entKey: 'maxEtlRunsPerMonth', label: 'monthly ETL runs' },
   form_submissions: { col: 'form_submissions_count', entKey: 'maxFormSubmissionsPerMonth', label: 'monthly form submissions' },
   documents: { col: 'documents_count', entKey: 'maxDocumentsPerMonth', label: 'monthly generated documents' },
@@ -445,7 +654,11 @@ export async function reserveQuota(companyId: string, metric: QuotaMetric, amoun
   );
 
   if (rows.length === 0) {
-    throw new HttpError(402, `Quota exceeded for ${spec.label} (limit: ${limit}). Upgrade your subscription plan to continue.`);
+    throw upgradeRequired(
+      `You have used this month's ${spec.label.replace(/^monthly /, '')} (limit ${limit}). Upgrade your plan in Billing & Plan to continue.`,
+      `បានប្រើអស់ចំនួនកំណត់ប្រចាំខែ (${limit})។ សូមដំឡើងគម្រោងនៅ វិក្កយបត្រ និងគម្រោង។`,
+      { limitKind: metric, limit },
+    );
   }
   return { used: Number(rows[0].used), limit };
 }
@@ -724,8 +937,8 @@ export async function processVerifiedWebhook(providerName: string, rawBody: stri
   const now = getNow();
   if (verified.eventType === 'payment.succeeded' || verified.eventType === 'invoice.paid') {
     const targetPlan = invoice.planCode ? await prisma.subscriptionPlan.findUnique({ where: { code: invoice.planCode } }) : null;
-    const periodDays = invoice.billingCycle === 'ANNUAL' ? 365 : 30;
-    const periodEnd = new Date(now.getTime() + periodDays * 86400_000);
+    const period = await paidPeriodFor(invoice.subscriptionId, targetPlan?.id ?? null, invoice.billingCycle, now);
+    const periodEnd = period.end;
     const selectedModules = Array.isArray(invoice.selectedModules) ? (invoice.selectedModules as string[]) : null;
 
     await prisma.$transaction(async (tx) => {
@@ -737,9 +950,10 @@ export async function processVerifiedWebhook(providerName: string, rawBody: stri
         where: { id: invoice.subscriptionId },
         data: {
           ...(targetPlan ? { planId: targetPlan.id } : {}),
+          ...(period.planChanged ? { customEntitlements: Prisma.DbNull } : {}),
           status: 'ACTIVE',
           billingCycle: invoice.billingCycle,
-          currentPeriodStart: now,
+          currentPeriodStart: period.start,
           currentPeriodEnd: periodEnd,
           gracePeriodEndsAt: null,
           cancelAtPeriodEnd: false,

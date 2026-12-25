@@ -288,6 +288,8 @@ export async function ensureFeatureCatalogSeeded() {
       });
     }
   }
+  const { syncAutoBooksPlanCatalog } = await import('./planCatalog');
+  await syncAutoBooksPlanCatalog();
   catalogSeeded = true;
 }
 
@@ -681,12 +683,13 @@ export function resolveMemberStockPermission(
 
 export async function resolveWorkspaceEntitlements(companyId: string, userId?: string | null, isGlobalAdmin = false) {
   await ensureFeatureCatalogSeeded();
-  const { getActiveSubscription, resolveEntitlements, isReadOnlyStatus, currentPeriodKey, GRACE_PERIOD_DAYS } = await import('./subscriptions');
+  const { getActiveSubscription, resolveEntitlements, isReadOnlyStatus, currentPeriodKey, RETENTION_DAYS } = await import('./subscriptions');
 
   const sub = await getActiveSubscription(companyId);
   const now = getNow();
   const baseQuotas = resolveEntitlements(sub.plan, sub.customEntitlements);
-  const readOnly = isReadOnlyStatus(sub.status) || sub.status === 'PAST_DUE';
+  // PAST_DUE keeps normal use for a few days (then the company moves to Free), so it is not read-only.
+  const readOnly = isReadOnlyStatus(sub.status);
   const periodKey = currentPeriodKey(now);
 
   const [catalog, storedModules, memberRow, counter, storageAgg, dashboardsCount, activeMembersCount, employeeSeatsCount, pendingInvitesCount] = await Promise.all([
@@ -741,7 +744,18 @@ export async function resolveWorkspaceEntitlements(companyId: string, userId?: s
         source = 'TRIAL';
       } else {
         entitled = false;
-        reason = 'Module is not included in the 30-day trial.';
+        reason = 'Module is not included in the free trial.';
+      }
+    } else if (sub.status === 'PAST_DUE') {
+      // Renewal is due: what the company had keeps working until it pays or moves to Free.
+      if (stored && (stored.status === 'ACTIVE' || stored.status === 'SCHEDULED_REMOVAL')) {
+        entitled = true;
+        source = (stored.source as 'PLAN' | 'ADDON' | 'ADMIN_GRANT') || 'PLAN';
+      } else if (planIncludes && (!stored || stored.status !== 'EXPIRED')) {
+        entitled = true;
+        source = 'PLAN';
+      } else {
+        reason = `Module "${mod.name}" is not included in your ${sub.plan.name} plan. Add it in Billing & Plan.`;
       }
     } else if (sub.status === 'ACTIVE') {
       if (stored && stored.status === 'ACTIVE' && (!stored.expiresAt || stored.expiresAt.getTime() > now.getTime())) {
@@ -759,7 +773,7 @@ export async function resolveWorkspaceEntitlements(companyId: string, userId?: s
         reason = `Module "${mod.name}" is not included in your ${sub.plan.name} plan. Add it in Billing & Plan.`;
       }
     } else {
-      // EXPIRED | CANCELED | PAST_DUE -> read-only historical preservation
+      // EXPIRED | CANCELED -> read-only historical preservation
       entitled = false;
       source = 'LOCKED';
       reason = `Subscription is ${sub.status.toLowerCase()}. Historical data remains read-only; upgrade to resume operations.`;
@@ -776,11 +790,10 @@ export async function resolveWorkspaceEntitlements(companyId: string, userId?: s
     else if (entitled && !readOnly) readAllowed = true;
     else {
       const hadModule = Boolean(stored) || planIncludes;
-      if (sub.status === 'PAST_DUE') readAllowed = hadModule;
-      else if (readOnly) readAllowed = hadModule && (!sub.gracePeriodEndsAt || sub.gracePeriodEndsAt.getTime() > now.getTime());
+      if (readOnly) readAllowed = hadModule && (!sub.gracePeriodEndsAt || sub.gracePeriodEndsAt.getTime() > now.getTime());
       else if (stored) {
         const lostAt = stored.expiresAt && stored.expiresAt.getTime() <= now.getTime() ? stored.expiresAt : stored.updatedAt;
-        readAllowed = lostAt.getTime() + GRACE_PERIOD_DAYS * 86400_000 > now.getTime();
+        readAllowed = lostAt.getTime() + RETENTION_DAYS * 86400_000 > now.getTime();
       }
     }
     if (!readAllowed && !reason) reason = `Module "${mod.name}" is not included in your ${sub.plan.name} plan. Add it in Billing & Plan.`;
@@ -821,6 +834,7 @@ export async function resolveWorkspaceEntitlements(companyId: string, userId?: s
       status: sub.status,
       planCode: sub.plan.code,
       planName: sub.plan.name,
+      planNameKm: sub.plan.nameKm,
       billingCycle: sub.billingCycle,
       readOnly,
       trialStartsAt: sub.trialStartsAt,
@@ -902,9 +916,6 @@ export async function assertModuleEntitlement(companyId: string, moduleCode: Fea
         402,
         `Your subscription is ${sub.status.toLowerCase()}. Historical data remains read-only and exportable. Upgrade your plan to resume ${mod?.name ?? moduleCode}.`,
       );
-    }
-    if (sub.status === 'PAST_DUE') {
-      throw new HttpError(402, 'Your subscription payment is past due. Complete invoice payment to resume operations.');
     }
     if (!mod || !mod.enabled) {
       throw new HttpError(403, mod?.reason ?? `Feature module "${moduleCode}" is not active on your current subscription. Upgrade in Billing & Plan.`);

@@ -128,7 +128,7 @@ export default function AdminSubscriptionsPage() {
   const [confirmAction, setConfirmAction] = useState<ConfirmAction | null>(null);
   const [extendDays, setExtendDays] = useState('14');
   const [suspendReason, setSuspendReason] = useState('Policy / billing review');
-  const [targetPlanCode, setTargetPlanCode] = useState('sme_growth');
+  const [targetPlanCode, setTargetPlanCode] = useState('ab_business');
   const [targetCycle, setTargetCycle] = useState<'MONTHLY' | 'ANNUAL'>('MONTHLY');
 
   const [planModalOpen, setPlanModalOpen] = useState(false);
@@ -336,7 +336,7 @@ export default function AdminSubscriptionsPage() {
   const openFromDrawer = (kind: ConfirmAction['kind'], detail: WorkspaceDetailResp) => {
     const name = detail.company.displayName || detail.company.name;
     if (kind === 'changePlan') {
-      setTargetPlanCode(detail.subscription.plan.code === 'free_trial' ? 'sme_growth' : detail.subscription.plan.code);
+      setTargetPlanCode(detail.subscription.plan.code === 'free_trial' ? 'ab_business' : detail.subscription.plan.code);
       setTargetCycle(detail.subscription.billingCycle);
       setConfirmAction({ kind: 'changePlan', companyId: detail.company.id, companyName: name, currentPlanCode: detail.subscription.plan.code, currentCycle: detail.subscription.billingCycle });
     } else {
@@ -561,7 +561,7 @@ export default function AdminSubscriptionsPage() {
                                   type="button"
                                   title="Change plan"
                                   onClick={() => {
-                                    setTargetPlanCode(s.planCode === 'free_trial' ? 'sme_growth' : s.planCode);
+                                    setTargetPlanCode(s.planCode === 'free_trial' ? 'ab_business' : s.planCode);
                                     setTargetCycle(s.billingCycle);
                                     setConfirmAction({ kind: 'changePlan', companyId: s.companyId, companyName: s.companyName, currentPlanCode: s.planCode, currentCycle: s.billingCycle });
                                   }}

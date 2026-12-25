@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { EmptyState, Icon, Modal, Skeleton } from '@/components/ui';
 import { api, errorMessage } from '@/lib/api';
@@ -9,6 +9,8 @@ import { toast, useActiveCompany } from '@/stores';
 
 type MovementType = 'RECEIPT' | 'RETURN' | 'SUPPLIER_RETURN' | 'DAMAGED' | 'ADJUSTMENT' | 'TRANSFER';
 type SubTab = 'levels' | 'reorder' | 'stocktake' | 'ledger';
+type StatusFilter = 'ALL' | 'OUT_OF_STOCK' | 'LOW_STOCK' | 'HEALTHY' | 'UNTRACKED' | 'NO_COST';
+type SortKey = 'name' | 'qty_asc' | 'qty_desc' | 'value_desc' | 'cover_asc' | 'sold_desc';
 
 interface WarehouseSummary {
   name: string;
@@ -22,6 +24,11 @@ interface InventoryProductRow {
   sku: string;
   barcode: string | null;
   name: string;
+  nameKm: string | null;
+  shortCode: string | null;
+  unit: string;
+  supplierName: string | null;
+  categoryId: string | null;
   category: string;
   warehouse: string;
   warehouseBalances: { warehouse: string; qty: number }[];
@@ -82,22 +89,28 @@ interface MovementRow {
   product: { id: string; sku: string; name: string; stockQty: number; reservedQty: number };
 }
 
-const MOVEMENT_META: Record<string, { label: string; icon: string; cls: string }> = {
-  OPENING: { label: 'Opening', icon: 'flag', cls: 'bg-slate-100 text-slate-700' },
-  RECEIPT: { label: 'Purchase Receipt', icon: 'add_box', cls: 'bg-emerald-50 text-emerald-700' },
-  SALE_ISSUE: { label: 'Sale Issue', icon: 'shopping_bag', cls: 'bg-indigo-50 text-indigo-700' },
-  RETURN: { label: 'Customer Return', icon: 'assignment_return', cls: 'bg-sky-50 text-sky-700' },
-  SUPPLIER_RETURN: { label: 'Supplier Return', icon: 'local_shipping', cls: 'bg-amber-50 text-amber-800' },
-  DAMAGED: { label: 'Damaged / Loss', icon: 'broken_image', cls: 'bg-rose-50 text-rose-700' },
-  ADJUSTMENT: { label: 'Adjustment', icon: 'tune', cls: 'bg-violet-50 text-violet-700' },
-  TRANSFER: { label: 'Transfer', icon: 'swap_horiz', cls: 'bg-teal-50 text-teal-700' },
+interface PoGroup {
+  key: string;
+  vendorName: string;
+  lines: { productId: string; sku: string; name: string; unit: string; qty: string; unitCost: string }[];
+}
+
+const MOVEMENT_META: Record<string, { en: string; km: string; icon: string; cls: string }> = {
+  OPENING: { en: 'Opening', km: 'ស្តុកដើម', icon: 'flag', cls: 'bg-slate-100 text-slate-700' },
+  RECEIPT: { en: 'Received', km: 'ទទួលចូល', icon: 'add_box', cls: 'bg-emerald-50 text-emerald-700' },
+  SALE_ISSUE: { en: 'Sold', km: 'លក់ចេញ', icon: 'shopping_bag', cls: 'bg-indigo-50 text-indigo-700' },
+  RETURN: { en: 'Customer return', km: 'អតិថិជនប្រគល់វិញ', icon: 'assignment_return', cls: 'bg-sky-50 text-sky-700' },
+  SUPPLIER_RETURN: { en: 'Returned to supplier', km: 'ប្រគល់ទៅអ្នកផ្គត់ផ្គង់', icon: 'local_shipping', cls: 'bg-amber-50 text-amber-800' },
+  DAMAGED: { en: 'Damaged / lost', km: 'ខូច / បាត់', icon: 'broken_image', cls: 'bg-rose-50 text-rose-700' },
+  ADJUSTMENT: { en: 'Adjustment', km: 'កែតម្រូវ', icon: 'tune', cls: 'bg-violet-50 text-violet-700' },
+  TRANSFER: { en: 'Transfer', km: 'ផ្ទេរ', icon: 'swap_horiz', cls: 'bg-teal-50 text-teal-700' },
 };
 
-const STATUS_BADGE: Record<InventoryProductRow['stockStatus'], { label: string; cls: string }> = {
-  OUT_OF_STOCK: { label: 'Out of Stock', cls: 'bg-rose-100 text-rose-700 ring-1 ring-rose-200' },
-  LOW_STOCK: { label: 'Low Stock', cls: 'bg-amber-100 text-amber-800 ring-1 ring-amber-200' },
-  HEALTHY: { label: 'Healthy', cls: 'bg-emerald-100 text-emerald-700 ring-1 ring-emerald-200' },
-  UNTRACKED: { label: 'Untracked', cls: 'bg-slate-100 text-slate-600 ring-1 ring-slate-200' },
+const STATUS_BADGE: Record<InventoryProductRow['stockStatus'], { en: string; km: string; cls: string }> = {
+  OUT_OF_STOCK: { en: 'Out of stock', km: 'អស់ស្តុក', cls: 'bg-rose-100 text-rose-700 ring-1 ring-rose-200' },
+  LOW_STOCK: { en: 'Low stock', km: 'ស្តុកទាប', cls: 'bg-amber-100 text-amber-800 ring-1 ring-amber-200' },
+  HEALTHY: { en: 'Healthy', km: 'ល្អ', cls: 'bg-emerald-100 text-emerald-700 ring-1 ring-emerald-200' },
+  UNTRACKED: { en: 'Not tracked', km: 'មិនតាមដាន', cls: 'bg-slate-100 text-slate-600 ring-1 ring-slate-200' },
 };
 
 const btnPrimary =
@@ -106,33 +119,62 @@ const btnSecondary =
   'inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-white px-3.5 text-xs font-bold text-slate-700 ring-1 ring-slate-200 transition hover:bg-slate-50 active:scale-[0.98] disabled:opacity-50';
 const fieldCls =
   'h-9 w-full rounded-xl border border-slate-200 bg-white px-3 text-xs text-slate-800 focus:border-primary/60 focus:outline-none focus:ring-2 focus:ring-primary/15';
+const selectCls = 'h-10 rounded-xl border border-slate-200 bg-white px-3 text-[13px] font-semibold text-slate-700 focus:border-primary/60 focus:outline-none';
+
+const NO_SUPPLIER = '__none__';
+
+function downloadCsv(name: string, header: string[], rows: unknown[][]) {
+  const esc = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const blob = new Blob(['\uFEFF' + [header.map(esc).join(','), ...rows.map((r) => r.map(esc).join(','))].join('\n')], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
 
 export function StockManagementPanel() {
-  const { t } = useI18n();
+  const { t, km } = useI18n();
   const activeCompany = useActiveCompany();
   const qc = useQueryClient();
   const navigate = useNavigate();
 
-  const [subTab, setSubTab] = useState<SubTab>('levels');
-  const [selectedWarehouse, setSelectedWarehouse] = useState<string>('');
-  const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState<'ALL' | 'OUT_OF_STOCK' | 'LOW_STOCK' | 'HEALTHY'>('ALL');
+  // Filters live in the address bar, so a refresh or a shared link keeps them.
+  const [params, setParams] = useSearchParams();
+  const setParam = (patch: Record<string, string>) => {
+    const next = new URLSearchParams(params);
+    for (const [k, v] of Object.entries(patch)) {
+      if (v) next.set(k, v);
+      else next.delete(k);
+    }
+    setParams(next, { replace: true });
+  };
+  const subTab = (['levels', 'reorder', 'stocktake', 'ledger'].includes(params.get('view') ?? '') ? params.get('view') : 'levels') as SubTab;
+  const setSubTab = (v: SubTab) => setParam({ view: v === 'levels' ? '' : v });
+  const selectedWarehouse = params.get('wh') ?? '';
+  const setSelectedWarehouse = (v: string) => setParam({ wh: v });
+  const search = params.get('q') ?? '';
+  const catFilter = params.get('cat') ?? '';
+  const supFilter = params.get('sup') ?? '';
+  const statusFilter = (params.get('st') as StatusFilter) || 'ALL';
+  const sortKey = (params.get('sort') as SortKey) || 'name';
 
-  // Movement Ledger filters
+  // Movement history filters
   const [ledgerType, setLedgerType] = useState('');
   const [ledgerSearch, setLedgerSearch] = useState('');
+  const [ledgerFrom, setLedgerFrom] = useState('');
+  const [ledgerTo, setLedgerTo] = useState('');
 
-  // Movement Modal state
+  // Movement modal
   const [moveOpen, setMoveOpen] = useState(false);
   const [mvProductId, setMvProductId] = useState('');
   const [mvType, setMvType] = useState<MovementType>('RECEIPT');
   const [mvQty, setMvQty] = useState('10');
   const [mvUnitCost, setMvUnitCost] = useState('');
   const [mvWarehouse, setMvWarehouse] = useState('Main Warehouse');
-  const [mvTargetWh, setMvTargetWh] = useState('');
   const [mvReason, setMvReason] = useState('');
 
-  // Stock Policy Modal state
+  // Stock rules modal
   const [policyProduct, setPolicyProduct] = useState<InventoryProductRow | null>(null);
   const [polReorder, setPolReorder] = useState('5');
   const [polLow, setPolLow] = useState('5');
@@ -140,25 +182,45 @@ export function StockManagementPanel() {
   const [polCost, setPolCost] = useState('');
   const [polNeg, setPolNeg] = useState(false);
 
-  // Stocktake state
-  const [stWarehouse, setStWarehouse] = useState('Main Warehouse');
+  // Stock count
+  const [stWarehouse, setStWarehouse] = useState('');
   const [stNotes, setStNotes] = useState('');
   const [stCounts, setStCounts] = useState<Record<string, string>>({});
+  const [stSearch, setStSearch] = useState('');
+  const [stCat, setStCat] = useState('');
+  const [stOnlyDiff, setStOnlyDiff] = useState(false);
+
+  // Reorder → purchase orders
+  const [reorderPick, setReorderPick] = useState<Record<string, boolean>>({});
+  const [poGroups, setPoGroups] = useState<PoGroup[] | null>(null);
 
   const dashQ = useQuery({
     queryKey: ['commerce', 'inventory-dashboard', activeCompany?.id],
     queryFn: () => api<InventoryDashboardResponse>('/commerce/inventory/dashboard'),
   });
 
+  const whListQ = useQuery({
+    queryKey: ['stock', 'warehouses', activeCompany?.id],
+    queryFn: () => api<{ items: { id: string; name: string; type: string; isActive: boolean }[] }>('/commerce/warehouses'),
+  });
+
+  const vendorsQ = useQuery({
+    queryKey: ['procurement', 'vendors', activeCompany?.id, 'stock-reorder'],
+    queryFn: () => api<{ items: { id: string; companyName: string }[] }>('/procurement/vendors'),
+    enabled: Boolean(poGroups),
+  });
+
   const movementsQ = useQuery({
-    queryKey: ['commerce', 'inventory', activeCompany?.id, ledgerType, selectedWarehouse, ledgerSearch],
+    queryKey: ['commerce', 'inventory', activeCompany?.id, ledgerType, selectedWarehouse, ledgerSearch, ledgerFrom, ledgerTo],
     queryFn: () =>
       api<{ items: MovementRow[] }>('/commerce/inventory/movements', {
         query: {
           movementType: ledgerType || undefined,
           warehouse: selectedWarehouse || undefined,
           q: ledgerSearch.trim() || undefined,
-          limit: 200,
+          from: ledgerFrom || undefined,
+          to: ledgerTo || undefined,
+          limit: 500,
         },
       }),
     enabled: subTab === 'ledger',
@@ -169,6 +231,7 @@ export function StockManagementPanel() {
     void qc.invalidateQueries({ queryKey: ['commerce', 'inventory'] });
     void qc.invalidateQueries({ queryKey: ['commerce', 'products'] });
     void qc.invalidateQueries({ queryKey: ['commerce', 'analytics'] });
+    void qc.invalidateQueries({ queryKey: ['stock'] });
   };
 
   const moveMut = useMutation({
@@ -181,13 +244,13 @@ export function StockManagementPanel() {
           quantityDelta: Number(mvQty),
           unitCost: mvUnitCost !== '' ? Number(mvUnitCost) : null,
           warehouse: mvWarehouse.trim() || 'Main Warehouse',
-          targetWarehouse: mvType === 'TRANSFER' ? mvTargetWh.trim() || null : null,
+          targetWarehouse: null,
           reason: mvReason.trim() || undefined,
           notes: mvReason.trim() || undefined,
         },
       }),
     onSuccess: () => {
-      toast.success('Stock balance, WAC unit cost & GL valuation updated');
+      toast.success(t('Stock, average cost and the books are updated', 'ស្តុក ថ្លៃដើមមធ្យម និងបញ្ជីគណនេយ្យ បានធ្វើបច្ចុប្បន្នភាព'));
       setMoveOpen(false);
       setMvReason('');
       invalidateAll();
@@ -208,7 +271,7 @@ export function StockManagementPanel() {
         },
       }),
     onSuccess: () => {
-      toast.success('Stock policy updated');
+      toast.success(t('Stock rules saved', 'បានរក្សាទុកច្បាប់ស្តុក'));
       setPolicyProduct(null);
       invalidateAll();
     },
@@ -219,10 +282,14 @@ export function StockManagementPanel() {
     mutationFn: (items: { productId: string; countedQty: number }[]) =>
       api<{ batchRef: string; adjustedCount: number }>('/commerce/inventory/stocktake', {
         method: 'POST',
-        body: { warehouse: stWarehouse.trim() || 'Main Warehouse', notes: stNotes.trim() || undefined, items },
+        body: { warehouse: countWarehouse, notes: stNotes.trim() || undefined, items },
       }),
     onSuccess: (r) => {
-      toast.success(r.adjustedCount > 0 ? `Stocktake ${r.batchRef} posted (${r.adjustedCount} SKU(s) adjusted)` : 'No variances found — stock matches physical count!');
+      toast.success(
+        r.adjustedCount > 0
+          ? t(`Count ${r.batchRef} posted — ${r.adjustedCount} product(s) corrected`, `បានកត់ត្រាការរាប់ ${r.batchRef} — កែ ${r.adjustedCount} ផលិតផល`)
+          : t('No differences — stock matches the count', 'គ្មានខុសគ្នា — ស្តុកត្រូវនឹងការរាប់'),
+      );
       setStCounts({});
       setStNotes('');
       invalidateAll();
@@ -230,14 +297,128 @@ export function StockManagementPanel() {
     onError: (e) => toast.error(errorMessage(e)),
   });
 
+  const poMut = useMutation({
+    mutationFn: async (groups: PoGroup[]) => {
+      const vendors = vendorsQ.data?.items ?? [];
+      const made: string[] = [];
+      for (const g of groups) {
+        const lines = g.lines.filter((l) => Number(l.qty) >= 1);
+        if (!lines.length) continue;
+        const v = vendors.find((x) => x.companyName.trim().toLowerCase() === g.vendorName.trim().toLowerCase());
+        const r = await api<{ purchaseOrder: { poNumber: string } }>('/procurement/purchase-orders', {
+          method: 'POST',
+          body: {
+            vendorId: v?.id ?? null,
+            vendorName: g.vendorName.trim(),
+            purchaseType: 'INVENTORY',
+            notes: 'Made from the stock reorder list',
+            items: lines.map((l) => ({ productId: l.productId, sku: l.sku, description: l.name, unit: l.unit || undefined, orderedQty: Math.floor(Number(l.qty)), unitPrice: Math.max(0, Number(l.unitCost) || 0) })),
+          },
+        });
+        made.push(r.purchaseOrder.poNumber);
+      }
+      return made;
+    },
+    onSuccess: (made) => {
+      toast.success(t(`Purchase order(s) made: ${made.join(', ')}`, `បានបង្កើតបញ្ជាទិញ៖ ${made.join(', ')}`));
+      setPoGroups(null);
+      setReorderPick({});
+      void qc.invalidateQueries({ queryKey: ['procurement'] });
+    },
+    onError: (e) => toast.error(errorMessage(e)),
+  });
+
+  const products = useMemo(() => dashQ.data?.products ?? [], [dashQ.data]);
+  const warehouses = dashQ.data?.warehouses ?? [];
+  // Warehouse names: the ones set up in Warehouses & Policies, plus any older names still holding stock.
+  const warehouseNames = useMemo(() => {
+    const set = new Set<string>();
+    for (const w of whListQ.data?.items ?? []) if (w.isActive && w.type !== 'TRANSIT') set.add(w.name);
+    for (const w of warehouses) set.add(w.name);
+    if (!set.size) set.add('Main Warehouse');
+    return [...set];
+  }, [whListQ.data, warehouses]);
+  const countWarehouse = stWarehouse || warehouseNames[0] || 'Main Warehouse';
+
+  const categories = useMemo(() => [...new Set(products.map((p) => p.category))].sort((a, b) => a.localeCompare(b)), [products]);
+  const suppliers = useMemo(() => [...new Set(products.map((p) => p.supplierName?.trim()).filter(Boolean) as string[])].sort((a, b) => a.localeCompare(b)), [products]);
+  const pname = (p: { name: string; nameKm?: string | null }) => (km && p.nameKm ? p.nameKm : p.name);
+  const whQty = (p: InventoryProductRow, wh: string) => p.warehouseBalances.find((w) => w.warehouse === wh)?.qty ?? 0;
+
+  const matchesText = (p: InventoryProductRow, raw: string) => {
+    const q = raw.trim().toLowerCase();
+    if (!q) return true;
+    return [p.name, p.nameKm, p.sku, p.barcode, p.shortCode, p.category, p.supplierName].some((v) => (v ?? '').toLowerCase().includes(q));
+  };
+
+  // Everything except the status filter, so each status chip can show its own count.
+  const baseFiltered = useMemo(
+    () =>
+      products.filter((p) => {
+        if (selectedWarehouse && !p.warehouseBalances.some((w) => w.warehouse === selectedWarehouse && w.qty !== 0) && p.warehouse !== selectedWarehouse) return false;
+        if (catFilter && p.category !== catFilter) return false;
+        if (supFilter === NO_SUPPLIER ? !!p.supplierName?.trim() : supFilter && p.supplierName?.trim() !== supFilter) return false;
+        return matchesText(p, search);
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [products, selectedWarehouse, catFilter, supFilter, search],
+  );
+  const statusOf = (p: InventoryProductRow, s: StatusFilter) => (s === 'ALL' ? true : s === 'NO_COST' ? p.trackInventory && (p.unitCost === null || p.unitCost <= 0) : p.stockStatus === s);
+  const statusCounts = useMemo(() => {
+    const c: Record<StatusFilter, number> = { ALL: 0, OUT_OF_STOCK: 0, LOW_STOCK: 0, HEALTHY: 0, UNTRACKED: 0, NO_COST: 0 };
+    for (const p of baseFiltered) for (const k of Object.keys(c) as StatusFilter[]) if (statusOf(p, k)) c[k] += 1;
+    return c;
+  }, [baseFiltered]);
+
+  const filteredProducts = useMemo(() => {
+    const qty = (p: InventoryProductRow) => (selectedWarehouse ? whQty(p, selectedWarehouse) : p.onHand);
+    const list = baseFiltered.filter((p) => statusOf(p, statusFilter));
+    const by: Record<SortKey, (a: InventoryProductRow, b: InventoryProductRow) => number> = {
+      name: (a, b) => a.name.localeCompare(b.name),
+      qty_asc: (a, b) => qty(a) - qty(b),
+      qty_desc: (a, b) => qty(b) - qty(a),
+      value_desc: (a, b) => b.stockValue - a.stockValue,
+      cover_asc: (a, b) => (a.daysOfCover ?? 1e9) - (b.daysOfCover ?? 1e9),
+      sold_desc: (a, b) => b.sold30d - a.sold30d,
+    };
+    return [...list].sort(by[sortKey] ?? by.name);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [baseFiltered, statusFilter, sortKey, selectedWarehouse]);
+
+  const anyFilter = Boolean(search || catFilter || supFilter || selectedWarehouse || statusFilter !== 'ALL' || sortKey !== 'name');
+  const clearFilters = () => setParam({ q: '', cat: '', sup: '', wh: '', st: '', sort: '' });
+
+  // Stock count compares with what THIS warehouse holds (the server posts the difference to that warehouse).
+  const stocktakeRows = useMemo(() => {
+    const tracked = products.filter((p) => p.trackInventory);
+    return tracked.map((p) => {
+      const system = whQty(p, countWarehouse);
+      const raw = stCounts[p.id] ?? '';
+      const counted = raw === '' ? null : Math.max(0, Math.floor(Number(raw)));
+      const delta = counted === null || !Number.isFinite(counted) ? 0 : counted - system;
+      return { p, system, raw, counted, delta, value: Math.round(delta * (p.unitCost ?? 0) * 100) / 100 };
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [products, stCounts, countWarehouse]);
+  const stocktakePreview = useMemo(() => {
+    const changed = stocktakeRows.filter((r) => r.delta !== 0);
+    return {
+      changedCount: changed.length,
+      countedCount: stocktakeRows.filter((r) => r.counted !== null).length,
+      netUnitDelta: changed.reduce((s, r) => s + r.delta, 0),
+      netValueImpact: Math.round(changed.reduce((s, r) => s + r.value, 0) * 100) / 100,
+      payload: changed.map((r) => ({ productId: r.p.id, countedQty: r.counted! })),
+    };
+  }, [stocktakeRows]);
+  const stocktakeShown = stocktakeRows.filter((r) => (!stCat || r.p.category === stCat) && matchesText(r.p, stSearch) && (!stOnlyDiff || r.delta !== 0));
+
   const openMovementModal = (opts: { product?: InventoryProductRow; type?: MovementType; qty?: number; reason?: string }) => {
     const p = opts.product;
-    setMvProductId(p?.id ?? dashQ.data?.products[0]?.id ?? '');
+    setMvProductId(p?.id ?? '');
     setMvType(opts.type ?? 'RECEIPT');
-    setMvQty(String(opts.qty ?? (opts.type === 'RECEIPT' && p?.suggestedReorderQty ? p.suggestedReorderQty : 10)));
+    setMvQty(String(opts.qty ?? (opts.type === 'RECEIPT' && p?.suggestedReorderQty ? p.suggestedReorderQty : opts.type === 'ADJUSTMENT' ? -1 : opts.type === 'DAMAGED' || opts.type === 'SUPPLIER_RETURN' ? 1 : 10)));
     setMvUnitCost(p?.unitCost !== null && p?.unitCost !== undefined ? String(p.unitCost) : '');
-    setMvWarehouse(p?.warehouse || selectedWarehouse || 'Main Warehouse');
-    setMvTargetWh('');
+    setMvWarehouse(selectedWarehouse || p?.warehouse || warehouseNames[0] || 'Main Warehouse');
     setMvReason(opts.reason ?? '');
     setMoveOpen(true);
   };
@@ -251,78 +432,53 @@ export function StockManagementPanel() {
     setPolNeg(p.allowNegativeStock);
   };
 
-  const products = dashQ.data?.products ?? [];
-  const warehouses = dashQ.data?.warehouses ?? [];
-
-  const filteredProducts = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    return products.filter((p) => {
-      if (selectedWarehouse && !p.warehouseBalances.some((w) => w.warehouse === selectedWarehouse && w.qty !== 0) && p.warehouse !== selectedWarehouse) {
-        return false;
-      }
-      if (statusFilter !== 'ALL' && p.stockStatus !== statusFilter) return false;
-      if (q && !p.name.toLowerCase().includes(q) && !p.sku.toLowerCase().includes(q) && !(p.barcode ?? '').toLowerCase().includes(q) && !p.category.toLowerCase().includes(q)) {
-        return false;
-      }
-      return true;
-    });
-  }, [products, selectedWarehouse, statusFilter, search]);
-
-  const stocktakePreview = useMemo(() => {
-    const tracked = products.filter((p) => p.trackInventory);
-    let changedCount = 0;
-    let netUnitDelta = 0;
-    let netValueImpact = 0;
-    const payload: { productId: string; countedQty: number }[] = [];
-    for (const p of tracked) {
-      const raw = stCounts[p.id];
-      if (raw === undefined || raw === '') continue;
-      const counted = Math.max(0, Math.floor(Number(raw)));
-      if (!Number.isFinite(counted)) continue;
-      const delta = counted - p.onHand;
-      if (delta !== 0) {
-        changedCount += 1;
-        netUnitDelta += delta;
-        netValueImpact += delta * (p.unitCost ?? 0);
-        payload.push({ productId: p.id, countedQty: counted });
-      }
+  const openPoModal = (items: InventoryProductRow[]) => {
+    const map = new Map<string, PoGroup>();
+    for (const p of items) {
+      const key = p.supplierName?.trim() || NO_SUPPLIER;
+      const g = map.get(key) ?? { key, vendorName: key === NO_SUPPLIER ? '' : key, lines: [] };
+      g.lines.push({ productId: p.id, sku: p.sku, name: p.name, unit: p.unit, qty: String(Math.max(1, p.suggestedReorderQty)), unitCost: p.unitCost !== null ? String(p.unitCost) : '' });
+      map.set(key, g);
     }
-    return { tracked, changedCount, netUnitDelta, netValueImpact: Math.round(netValueImpact * 100) / 100, payload };
-  }, [products, stCounts]);
+    setPoGroups([...map.values()]);
+  };
+
+  const exportLevelsCsv = () => {
+    if (!filteredProducts.length) return toast.info(t('Nothing to export', 'គ្មានអ្វីត្រូវនាំចេញ'));
+    downloadCsv(
+      `stock-levels-${new Date().toISOString().slice(0, 10)}.csv`,
+      ['Code', 'SKU', 'Barcode', 'Product', 'Category', 'Supplier', ...(selectedWarehouse ? [`In ${selectedWarehouse}`] : []), 'On hand', 'Reserved', 'Available', 'Unit', 'Avg cost', 'Value', 'Sold 30 days', 'Days of cover', 'Status'],
+      filteredProducts.map((p) => [
+        p.shortCode ?? '',
+        p.sku,
+        p.barcode ?? '',
+        p.name,
+        p.category,
+        p.supplierName ?? '',
+        ...(selectedWarehouse ? [whQty(p, selectedWarehouse)] : []),
+        p.onHand,
+        p.reserved,
+        p.available,
+        p.unit,
+        p.unitCost ?? '',
+        p.stockValue,
+        p.sold30d,
+        p.daysOfCover ?? '',
+        STATUS_BADGE[p.stockStatus].en,
+      ]),
+    );
+    toast.success(t(`Exported ${filteredProducts.length} products`, `បាននាំចេញ ${filteredProducts.length} ផលិតផល`));
+  };
 
   const exportLedgerCsv = () => {
     const rows = movementsQ.data?.items ?? [];
-    if (!rows.length) return toast.info('No movements to export');
-    const esc = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-    const header = ['Date', 'SKU', 'Product', 'Type', 'Warehouse', 'Target Warehouse', 'Delta', 'Balance After', 'Unit Cost', 'Total Cost', 'Reason', 'Recorded By'];
-    const lines = [
-      header.join(','),
-      ...rows.map((m) =>
-        [
-          m.createdAt,
-          m.product.sku,
-          m.product.name,
-          m.movementType,
-          m.warehouse,
-          m.targetWarehouse ?? '',
-          m.quantityDelta,
-          m.balanceAfter,
-          m.unitCost ?? '',
-          m.totalCost ?? '',
-          m.reason ?? m.notes ?? '',
-          m.createdByName ?? '',
-        ]
-          .map(esc)
-          .join(','),
-      ),
-    ];
-    const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `stock-ledger-${new Date().toISOString().slice(0, 10)}.csv`;
-    a.click();
-    URL.revokeObjectURL(a.href);
-    toast.success(`Exported ${rows.length} stock movements`);
+    if (!rows.length) return toast.info(t('No movements to export', 'គ្មានចលនាត្រូវនាំចេញ'));
+    downloadCsv(
+      `stock-movements-${new Date().toISOString().slice(0, 10)}.csv`,
+      ['Date', 'SKU', 'Product', 'Type', 'Warehouse', 'To warehouse', 'Change', 'Balance after', 'Unit cost', 'Total cost', 'Reason', 'By'],
+      rows.map((m) => [m.createdAt, m.product.sku, m.product.name, MOVEMENT_META[m.movementType]?.en ?? m.movementType, m.warehouse, m.targetWarehouse ?? '', m.quantityDelta, m.balanceAfter, m.unitCost ?? '', m.totalCost ?? '', m.reason ?? m.notes ?? '', m.createdByName ?? '']),
+    );
+    toast.success(t(`Exported ${rows.length} stock movements`, `បាននាំចេញ ${rows.length} ចលនាស្តុក`));
   };
 
   if (dashQ.isLoading) {
@@ -341,88 +497,94 @@ export function StockManagementPanel() {
   const kpis = dashQ.data?.kpis;
   const lowItems = dashQ.data?.lowStockItems ?? [];
   const selectedMoveProduct = products.find((p) => p.id === mvProductId);
+  const pickedLow = lowItems.filter((p) => reorderPick[p.id]);
+  const moveNeedsReason = mvType === 'ADJUSTMENT' || mvType === 'DAMAGED' || mvType === 'SUPPLIER_RETURN';
 
   return (
     <div className="space-y-5">
-      {/* KPI Strip & GL Reconciliation */}
+      {/* KPI strip */}
       {kpis && (
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-6">
           <div className="rounded-3xl bg-surface-container-lowest p-4 shadow-sm ring-1 ring-outline-variant/15">
             <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase text-outline">
-              <Icon name="inventory_2" className="text-[14px] text-indigo-500" /> On Hand / Avail.
+              <Icon name="inventory_2" className="text-[14px] text-indigo-500" /> {t('On hand / free', 'ក្នុងស្តុក / អាចលក់')}
             </div>
             <div className="mt-1 font-metric-display text-xl font-black text-indigo-700">
               {fmtInt(kpis.totalOnHand)} <span className="text-xs font-semibold text-outline">/ {fmtInt(kpis.totalAvailable)}</span>
             </div>
-            <div className="text-[10px] text-outline">Reserved (open orders): {fmtInt(kpis.totalReserved)}</div>
+            <div className="text-[10px] text-outline">
+              {t('Held for open orders', 'កក់សម្រាប់ការបញ្ជាទិញ')}: {fmtInt(kpis.totalReserved)}
+            </div>
           </div>
           <div className="rounded-3xl bg-surface-container-lowest p-4 shadow-sm ring-1 ring-outline-variant/15">
             <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase text-outline">
-              <Icon name="payments" className="text-[14px] text-emerald-600" /> Stock Valuation (WAC)
+              <Icon name="payments" className="text-[14px] text-emerald-600" /> {t('Stock value (avg cost)', 'តម្លៃស្តុក (ថ្លៃដើមមធ្យម)')}
             </div>
             <div className="mt-1 font-metric-display text-xl font-black text-emerald-700">${kpis.totalStockValuation.toLocaleString()}</div>
-            <div className="text-[10px] text-outline">{kpis.totalProducts} active SKUs</div>
+            <div className="text-[10px] text-outline">
+              {kpis.totalProducts} {t('active products', 'ផលិតផលសកម្ម')}
+            </div>
           </div>
           <div className="rounded-3xl bg-surface-container-lowest p-4 shadow-sm ring-1 ring-outline-variant/15">
             <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase text-outline">
-              <Icon name="account_balance" className="text-[14px] text-sky-600" /> GL Account 1300
+              <Icon name="account_balance" className="text-[14px] text-sky-600" /> {t('Books: account 1300', 'បញ្ជី៖ គណនី 1300')}
             </div>
             <div className="mt-1 font-metric-display text-xl font-black text-sky-700">${kpis.glInventoryBalance.toLocaleString()}</div>
-            <div className="text-[10px] text-outline">Smart Accounting GL</div>
+            <div className="text-[10px] text-outline">{t('Inventory in the ledger', 'ស្តុកក្នុងសៀវភៅធំ')}</div>
           </div>
           <div className="rounded-3xl bg-surface-container-lowest p-4 shadow-sm ring-1 ring-outline-variant/15">
             <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase text-outline">
-              <Icon name="verified" className="text-[14px] text-emerald-600" /> GL Reconciliation
+              <Icon name="verified" className="text-[14px] text-emerald-600" /> {t('Stock = books?', 'ស្តុក = បញ្ជី?')}
             </div>
             <div className={cx('mt-1 text-sm font-black', kpis.isReconciled ? 'text-emerald-700' : 'text-amber-700')}>
-              {kpis.isReconciled ? '✓ RECONCILED' : `Var: $${kpis.valuationVariance}`}
+              {kpis.isReconciled ? t('✓ Matches', '✓ ត្រូវគ្នា') : `${t('Difference', 'ខុសគ្នា')}: $${kpis.valuationVariance}`}
             </div>
             <Link to="/app/accounting/reports" className="inline-flex items-center gap-0.5 text-[10px] font-bold text-primary hover:underline">
-              Balance Sheet <Icon name="arrow_forward" className="text-[12px]" />
+              {t('Balance sheet', 'តារាងតុល្យការ')} <Icon name="arrow_forward" className="text-[12px]" />
             </Link>
           </div>
-          <button
-            type="button"
-            onClick={() => setSubTab('reorder')}
-            className="rounded-3xl bg-surface-container-lowest p-4 text-left shadow-sm ring-1 ring-outline-variant/15 transition hover:ring-amber-300"
-          >
+          <button type="button" onClick={() => setSubTab('reorder')} className="rounded-3xl bg-surface-container-lowest p-4 text-left shadow-sm ring-1 ring-outline-variant/15 transition hover:ring-amber-300">
             <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase text-outline">
-              <Icon name="warning" className="text-[14px] text-amber-600" /> Low / Out of Stock
+              <Icon name="warning" className="text-[14px] text-amber-600" /> {t('Low / out of stock', 'ស្តុកទាប / អស់')}
             </div>
             <div className={cx('mt-1 font-metric-display text-xl font-black', kpis.lowStockCount > 0 ? 'text-rose-700' : 'text-emerald-700')}>
               {fmtInt(kpis.lowStockCount)}
-              {kpis.outOfStockCount > 0 && <span className="ml-1 text-xs font-bold text-rose-500">({kpis.outOfStockCount} out)</span>}
+              {kpis.outOfStockCount > 0 && (
+                <span className="ml-1 text-xs font-bold text-rose-500">
+                  ({kpis.outOfStockCount} {t('out', 'អស់')})
+                </span>
+              )}
             </div>
-            <div className="text-[10px] text-outline">Missing cost: {kpis.productsMissingCost}</div>
+            <div className="text-[10px] text-outline">
+              {t('Cost price missing', 'ខ្វះថ្លៃដើម')}: {kpis.productsMissingCost}
+            </div>
           </button>
           <div className="rounded-3xl bg-surface-container-lowest p-4 shadow-sm ring-1 ring-outline-variant/15">
             <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase text-outline">
-              <Icon name="trending_up" className="text-[14px] text-violet-600" /> Top Fast Mover
+              <Icon name="trending_up" className="text-[14px] text-violet-600" /> {t('Best seller', 'លក់ដាច់ជាងគេ')}
             </div>
             <div className="mt-1 truncate text-xs font-black text-on-surface">{dashQ.data?.fastMovingProducts[0]?.name ?? '—'}</div>
             <div className="text-[10px] text-outline">
-              {dashQ.data?.fastMovingProducts[0] ? `${dashQ.data.fastMovingProducts[0].unitsIssued} units issued` : 'No sales issues yet'}
+              {dashQ.data?.fastMovingProducts[0] ? `${dashQ.data.fastMovingProducts[0].unitsIssued} ${t('sold', 'បានលក់')}` : t('No sales yet', 'មិនទាន់មានការលក់')}
             </div>
           </div>
         </div>
       )}
 
-      {/* Warehouse Breakdown Strip */}
+      {/* Warehouse strip */}
       {warehouses.length > 0 && (
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => setSelectedWarehouse('')}
             className={cx(
-              'inline-flex items-center gap-2 rounded-2xl px-3.5 py-2 text-xs font-bold transition ring-1',
-              selectedWarehouse === '' ? 'bg-indigo-600 text-white ring-indigo-600 shadow-sm' : 'bg-white text-slate-700 ring-slate-200 hover:bg-slate-50',
+              'inline-flex items-center gap-2 rounded-2xl px-3.5 py-2 text-xs font-bold ring-1 transition',
+              selectedWarehouse === '' ? 'bg-indigo-600 text-white shadow-sm ring-indigo-600' : 'bg-white text-slate-700 ring-slate-200 hover:bg-slate-50',
             )}
           >
             <Icon name="warehouse" className="text-[16px]" />
-            All Warehouses
-            <span className={cx('rounded-full px-1.5 py-0.5 font-code-mono text-[10px]', selectedWarehouse === '' ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600')}>
-              {fmtInt(kpis?.totalOnHand ?? 0)}
-            </span>
+            {t('All warehouses', 'ឃ្លាំងទាំងអស់')}
+            <span className={cx('rounded-full px-1.5 py-0.5 font-code-mono text-[10px]', selectedWarehouse === '' ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600')}>{fmtInt(kpis?.totalOnHand ?? 0)}</span>
           </button>
           {warehouses.map((wh) => {
             const active = selectedWarehouse === wh.name;
@@ -431,15 +593,12 @@ export function StockManagementPanel() {
                 key={wh.name}
                 type="button"
                 onClick={() => setSelectedWarehouse(active ? '' : wh.name)}
-                className={cx(
-                  'inline-flex items-center gap-2 rounded-2xl px-3.5 py-2 text-xs font-semibold transition ring-1',
-                  active ? 'bg-indigo-600 text-white ring-indigo-600 shadow-sm' : 'bg-white text-slate-700 ring-slate-200 hover:bg-slate-50',
-                )}
+                className={cx('inline-flex items-center gap-2 rounded-2xl px-3.5 py-2 text-xs font-semibold ring-1 transition', active ? 'bg-indigo-600 text-white shadow-sm ring-indigo-600' : 'bg-white text-slate-700 ring-slate-200 hover:bg-slate-50')}
               >
                 <Icon name="location_on" className="text-[15px]" />
                 <span>{wh.name}</span>
                 <span className={cx('font-code-mono text-[10px]', active ? 'text-indigo-100' : 'text-slate-400')}>
-                  {fmtInt(wh.totalUnits)} u · ${wh.valuation.toLocaleString()}
+                  {fmtInt(wh.totalUnits)} · ${wh.valuation.toLocaleString()}
                 </span>
               </button>
             );
@@ -447,172 +606,263 @@ export function StockManagementPanel() {
         </div>
       )}
 
-      {/* Sub-navigation & Primary Actions */}
+      {/* Sub-tabs and main actions */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="inline-flex flex-wrap items-center gap-1 rounded-full bg-white p-1.5 shadow-sm ring-1 ring-slate-200/70">
           {(
             [
-              ['levels', t('Stock Levels', 'កម្រិតស្តុក'), 'inventory_2', products.length],
-              ['reorder', t('Reorder Queue', 'ស្តុកត្រូវបញ្ជាទិញ'), 'shopping_cart_checkout', lowItems.length],
-              ['stocktake', t('Physical Stocktake', 'រាប់ស្តុកជាក់ស្តែង'), 'fact_check', undefined],
-              ['ledger', t('Movement Ledger', 'ប្រវត្តិចលនាស្តុក'), 'receipt_long', undefined],
+              ['levels', t('Stock levels', 'កម្រិតស្តុក'), 'inventory_2', products.length],
+              ['reorder', t('Need to reorder', 'ត្រូវបញ្ជាទិញ'), 'shopping_cart_checkout', lowItems.length],
+              ['stocktake', t('Count stock', 'រាប់ស្តុក'), 'fact_check', undefined],
+              ['ledger', t('Movement history', 'ប្រវត្តិចលនាស្តុក'), 'receipt_long', undefined],
             ] as const
           ).map(([k, label, icon, count]) => (
             <button
               key={k}
               type="button"
               onClick={() => setSubTab(k)}
-              className={cx(
-                'inline-flex h-8 items-center gap-1.5 rounded-full px-3.5 text-xs font-bold transition',
-                subTab === k ? 'bg-primary text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100',
-              )}
+              className={cx('inline-flex h-8 items-center gap-1.5 rounded-full px-3.5 text-xs font-bold transition', subTab === k ? 'bg-primary text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100')}
             >
               <Icon name={icon} className="text-[15px]" />
               {label}
               {count !== undefined && count > 0 && (
-                <span
-                  className={cx(
-                    'rounded-full px-1.5 py-0.5 text-[10px] leading-none',
-                    subTab === k ? 'bg-white/20 text-white' : k === 'reorder' ? 'bg-rose-100 text-rose-700' : 'bg-slate-100 text-slate-600',
-                  )}
-                >
-                  {count}
-                </span>
+                <span className={cx('rounded-full px-1.5 py-0.5 text-[10px] leading-none', subTab === k ? 'bg-white/20 text-white' : k === 'reorder' ? 'bg-rose-100 text-rose-700' : 'bg-slate-100 text-slate-600')}>{count}</span>
               )}
             </button>
           ))}
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <button type="button" onClick={() => openMovementModal({ type: 'RECEIPT' })} className={btnPrimary}>
-            <Icon name="add_box" className="text-[16px]" /> {t('Receive Stock', 'ទទួលស្តុកចូល')}
+            <Icon name="add_box" className="text-[16px]" /> {t('Receive stock', 'ទទួលស្តុកចូល')}
           </button>
           <button type="button" onClick={() => navigate('/app/stock/transfers?new=1')} className={btnSecondary}>
             <Icon name="swap_horiz" className="text-[16px]" /> {t('Transfer', 'ផ្ទេរឃ្លាំង')}
           </button>
-          <button type="button" onClick={() => openMovementModal({ type: 'ADJUSTMENT' })} className={btnSecondary}>
-            <Icon name="tune" className="text-[16px]" /> {t('Adjust / Damage', 'កែតម្រូវ / ខូចខាត')}
+          <button type="button" onClick={() => openMovementModal({ type: 'DAMAGED' })} className={btnSecondary}>
+            <Icon name="tune" className="text-[16px]" /> {t('Adjust / damage', 'កែតម្រូវ / ខូចខាត')}
           </button>
         </div>
       </div>
 
-      {/* SUB-TAB 1: STOCK LEVELS BY SKU */}
+      {/* TAB 1: STOCK LEVELS */}
       {subTab === 'levels' && (
         <div className="overflow-hidden rounded-3xl bg-surface-container-lowest shadow-sm ring-1 ring-outline-variant/15">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-outline-variant/15 p-4">
-            <div className="relative min-w-[220px] flex-1 max-w-md">
-              <Icon name="search" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[17px] text-outline" />
-              <input
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search SKU, barcode, product name or category…"
-                className="h-9 w-full rounded-full border border-slate-200 bg-slate-50/70 pl-9 pr-4 text-xs focus:border-primary/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/15"
-              />
+          <div className="space-y-3 border-b border-outline-variant/15 p-4">
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="relative min-w-[240px] flex-[2]">
+                <Icon name="search" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[18px] text-outline" />
+                <input
+                  value={search}
+                  onChange={(e) => setParam({ q: e.target.value })}
+                  placeholder={t('Search name, code, SKU, barcode, category or supplier…', 'ស្វែងរកឈ្មោះ លេខកូដ SKU បាកូដ ប្រភេទ ឬអ្នកផ្គត់ផ្គង់…')}
+                  aria-label={t('Search stock', 'ស្វែងរកស្តុក')}
+                  className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50/70 pl-10 pr-9 text-[13px] focus:border-primary/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/15"
+                />
+                {search && (
+                  <button type="button" onClick={() => setParam({ q: '' })} className="absolute right-2 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-slate-400 hover:bg-slate-200" aria-label={t('Clear search', 'លុបការស្វែងរក')}>
+                    <Icon name="close" className="text-[15px]" />
+                  </button>
+                )}
+              </div>
+              <select value={selectedWarehouse} onChange={(e) => setSelectedWarehouse(e.target.value)} className={selectCls} aria-label={t('Warehouse', 'ឃ្លាំង')}>
+                <option value="">{t('All warehouses', 'ឃ្លាំងទាំងអស់')}</option>
+                {warehouseNames.map((w) => (
+                  <option key={w} value={w}>
+                    {w}
+                  </option>
+                ))}
+              </select>
+              <select value={catFilter} onChange={(e) => setParam({ cat: e.target.value })} className={selectCls} aria-label={t('Category', 'ប្រភេទ')}>
+                <option value="">{t('All categories', 'ប្រភេទទាំងអស់')}</option>
+                {categories.map((c) => (
+                  <option key={c} value={c}>
+                    {c === 'Uncategorized' ? t('No category', 'គ្មានប្រភេទ') : c}
+                  </option>
+                ))}
+              </select>
+              <select value={supFilter} onChange={(e) => setParam({ sup: e.target.value })} className={selectCls} aria-label={t('Supplier', 'អ្នកផ្គត់ផ្គង់')}>
+                <option value="">{t('All suppliers', 'អ្នកផ្គត់ផ្គង់ទាំងអស់')}</option>
+                {suppliers.map((s) => (
+                  <option key={s} value={s}>
+                    {s}
+                  </option>
+                ))}
+                <option value={NO_SUPPLIER}>{t('No supplier set', 'មិនទាន់កំណត់អ្នកផ្គត់ផ្គង់')}</option>
+              </select>
+              <select value={sortKey} onChange={(e) => setParam({ sort: e.target.value === 'name' ? '' : e.target.value })} className={selectCls} aria-label={t('Sort', 'តម្រៀប')}>
+                <option value="name">{t('Sort: name A–Z', 'តម្រៀប៖ ឈ្មោះ')}</option>
+                <option value="qty_asc">{t('Sort: least stock first', 'តម្រៀប៖ ស្តុកតិចមុន')}</option>
+                <option value="qty_desc">{t('Sort: most stock first', 'តម្រៀប៖ ស្តុកច្រើនមុន')}</option>
+                <option value="value_desc">{t('Sort: highest value', 'តម្រៀប៖ តម្លៃខ្ពស់មុន')}</option>
+                <option value="cover_asc">{t('Sort: runs out soonest', 'តម្រៀប៖ ជិតអស់មុន')}</option>
+                <option value="sold_desc">{t('Sort: best sellers (30 days)', 'តម្រៀប៖ លក់ដាច់ (៣០ថ្ងៃ)')}</option>
+              </select>
             </div>
-            <div className="flex flex-wrap items-center gap-1.5">
-              {(
-                [
-                  ['ALL', 'All', 'apps'],
-                  ['OUT_OF_STOCK', 'Out of Stock', 'error'],
-                  ['LOW_STOCK', 'Low Stock', 'warning'],
-                  ['HEALTHY', 'Healthy', 'check_circle'],
-                ] as const
-              ).map(([k, label, icon]) => (
-                <button
-                  key={k}
-                  type="button"
-                  onClick={() => setStatusFilter(k)}
-                  className={cx(
-                    'inline-flex h-8 items-center gap-1 rounded-full px-3 text-[11px] font-bold ring-1 transition',
-                    statusFilter === k ? 'bg-slate-900 text-white ring-slate-900' : 'bg-white text-slate-600 ring-slate-200 hover:bg-slate-50',
-                  )}
-                >
-                  <Icon name={icon} className="text-[14px]" /> {label}
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-1.5">
+                {(
+                  [
+                    ['ALL', t('All', 'ទាំងអស់'), 'apps', 'bg-slate-900 ring-slate-900'],
+                    ['OUT_OF_STOCK', t('Out of stock', 'អស់ស្តុក'), 'error', 'bg-rose-600 ring-rose-600'],
+                    ['LOW_STOCK', t('Low stock', 'ស្តុកទាប'), 'warning', 'bg-amber-500 ring-amber-500'],
+                    ['HEALTHY', t('Healthy', 'ល្អ'), 'check_circle', 'bg-emerald-600 ring-emerald-600'],
+                    ['NO_COST', t('Cost price missing', 'ខ្វះថ្លៃដើម'), 'money_off', 'bg-violet-600 ring-violet-600'],
+                    ['UNTRACKED', t('Not tracked', 'មិនតាមដាន'), 'all_inclusive', 'bg-slate-500 ring-slate-500'],
+                  ] as const
+                ).map(([k, label, icon, on]) => (
+                  <button
+                    key={k}
+                    type="button"
+                    onClick={() => setParam({ st: k === 'ALL' ? '' : k })}
+                    className={cx('inline-flex h-8 items-center gap-1 rounded-full px-3 text-[11.5px] font-bold ring-1 transition', statusFilter === k ? `${on} text-white` : 'bg-white text-slate-600 ring-slate-200 hover:bg-slate-50')}
+                  >
+                    <Icon name={icon} className="text-[14px]" /> {label}
+                    <span className={cx('rounded-full px-1.5 font-code-mono text-[10px]', statusFilter === k ? 'bg-white/25' : 'bg-slate-100')}>{statusCounts[k]}</span>
+                  </button>
+                ))}
+              </div>
+              <div className="flex items-center gap-2 text-[12px] text-slate-500">
+                <span>
+                  {t('Showing', 'បង្ហាញ')} <b className="text-slate-800">{filteredProducts.length}</b> {t('of', 'ក្នុងចំណោម')} {products.length}
+                </span>
+                {anyFilter && (
+                  <button type="button" onClick={clearFilters} className="inline-flex h-8 items-center gap-1 rounded-full bg-slate-100 px-3 text-[11.5px] font-bold text-slate-700 hover:bg-slate-200">
+                    <Icon name="filter_alt_off" className="text-[14px]" /> {t('Clear filters', 'លុបតម្រង')}
+                  </button>
+                )}
+                <button type="button" onClick={exportLevelsCsv} className={btnSecondary}>
+                  <Icon name="download" className="text-[16px]" /> {t('Export', 'នាំចេញ')}
                 </button>
-              ))}
+              </div>
             </div>
           </div>
 
           {filteredProducts.length === 0 ? (
             <div className="p-8">
-              <EmptyState icon="inventory_2" title="No matching stock items" description="Try clearing your search or warehouse filter, or add a product first." />
+              <EmptyState
+                icon="inventory_2"
+                title={t('Nothing matches these filters', 'គ្មានទំនិញត្រូវនឹងតម្រងនេះ')}
+                description={t('Change or clear the filters, or add a product first.', 'ប្តូរ ឬលុបតម្រង ឬបន្ថែមផលិតផលជាមុនសិន។')}
+                action={
+                  anyFilter ? (
+                    <button type="button" onClick={clearFilters} className={btnPrimary}>
+                      <Icon name="filter_alt_off" className="text-[16px]" /> {t('Clear filters', 'លុបតម្រង')}
+                    </button>
+                  ) : undefined
+                }
+              />
             </div>
           ) : (
-            <div className="overflow-x-auto">
+            <div className="max-h-[70vh] overflow-auto">
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-outline-variant/15 bg-surface-container-low/60 uppercase text-outline">
+                <thead className="sticky top-0 z-10 border-b border-outline-variant/15 bg-slate-50 uppercase text-outline">
                   <tr>
-                    <th className="px-4 py-3">Product &amp; SKU</th>
-                    <th className="px-3 py-3">Warehouses</th>
-                    <th className="px-3 py-3 text-right">On Hand</th>
-                    <th className="px-3 py-3 text-right">Reserved</th>
-                    <th className="px-3 py-3 text-right">Available</th>
-                    <th className="px-3 py-3 text-right">Avg Cost</th>
-                    <th className="px-3 py-3 text-right">Valuation</th>
-                    <th className="px-3 py-3 text-right">Cover</th>
-                    <th className="px-3 py-3">Status</th>
-                    <th className="px-4 py-3 text-right">Actions</th>
+                    <th className="px-4 py-3">{t('Product', 'ផលិតផល')}</th>
+                    <th className="px-3 py-3">{t('Warehouses', 'ឃ្លាំង')}</th>
+                    <th className="px-3 py-3 text-right">{selectedWarehouse ? t('Here', 'នៅទីនេះ') : t('On hand', 'ក្នុងស្តុក')}</th>
+                    <th className="px-3 py-3 text-right">{t('Held', 'កក់')}</th>
+                    <th className="px-3 py-3 text-right">{t('Free to sell', 'អាចលក់')}</th>
+                    <th className="px-3 py-3 text-right">{t('Avg cost', 'ថ្លៃដើមមធ្យម')}</th>
+                    <th className="px-3 py-3 text-right">{t('Value', 'តម្លៃ')}</th>
+                    <th className="px-3 py-3 text-right">{t('Lasts', 'គ្រប់')}</th>
+                    <th className="px-3 py-3">{t('Status', 'ស្ថានភាព')}</th>
+                    <th className="px-4 py-3 text-right">{t('Actions', 'សកម្មភាព')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-outline-variant/10">
                   {filteredProducts.map((p) => {
                     const st = STATUS_BADGE[p.stockStatus];
+                    const here = selectedWarehouse ? whQty(p, selectedWarehouse) : p.onHand;
                     return (
                       <tr key={p.id} className="hover:bg-slate-50/70">
                         <td className="px-4 py-3">
-                          <div className="font-bold text-on-surface">{p.name}</div>
+                          <div className="font-bold text-on-surface">{pname(p)}</div>
                           <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[10px] text-outline">
+                            {p.shortCode && <span className="rounded bg-slate-900 px-1 font-code-mono font-bold text-white">{p.shortCode}</span>}
                             <span className="font-code-mono font-semibold">{p.sku}</span>
                             {p.barcode && <span className="font-code-mono">· {p.barcode}</span>}
-                            <span>· {p.category}</span>
+                            <button type="button" onClick={() => setParam({ cat: p.category })} className="hover:text-primary hover:underline">
+                              · {p.category === 'Uncategorized' ? t('No category', 'គ្មានប្រភេទ') : p.category}
+                            </button>
+                            {p.supplierName && (
+                              <button type="button" onClick={() => setParam({ sup: p.supplierName!.trim() })} className="hover:text-primary hover:underline">
+                                · {p.supplierName}
+                              </button>
+                            )}
                           </div>
                         </td>
                         <td className="px-3 py-3">
                           <div className="flex flex-wrap gap-1">
                             {p.warehouseBalances.map((wb) => (
-                              <span key={wb.warehouse} className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-700">
+                              <span key={wb.warehouse} className={cx('inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold', wb.warehouse === selectedWarehouse ? 'bg-indigo-100 text-indigo-800' : 'bg-slate-100 text-slate-700')}>
                                 {wb.warehouse}: <b className="font-code-mono">{wb.qty}</b>
                               </span>
                             ))}
                           </div>
                         </td>
-                        <td className="px-3 py-3 text-right font-code-mono font-bold text-on-surface">{p.trackInventory ? fmtInt(p.onHand) : '∞'}</td>
+                        <td className="px-3 py-3 text-right font-code-mono font-bold text-on-surface">
+                          {p.trackInventory ? fmtInt(here) : '∞'} <span className="font-sans text-[10px] font-normal text-outline">{p.unit}</span>
+                        </td>
                         <td className="px-3 py-3 text-right font-code-mono text-amber-700">{p.reserved > 0 ? fmtInt(p.reserved) : '0'}</td>
-                        <td className={cx('px-3 py-3 text-right font-code-mono font-black', p.available <= 0 && p.trackInventory ? 'text-rose-700' : 'text-indigo-700')}>
-                          {p.trackInventory ? fmtInt(p.available) : '∞'}
-                        </td>
-                        <td className="px-3 py-3 text-right font-code-mono text-outline">
-                          {p.unitCost !== null ? `$${p.unitCost.toFixed(2)}` : <span className="text-amber-600">Missing</span>}
-                        </td>
+                        <td className={cx('px-3 py-3 text-right font-code-mono font-black', p.available <= 0 && p.trackInventory ? 'text-rose-700' : 'text-indigo-700')}>{p.trackInventory ? fmtInt(p.available) : '∞'}</td>
+                        <td className="px-3 py-3 text-right font-code-mono text-outline">{p.unitCost !== null ? `$${p.unitCost.toFixed(2)}` : <span className="text-amber-600">{t('Missing', 'ខ្វះ')}</span>}</td>
                         <td className="px-3 py-3 text-right font-code-mono font-semibold text-emerald-700">${p.stockValue.toLocaleString()}</td>
-                        <td className="px-3 py-3 text-right font-code-mono text-[11px] text-outline" title={p.avgDailySales > 0 ? `${p.avgDailySales}/day (30d avg)` : 'No sales in last 30d'}>
-                          {p.daysOfCover !== null ? `${p.daysOfCover}d` : '—'}
+                        <td className="px-3 py-3 text-right font-code-mono text-[11px] text-outline" title={p.avgDailySales > 0 ? t(`${p.avgDailySales} a day (30-day average)`, `${p.avgDailySales} ក្នុងមួយថ្ងៃ (មធ្យម ៣០ថ្ងៃ)`) : t('No sales in the last 30 days', 'គ្មានការលក់ ៣០ថ្ងៃចុងក្រោយ')}>
+                          {p.daysOfCover !== null ? `${p.daysOfCover} ${t('days', 'ថ្ងៃ')}` : '—'}
                         </td>
                         <td className="px-3 py-3">
-                          <span className={cx('inline-flex whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] font-bold', st.cls)}>{st.label}</span>
-                          {p.trackInventory && <div className="mt-0.5 text-[10px] text-outline">Reorder ≤ {p.reorderLevel}</div>}
+                          <span className={cx('inline-flex whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] font-bold', st.cls)}>{km ? st.km : st.en}</span>
+                          {p.trackInventory && (
+                            <div className="mt-0.5 text-[10px] text-outline">
+                              {t('Reorder at', 'បញ្ជាទិញពេល')} ≤ {p.reorderLevel}
+                            </div>
+                          )}
                         </td>
                         <td className="px-4 py-3 text-right">
                           <div className="inline-flex items-center gap-1">
                             <button
                               type="button"
                               onClick={() => openMovementModal({ product: p, type: 'RECEIPT' })}
-                              title="Receive / Restock"
+                              title={t('Receive stock', 'ទទួលស្តុកចូល')}
                               className="inline-flex h-7 items-center gap-1 rounded-full bg-emerald-50 px-2.5 text-[11px] font-bold text-emerald-700 transition hover:bg-emerald-100"
                             >
-                              <Icon name="add_box" className="text-[14px]" /> Restock
+                              <Icon name="add_box" className="text-[14px]" /> {t('Receive', 'ទទួល')}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => openMovementModal({ product: p, type: 'DAMAGED', qty: 1 })}
+                              title={t('Adjust / damage', 'កែតម្រូវ / ខូចខាត')}
+                              aria-label={t('Adjust / damage', 'កែតម្រូវ / ខូចខាត')}
+                              className="flex h-7 w-7 items-center justify-center rounded-full bg-slate-100 text-slate-600 transition hover:bg-rose-50 hover:text-rose-700"
+                            >
+                              <Icon name="tune" className="text-[15px]" />
                             </button>
                             <button
                               type="button"
                               onClick={() => navigate(`/app/stock/transfers?new=1&product=${p.id}`)}
-                              title="Transfer between warehouses"
+                              title={t('Move to another warehouse', 'ផ្ទេរទៅឃ្លាំងផ្សេង')}
+                              aria-label={t('Move to another warehouse', 'ផ្ទេរទៅឃ្លាំងផ្សេង')}
                               className="flex h-7 w-7 items-center justify-center rounded-full bg-slate-100 text-slate-600 transition hover:bg-teal-50 hover:text-teal-700"
                             >
                               <Icon name="swap_horiz" className="text-[15px]" />
                             </button>
                             <button
                               type="button"
+                              onClick={() => {
+                                setLedgerSearch(p.sku);
+                                setSubTab('ledger');
+                              }}
+                              title={t('Movement history', 'ប្រវត្តិចលនាស្តុក')}
+                              aria-label={t('Movement history', 'ប្រវត្តិចលនាស្តុក')}
+                              className="flex h-7 w-7 items-center justify-center rounded-full bg-slate-100 text-slate-600 transition hover:bg-sky-50 hover:text-sky-700"
+                            >
+                              <Icon name="history" className="text-[15px]" />
+                            </button>
+                            <button
+                              type="button"
                               onClick={() => openPolicyModal(p)}
-                              title="Edit reorder level & stock policy"
+                              title={t('Reorder level and stock rules', 'កម្រិតបញ្ជាទិញ និងច្បាប់ស្តុក')}
+                              aria-label={t('Reorder level and stock rules', 'កម្រិតបញ្ជាទិញ និងច្បាប់ស្តុក')}
                               className="flex h-7 w-7 items-center justify-center rounded-full bg-slate-100 text-slate-600 transition hover:bg-indigo-50 hover:text-indigo-700"
                             >
                               <Icon name="settings" className="text-[15px]" />
@@ -629,61 +879,83 @@ export function StockManagementPanel() {
         </div>
       )}
 
-      {/* SUB-TAB 2: LOW STOCK & REORDER QUEUE */}
+      {/* TAB 2: NEED TO REORDER */}
       {subTab === 'reorder' && (
         <div className="overflow-hidden rounded-3xl bg-surface-container-lowest shadow-sm ring-1 ring-outline-variant/15">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-outline-variant/15 p-4">
             <div>
-              <h3 className="text-sm font-bold text-on-surface">Smart Reorder Queue</h3>
-              <p className="text-xs text-outline">Suggested quantities target 14 days of sales cover or 2× reorder level.</p>
+              <h3 className="text-sm font-bold text-on-surface">{t('Products to reorder', 'ផលិតផលត្រូវបញ្ជាទិញ')}</h3>
+              <p className="text-xs text-outline">{t('The suggested quantity covers about 14 days of sales, or twice the reorder level.', 'ចំនួនណែនាំគ្រប់លក់ប្រហែល ១៤ថ្ងៃ ឬពីរដងនៃកម្រិតបញ្ជាទិញ។')}</p>
             </div>
+            {lowItems.length > 0 && (
+              <div className="flex flex-wrap items-center gap-2">
+                <button type="button" onClick={() => setReorderPick(pickedLow.length === lowItems.length ? {} : Object.fromEntries(lowItems.map((p) => [p.id, true])))} className={btnSecondary}>
+                  <Icon name={pickedLow.length === lowItems.length ? 'deselect' : 'select_all'} className="text-[16px]" />
+                  {pickedLow.length === lowItems.length ? t('Clear selection', 'ដកការជ្រើស') : t('Select all', 'ជ្រើសទាំងអស់')}
+                </button>
+                <button type="button" disabled={!pickedLow.length} onClick={() => openPoModal(pickedLow)} className={btnPrimary}>
+                  <Icon name="shopping_cart" className="text-[16px]" /> {t('Make purchase order', 'បង្កើតបញ្ជាទិញ')} {pickedLow.length ? `(${pickedLow.length})` : ''}
+                </button>
+              </div>
+            )}
           </div>
           {lowItems.length === 0 ? (
             <div className="p-8">
-              <EmptyState icon="check_circle" title="All stock levels are healthy" description="No tracked products are below their reorder threshold right now." />
+              <EmptyState icon="check_circle" title={t('Stock levels are healthy', 'កម្រិតស្តុកល្អ')} description={t('No tracked product is at or below its reorder level.', 'គ្មានផលិតផលណាទាបជាងកម្រិតបញ្ជាទិញទេ។')} />
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead className="border-b border-outline-variant/15 bg-surface-container-low/60 uppercase text-outline">
                   <tr>
-                    <th className="px-4 py-3">Product</th>
-                    <th className="px-3 py-3 text-right">Available</th>
-                    <th className="px-3 py-3 text-right">Reorder At</th>
-                    <th className="px-3 py-3 text-right">30d Velocity</th>
-                    <th className="px-3 py-3 text-right">Days of Cover</th>
-                    <th className="px-3 py-3 text-right">Suggested Qty</th>
-                    <th className="px-3 py-3 text-right">Est. Cost</th>
-                    <th className="px-4 py-3 text-right">Action</th>
+                    <th className="w-10 px-4 py-3" />
+                    <th className="px-2 py-3">{t('Product', 'ផលិតផល')}</th>
+                    <th className="px-3 py-3">{t('Supplier', 'អ្នកផ្គត់ផ្គង់')}</th>
+                    <th className="px-3 py-3 text-right">{t('Free to sell', 'អាចលក់')}</th>
+                    <th className="px-3 py-3 text-right">{t('Reorder at', 'បញ្ជាទិញពេល')}</th>
+                    <th className="px-3 py-3 text-right">{t('Sold (30 days)', 'លក់ (៣០ថ្ងៃ)')}</th>
+                    <th className="px-3 py-3 text-right">{t('Lasts', 'គ្រប់')}</th>
+                    <th className="px-3 py-3 text-right">{t('Suggested', 'ណែនាំ')}</th>
+                    <th className="px-3 py-3 text-right">{t('Est. cost', 'ថ្លៃប៉ាន់')}</th>
+                    <th className="px-4 py-3 text-right">{t('Action', 'សកម្មភាព')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-outline-variant/10">
                   {lowItems.map((p) => {
                     const estCost = p.unitCost !== null ? Math.round(p.suggestedReorderQty * p.unitCost * 100) / 100 : null;
                     return (
-                      <tr key={p.id} className="hover:bg-amber-50/30">
+                      <tr key={p.id} className={cx('hover:bg-amber-50/30', reorderPick[p.id] && 'bg-blue-50/50')}>
                         <td className="px-4 py-3">
-                          <div className="font-bold text-on-surface">{p.name}</div>
+                          <input type="checkbox" checked={!!reorderPick[p.id]} onChange={(e) => setReorderPick((cur) => ({ ...cur, [p.id]: e.target.checked }))} aria-label={t(`Select ${p.name}`, `ជ្រើស ${p.name}`)} className="h-4 w-4 rounded" />
+                        </td>
+                        <td className="px-2 py-3">
+                          <div className="font-bold text-on-surface">{pname(p)}</div>
                           <div className="font-code-mono text-[10px] text-outline">
                             {p.sku} · {p.warehouse}
                           </div>
                         </td>
-                        <td className={cx('px-3 py-3 text-right font-code-mono font-black', p.available <= 0 ? 'text-rose-700' : 'text-amber-700')}>
-                          {fmtInt(p.available)}
-                        </td>
+                        <td className="px-3 py-3 text-[11px] text-slate-600">{p.supplierName || <span className="text-amber-600">{t('Not set', 'មិនទាន់កំណត់')}</span>}</td>
+                        <td className={cx('px-3 py-3 text-right font-code-mono font-black', p.available <= 0 ? 'text-rose-700' : 'text-amber-700')}>{fmtInt(p.available)}</td>
                         <td className="px-3 py-3 text-right font-code-mono text-outline">{fmtInt(p.reorderLevel)}</td>
-                        <td className="px-3 py-3 text-right font-code-mono text-outline">{p.avgDailySales}/day ({p.sold30d} in 30d)</td>
-                        <td className="px-3 py-3 text-right font-code-mono font-bold text-rose-700">{p.daysOfCover !== null ? `${p.daysOfCover}d` : '—'}</td>
+                        <td className="px-3 py-3 text-right font-code-mono text-outline">
+                          {p.sold30d} <span className="text-[10px]">({p.avgDailySales}/{t('day', 'ថ្ងៃ')})</span>
+                        </td>
+                        <td className="px-3 py-3 text-right font-code-mono font-bold text-rose-700">{p.daysOfCover !== null ? `${p.daysOfCover} ${t('days', 'ថ្ងៃ')}` : '—'}</td>
                         <td className="px-3 py-3 text-right font-code-mono font-black text-indigo-700">+{fmtInt(p.suggestedReorderQty)}</td>
                         <td className="px-3 py-3 text-right font-code-mono text-outline">{estCost !== null ? `$${estCost.toLocaleString()}` : '—'}</td>
                         <td className="px-4 py-3 text-right">
-                          <button
-                            type="button"
-                            onClick={() => openMovementModal({ product: p, type: 'RECEIPT', qty: p.suggestedReorderQty, reason: 'Low-stock reorder receipt' })}
-                            className="inline-flex h-8 items-center gap-1 rounded-full bg-emerald-600 px-3 text-[11px] font-bold text-white shadow-sm transition hover:bg-emerald-700"
-                          >
-                            <Icon name="add_box" className="text-[14px]" /> Receive +{p.suggestedReorderQty}
-                          </button>
+                          <div className="inline-flex items-center gap-1">
+                            <button type="button" onClick={() => openPoModal([p])} className="inline-flex h-8 items-center gap-1 rounded-full bg-blue-600 px-3 text-[11px] font-bold text-white shadow-sm hover:bg-blue-700">
+                              <Icon name="shopping_cart" className="text-[14px]" /> {t('Order', 'បញ្ជាទិញ')}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => openMovementModal({ product: p, type: 'RECEIPT', qty: p.suggestedReorderQty, reason: 'Low-stock reorder receipt' })}
+                              className="inline-flex h-8 items-center gap-1 rounded-full bg-emerald-600 px-3 text-[11px] font-bold text-white shadow-sm hover:bg-emerald-700"
+                            >
+                              <Icon name="add_box" className="text-[14px]" /> {t('Receive', 'ទទួល')} +{p.suggestedReorderQty}
+                            </button>
+                          </div>
                         </td>
                       </tr>
                     );
@@ -695,103 +967,131 @@ export function StockManagementPanel() {
         </div>
       )}
 
-      {/* SUB-TAB 3: PHYSICAL STOCKTAKE / CYCLE COUNT */}
+      {/* TAB 3: COUNT STOCK */}
       {subTab === 'stocktake' && (
         <div className="space-y-4">
           <div className="rounded-3xl bg-surface-container-lowest p-5 shadow-sm ring-1 ring-outline-variant/15">
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div>
                 <h3 className="flex items-center gap-1.5 text-sm font-bold text-on-surface">
-                  <Icon name="fact_check" className="text-[18px] text-primary" /> Physical Stocktake (Cycle Count)
+                  <Icon name="fact_check" className="text-[18px] text-primary" /> {t('Count stock on the shelf', 'រាប់ស្តុកលើធ្នើ')}
                 </h3>
                 <p className="mt-0.5 text-xs text-outline">
-                  Enter the actual physical units counted on the shelf. Variances are posted atomically as audited ADJUSTMENT entries with GL valuation.
+                  {t('Pick the warehouse, type what you counted, then post. Only the differences are saved, as adjustments in the books.', 'ជ្រើសឃ្លាំង វាយចំនួនដែលបានរាប់ រួចកត់ត្រា។ មានតែភាពខុសគ្នាប៉ុណ្ណោះត្រូវរក្សាទុក ជាការកែតម្រូវក្នុងបញ្ជី។')}
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
-                <input
-                  value={stWarehouse}
-                  onChange={(e) => setStWarehouse(e.target.value)}
-                  placeholder="Warehouse"
-                  className="h-9 w-44 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-semibold"
-                />
-                <input
-                  value={stNotes}
-                  onChange={(e) => setStNotes(e.target.value)}
-                  placeholder="Audit note (e.g. Monthly shelf count)"
-                  className="h-9 w-60 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs"
-                />
-                <button
-                  type="button"
-                  disabled={stocktakePreview.changedCount === 0 || stocktakeMut.isPending}
-                  onClick={() => stocktakeMut.mutate(stocktakePreview.payload)}
-                  className={btnPrimary}
+                <select
+                  value={countWarehouse}
+                  onChange={(e) => {
+                    setStWarehouse(e.target.value);
+                    setStCounts({});
+                  }}
+                  className={selectCls}
+                  aria-label={t('Warehouse to count', 'ឃ្លាំងត្រូវរាប់')}
                 >
-                  <Icon name="check_circle" className="text-[16px]" /> Post {stocktakePreview.changedCount} Variance(s)
+                  {warehouseNames.map((w) => (
+                    <option key={w} value={w}>
+                      {w}
+                    </option>
+                  ))}
+                </select>
+                <input value={stNotes} onChange={(e) => setStNotes(e.target.value)} placeholder={t('Note (e.g. month-end count)', 'កំណត់ចំណាំ (ឧ. រាប់ចុងខែ)')} className="h-10 w-56 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs" />
+                <button type="button" disabled={stocktakePreview.changedCount === 0 || stocktakeMut.isPending} onClick={() => stocktakeMut.mutate(stocktakePreview.payload)} className={btnPrimary}>
+                  <Icon name="check_circle" className="text-[16px]" /> {t(`Post ${stocktakePreview.changedCount} difference(s)`, `កត់ត្រា ${stocktakePreview.changedCount} ភាពខុសគ្នា`)}
                 </button>
               </div>
             </div>
 
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <div className="relative min-w-[220px] flex-1">
+                <Icon name="search" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[17px] text-outline" />
+                <input value={stSearch} onChange={(e) => setStSearch(e.target.value)} placeholder={t('Find a product to count…', 'ស្វែងរកផលិតផលត្រូវរាប់…')} className="h-9 w-full rounded-full border border-slate-200 bg-slate-50 pl-9 pr-3 text-xs focus:bg-white focus:outline-none" />
+              </div>
+              <select value={stCat} onChange={(e) => setStCat(e.target.value)} className="h-9 rounded-full border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700">
+                <option value="">{t('All categories', 'ប្រភេទទាំងអស់')}</option>
+                {categories.map((c) => (
+                  <option key={c} value={c}>
+                    {c === 'Uncategorized' ? t('No category', 'គ្មានប្រភេទ') : c}
+                  </option>
+                ))}
+              </select>
+              <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700">
+                <input type="checkbox" checked={stOnlyDiff} onChange={(e) => setStOnlyDiff(e.target.checked)} className="rounded" /> {t('Only show differences', 'បង្ហាញតែភាពខុសគ្នា')}
+              </label>
+              <span className="text-[11px] text-outline">
+                {t('Counted', 'បានរាប់')} {stocktakePreview.countedCount} / {stocktakeRows.length}
+              </span>
+              {stocktakePreview.countedCount > 0 && (
+                <button type="button" onClick={() => setStCounts({})} className="text-[11px] font-bold text-rose-600 hover:underline">
+                  {t('Clear counts', 'លុបចំនួនដែលបានវាយ')}
+                </button>
+              )}
+            </div>
+
             {stocktakePreview.changedCount > 0 && (
               <div className="mt-3 flex flex-wrap items-center gap-4 rounded-2xl bg-indigo-50/70 px-4 py-2.5 text-xs ring-1 ring-indigo-200/70">
-                <span className="font-bold text-indigo-900">
-                  {stocktakePreview.changedCount} SKU(s) with variance
-                </span>
+                <span className="font-bold text-indigo-900">{t(`${stocktakePreview.changedCount} product(s) differ`, `${stocktakePreview.changedCount} ផលិតផលខុសគ្នា`)}</span>
                 <span className={cx('font-code-mono font-bold', stocktakePreview.netUnitDelta >= 0 ? 'text-emerald-700' : 'text-rose-700')}>
-                  Net units: {stocktakePreview.netUnitDelta >= 0 ? `+${stocktakePreview.netUnitDelta}` : stocktakePreview.netUnitDelta}
+                  {t('Units', 'ចំនួន')}: {stocktakePreview.netUnitDelta >= 0 ? `+${stocktakePreview.netUnitDelta}` : stocktakePreview.netUnitDelta}
                 </span>
                 <span className={cx('font-code-mono font-bold', stocktakePreview.netValueImpact >= 0 ? 'text-emerald-700' : 'text-rose-700')}>
-                  GL valuation impact: {stocktakePreview.netValueImpact >= 0 ? `+$${stocktakePreview.netValueImpact.toFixed(2)}` : `-$${Math.abs(stocktakePreview.netValueImpact).toFixed(2)}`}
+                  {t('Value', 'តម្លៃ')}: {stocktakePreview.netValueImpact >= 0 ? `+$${stocktakePreview.netValueImpact.toFixed(2)}` : `-$${Math.abs(stocktakePreview.netValueImpact).toFixed(2)}`}
                 </span>
               </div>
             )}
           </div>
 
           <div className="overflow-hidden rounded-3xl bg-surface-container-lowest shadow-sm ring-1 ring-outline-variant/15">
-            <div className="overflow-x-auto">
+            <div className="max-h-[65vh] overflow-auto">
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-outline-variant/15 bg-surface-container-low/60 uppercase text-outline">
+                <thead className="sticky top-0 z-10 border-b border-outline-variant/15 bg-slate-50 uppercase text-outline">
                   <tr>
-                    <th className="px-4 py-3">Product</th>
-                    <th className="px-3 py-3 text-right">System On-Hand</th>
-                    <th className="px-3 py-3 text-right">Physical Counted</th>
-                    <th className="px-3 py-3 text-right">Variance</th>
-                    <th className="px-4 py-3 text-right">Value Impact</th>
+                    <th className="px-4 py-3">{t('Product', 'ផលិតផល')}</th>
+                    <th className="px-3 py-3 text-right">{t('System says', 'ក្នុងប្រព័ន្ធ')}</th>
+                    <th className="px-3 py-3 text-right">{t('You counted', 'អ្នករាប់បាន')}</th>
+                    <th className="px-3 py-3 text-right">{t('Difference', 'ខុសគ្នា')}</th>
+                    <th className="px-4 py-3 text-right">{t('Value', 'តម្លៃ')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-outline-variant/10">
-                  {stocktakePreview.tracked.map((p) => {
-                    const raw = stCounts[p.id] ?? '';
-                    const hasVal = raw !== '';
-                    const counted = hasVal ? Math.max(0, Math.floor(Number(raw))) : p.onHand;
-                    const delta = hasVal && Number.isFinite(counted) ? counted - p.onHand : 0;
-                    const valImpact = Math.round(delta * (p.unitCost ?? 0) * 100) / 100;
-                    return (
-                      <tr key={p.id} className={cx(delta !== 0 && 'bg-amber-50/40')}>
-                        <td className="px-4 py-2.5">
-                          <div className="font-bold text-on-surface">{p.name}</div>
-                          <div className="font-code-mono text-[10px] text-outline">{p.sku} · Avg cost: {p.unitCost !== null ? `$${p.unitCost.toFixed(2)}` : '—'}</div>
-                        </td>
-                        <td className="px-3 py-2.5 text-right font-code-mono font-bold text-slate-700">{fmtInt(p.onHand)}</td>
-                        <td className="px-3 py-2.5 text-right">
-                          <input
-                            type="number"
-                            min={0}
-                            value={raw}
-                            placeholder={String(p.onHand)}
-                            onChange={(e) => setStCounts((cur) => ({ ...cur, [p.id]: e.target.value }))}
-                            className="h-8 w-24 rounded-lg border border-slate-200 bg-white px-2.5 text-right font-code-mono text-xs font-bold focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15"
-                          />
-                        </td>
-                        <td className={cx('px-3 py-2.5 text-right font-code-mono font-black', delta > 0 ? 'text-emerald-700' : delta < 0 ? 'text-rose-700' : 'text-slate-400')}>
-                          {delta === 0 ? '0' : delta > 0 ? `+${delta}` : delta}
-                        </td>
-                        <td className={cx('px-4 py-2.5 text-right font-code-mono font-semibold', valImpact > 0 ? 'text-emerald-700' : valImpact < 0 ? 'text-rose-700' : 'text-slate-400')}>
-                          {valImpact === 0 ? '—' : valImpact > 0 ? `+$${valImpact.toFixed(2)}` : `-$${Math.abs(valImpact).toFixed(2)}`}
-                        </td>
-                      </tr>
-                    );
-                  })}
+                  {stocktakeShown.length === 0 && (
+                    <tr>
+                      <td colSpan={5} className="p-8 text-center text-outline">
+                        {t('Nothing matches.', 'រកមិនឃើញ។')}
+                      </td>
+                    </tr>
+                  )}
+                  {stocktakeShown.map(({ p, system, raw, delta, value }) => (
+                    <tr key={p.id} className={cx(delta !== 0 && 'bg-amber-50/40')}>
+                      <td className="px-4 py-2.5">
+                        <div className="font-bold text-on-surface">{pname(p)}</div>
+                        <div className="font-code-mono text-[10px] text-outline">
+                          {p.shortCode ? `${p.shortCode} · ` : ''}
+                          {p.sku} · {t('Avg cost', 'ថ្លៃដើមមធ្យម')}: {p.unitCost !== null ? `$${p.unitCost.toFixed(2)}` : '—'}
+                        </div>
+                      </td>
+                      <td className="px-3 py-2.5 text-right font-code-mono font-bold text-slate-700">
+                        {fmtInt(system)} <span className="font-sans text-[10px] font-normal text-outline">{p.unit}</span>
+                      </td>
+                      <td className="px-3 py-2.5 text-right">
+                        <input
+                          type="number"
+                          min={0}
+                          inputMode="numeric"
+                          value={raw}
+                          placeholder={String(system)}
+                          aria-label={t(`Counted ${p.name}`, `បានរាប់ ${p.name}`)}
+                          onChange={(e) => setStCounts((cur) => ({ ...cur, [p.id]: e.target.value }))}
+                          className="h-9 w-24 rounded-lg border border-slate-200 bg-white px-2.5 text-right font-code-mono text-sm font-bold focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15"
+                        />
+                      </td>
+                      <td className={cx('px-3 py-2.5 text-right font-code-mono font-black', delta > 0 ? 'text-emerald-700' : delta < 0 ? 'text-rose-700' : 'text-slate-400')}>{delta === 0 ? '0' : delta > 0 ? `+${delta}` : delta}</td>
+                      <td className={cx('px-4 py-2.5 text-right font-code-mono font-semibold', value > 0 ? 'text-emerald-700' : value < 0 ? 'text-rose-700' : 'text-slate-400')}>
+                        {value === 0 ? '—' : value > 0 ? `+$${value.toFixed(2)}` : `-$${Math.abs(value).toFixed(2)}`}
+                      </td>
+                    </tr>
+                  ))}
                 </tbody>
               </table>
             </div>
@@ -799,53 +1099,87 @@ export function StockManagementPanel() {
         </div>
       )}
 
-      {/* SUB-TAB 4: MOVEMENT LEDGER & AUDIT TRAIL */}
+      {/* TAB 4: MOVEMENT HISTORY */}
       {subTab === 'ledger' && (
         <div className="overflow-hidden rounded-3xl bg-surface-container-lowest shadow-sm ring-1 ring-outline-variant/15">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-outline-variant/15 p-4">
             <div className="flex flex-wrap items-center gap-2">
               <div className="relative">
                 <Icon name="search" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[16px] text-outline" />
-                <input
-                  value={ledgerSearch}
-                  onChange={(e) => setLedgerSearch(e.target.value)}
-                  placeholder="Search SKU, product or reason…"
-                  className="h-9 w-56 rounded-full border border-slate-200 bg-slate-50 pl-9 pr-3 text-xs focus:border-primary/50 focus:bg-white focus:outline-none"
-                />
+                <input value={ledgerSearch} onChange={(e) => setLedgerSearch(e.target.value)} placeholder={t('Search SKU, product or reason…', 'ស្វែងរក SKU ផលិតផល ឬមូលហេតុ…')} className="h-9 w-56 rounded-full border border-slate-200 bg-slate-50 pl-9 pr-3 text-xs focus:border-primary/50 focus:bg-white focus:outline-none" />
               </div>
-              <select
-                value={ledgerType}
-                onChange={(e) => setLedgerType(e.target.value)}
-                className="h-9 rounded-full border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700"
-              >
-                <option value="">All movement types</option>
+              <select value={ledgerType} onChange={(e) => setLedgerType(e.target.value)} className="h-9 rounded-full border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700" aria-label={t('Movement type', 'ប្រភេទចលនា')}>
+                <option value="">{t('All types', 'គ្រប់ប្រភេទ')}</option>
                 {Object.entries(MOVEMENT_META).map(([k, m]) => (
                   <option key={k} value={k}>
-                    {m.label}
+                    {km ? m.km : m.en}
                   </option>
                 ))}
               </select>
+              <select value={selectedWarehouse} onChange={(e) => setSelectedWarehouse(e.target.value)} className="h-9 rounded-full border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700" aria-label={t('Warehouse', 'ឃ្លាំង')}>
+                <option value="">{t('All warehouses', 'ឃ្លាំងទាំងអស់')}</option>
+                {warehouseNames.map((w) => (
+                  <option key={w} value={w}>
+                    {w}
+                  </option>
+                ))}
+              </select>
+              <label className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500">
+                {t('From', 'ពី')}
+                <input type="date" value={ledgerFrom} onChange={(e) => setLedgerFrom(e.target.value)} className="h-9 rounded-full border border-slate-200 bg-white px-2.5 text-xs" />
+              </label>
+              <label className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500">
+                {t('To', 'ដល់')}
+                <input type="date" value={ledgerTo} onChange={(e) => setLedgerTo(e.target.value)} className="h-9 rounded-full border border-slate-200 bg-white px-2.5 text-xs" />
+              </label>
+              {(ledgerSearch || ledgerType || ledgerFrom || ledgerTo || selectedWarehouse) && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setLedgerSearch('');
+                    setLedgerType('');
+                    setLedgerFrom('');
+                    setLedgerTo('');
+                    setSelectedWarehouse('');
+                  }}
+                  className="inline-flex h-9 items-center gap-1 rounded-full bg-slate-100 px-3 text-[11px] font-bold text-slate-700 hover:bg-slate-200"
+                >
+                  <Icon name="filter_alt_off" className="text-[14px]" /> {t('Clear', 'លុប')}
+                </button>
+              )}
             </div>
-            <button type="button" onClick={exportLedgerCsv} className={btnSecondary}>
-              <Icon name="download" className="text-[16px]" /> Export CSV
-            </button>
+            <div className="flex items-center gap-2">
+              <span className="text-[11px] text-outline">
+                {(movementsQ.data?.items ?? []).length} {t('movements', 'ចលនា')}
+              </span>
+              <button type="button" onClick={exportLedgerCsv} className={btnSecondary}>
+                <Icon name="download" className="text-[16px]" /> {t('Export', 'នាំចេញ')}
+              </button>
+            </div>
           </div>
-          <div className="overflow-x-auto">
+          <div className="max-h-[70vh] overflow-auto">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-outline-variant/15 bg-surface-container-low/60 uppercase text-outline">
+              <thead className="sticky top-0 z-10 border-b border-outline-variant/15 bg-slate-50 uppercase text-outline">
                 <tr>
-                  <th className="px-4 py-3">Product &amp; Warehouse</th>
-                  <th className="px-3 py-3">Type</th>
-                  <th className="px-3 py-3 text-right">Change</th>
-                  <th className="px-3 py-3 text-right">Balance</th>
-                  <th className="px-3 py-3 text-right">Value</th>
-                  <th className="px-3 py-3">By</th>
-                  <th className="px-4 py-3">Date</th>
+                  <th className="px-4 py-3">{t('Product & warehouse', 'ផលិតផល និងឃ្លាំង')}</th>
+                  <th className="px-3 py-3">{t('Type', 'ប្រភេទ')}</th>
+                  <th className="px-3 py-3 text-right">{t('Change', 'ប្រែប្រួល')}</th>
+                  <th className="px-3 py-3 text-right">{t('Balance', 'សមតុល្យ')}</th>
+                  <th className="px-3 py-3 text-right">{t('Value', 'តម្លៃ')}</th>
+                  <th className="px-3 py-3">{t('By', 'ដោយ')}</th>
+                  <th className="px-4 py-3">{t('Date', 'កាលបរិច្ឆេទ')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-outline-variant/10">
+                {movementsQ.isLoading && (
+                  <tr>
+                    <td colSpan={7} className="p-6">
+                      <Skeleton className="h-24 rounded-2xl" />
+                    </td>
+                  </tr>
+                )}
                 {(movementsQ.data?.items ?? []).map((mv) => {
-                  const meta = MOVEMENT_META[mv.movementType] ?? { label: mv.movementType, icon: 'sync_alt', cls: 'bg-slate-100 text-slate-700' };
+                  const meta = MOVEMENT_META[mv.movementType] ?? { en: mv.movementType, km: mv.movementType, icon: 'sync_alt', cls: 'bg-slate-100 text-slate-700' };
                   return (
                     <tr key={mv.id} className="hover:bg-slate-50/70">
                       <td className="px-4 py-3">
@@ -859,7 +1193,7 @@ export function StockManagementPanel() {
                       </td>
                       <td className="px-3 py-3">
                         <span className={cx('inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] font-bold', meta.cls)}>
-                          <Icon name={meta.icon} className="text-[12px]" /> {meta.label}
+                          <Icon name={meta.icon} className="text-[12px]" /> {km ? meta.km : meta.en}
                         </span>
                       </td>
                       <td className={cx('px-3 py-3 text-right font-code-mono font-bold', mv.movementType === 'TRANSFER' ? 'text-teal-700' : mv.quantityDelta > 0 ? 'text-emerald-700' : 'text-rose-700')}>
@@ -867,7 +1201,7 @@ export function StockManagementPanel() {
                       </td>
                       <td className="px-3 py-3 text-right font-code-mono">{fmtInt(mv.balanceAfter)}</td>
                       <td className="px-3 py-3 text-right font-code-mono text-outline">{mv.totalCost ? `$${mv.totalCost.toFixed(2)}` : '—'}</td>
-                      <td className="px-3 py-3 text-[11px] text-outline">{mv.createdByName || 'System'}</td>
+                      <td className="px-3 py-3 text-[11px] text-outline">{mv.createdByName || t('System', 'ប្រព័ន្ធ')}</td>
                       <td className="px-4 py-3 font-code-mono text-outline">{fmtDateTime(mv.createdAt)}</td>
                     </tr>
                   );
@@ -875,7 +1209,7 @@ export function StockManagementPanel() {
                 {!movementsQ.isLoading && (movementsQ.data?.items ?? []).length === 0 && (
                   <tr>
                     <td colSpan={7} className="p-8 text-center text-outline">
-                      No stock movements match the current filter.
+                      {t('No stock movements match these filters.', 'គ្មានចលនាស្តុកត្រូវនឹងតម្រងនេះ។')}
                     </td>
                   </tr>
                 )}
@@ -885,8 +1219,8 @@ export function StockManagementPanel() {
         </div>
       )}
 
-      {/* MODAL: RECORD ATOMIC STOCK MOVEMENT */}
-      <Modal open={moveOpen} onClose={() => setMoveOpen(false)} title="Record Stock Movement">
+      {/* MODAL: RECORD A STOCK MOVEMENT */}
+      <Modal open={moveOpen} onClose={() => setMoveOpen(false)} title={mvType === 'RECEIPT' ? t('Receive stock', 'ទទួលស្តុកចូល') : t('Adjust stock', 'កែតម្រូវស្តុក')}>
         <form
           className="space-y-3 text-xs"
           onSubmit={(e) => {
@@ -895,33 +1229,54 @@ export function StockManagementPanel() {
           }}
         >
           <label className="block">
-            <span className="mb-1 block font-semibold text-slate-600">Product</span>
+            <span className="mb-1 block font-semibold text-slate-600">{t('Product', 'ផលិតផល')}</span>
             <select required value={mvProductId} onChange={(e) => setMvProductId(e.target.value)} className={fieldCls}>
-              <option value="">Select product…</option>
-              {products.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.sku} — {p.name} ({p.onHand} on-hand{p.reserved ? `, ${p.reserved} reserved` : ''})
-                </option>
-              ))}
+              <option value="">{t('Choose a product…', 'ជ្រើសផលិតផល…')}</option>
+              {products
+                .filter((p) => p.trackInventory)
+                .map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.shortCode ? `${p.shortCode} · ` : ''}
+                    {p.name} — {p.sku} ({p.onHand} {p.unit}
+                    {p.reserved ? `, ${p.reserved} ${t('held', 'កក់')}` : ''})
+                  </option>
+                ))}
             </select>
           </label>
-          <label className="block">
-            <span className="mb-1 block font-semibold text-slate-600">Movement Type</span>
-            <select value={mvType} onChange={(e) => setMvType(e.target.value as MovementType)} className={fieldCls}>
-              <option value="RECEIPT">Purchase Receipt (+) — recalculates WAC unit cost</option>
-              <option value="RETURN">Customer Return (+)</option>
-              <option value="SUPPLIER_RETURN">Supplier Return (−)</option>
-              <option value="DAMAGED">Damaged / Shrinkage (−)</option>
-              <option value="ADJUSTMENT">Stock Adjustment (+ or −)</option>
-            </select>
-          </label>
+          <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-5">
+            {(
+              [
+                ['RECEIPT', t('Received', 'ទទួលចូល'), 'add_box'],
+                ['RETURN', t('Customer return', 'អតិថិជនប្រគល់'), 'assignment_return'],
+                ['SUPPLIER_RETURN', t('Back to supplier', 'ប្រគល់អ្នកផ្គត់ផ្គង់'), 'local_shipping'],
+                ['DAMAGED', t('Damaged / lost', 'ខូច / បាត់'), 'broken_image'],
+                ['ADJUSTMENT', t('Correct (+/−)', 'កែ (+/−)'), 'tune'],
+              ] as const
+            ).map(([k, label, icon]) => (
+              <button
+                key={k}
+                type="button"
+                onClick={() => {
+                  setMvType(k);
+                  if (k === 'ADJUSTMENT' && Number(mvQty) > 0) setMvQty(String(-Math.abs(Number(mvQty))));
+                  if (k !== 'ADJUSTMENT' && Number(mvQty) < 0) setMvQty(String(Math.abs(Number(mvQty))));
+                }}
+                className={cx('flex h-14 flex-col items-center justify-center gap-0.5 rounded-xl border text-[10.5px] font-bold', mvType === k ? 'border-primary bg-primary/10 text-primary ring-1 ring-primary/30' : 'border-slate-200 text-slate-600 hover:bg-slate-50')}
+              >
+                <Icon name={icon} className="text-[18px]" />
+                {label}
+              </button>
+            ))}
+          </div>
           <div className="grid grid-cols-2 gap-3">
             <label className="block">
-              <span className="mb-1 block font-semibold text-slate-600">Quantity {mvType === 'ADJUSTMENT' ? '(use − for reduction)' : ''}</span>
+              <span className="mb-1 block font-semibold text-slate-600">
+                {t('Quantity', 'ចំនួន')} {mvType === 'ADJUSTMENT' ? t('(− to take away)', '(− ដើម្បីដក)') : ''}
+              </span>
               <input required type="number" value={mvQty} onChange={(e) => setMvQty(e.target.value)} className={cx(fieldCls, 'font-code-mono')} />
             </label>
             <label className="block">
-              <span className="mb-1 block font-semibold text-slate-600">Unit Cost ($)</span>
+              <span className="mb-1 block font-semibold text-slate-600">{t('Unit cost ($)', 'ថ្លៃដើមមួយឯកតា ($)')}</span>
               <input
                 type="number"
                 step="any"
@@ -933,40 +1288,51 @@ export function StockManagementPanel() {
               />
             </label>
           </div>
-          <div className="grid grid-cols-2 gap-3">
-            <label className="block">
-              <span className="mb-1 block font-semibold text-slate-600">{mvType === 'TRANSFER' ? 'Source Warehouse' : 'Warehouse'}</span>
-              <input value={mvWarehouse} onChange={(e) => setMvWarehouse(e.target.value)} className={fieldCls} placeholder="Main Warehouse" />
-            </label>
-            {mvType === 'TRANSFER' && (
-              <label className="block">
-                <span className="mb-1 block font-semibold text-slate-600">Target Warehouse</span>
-                <input required value={mvTargetWh} onChange={(e) => setMvTargetWh(e.target.value)} className={fieldCls} placeholder="Branch Warehouse" />
-              </label>
-            )}
-          </div>
           <label className="block">
-            <span className="mb-1 block font-semibold text-slate-600">Reason / Supplier Invoice Ref</span>
+            <span className="mb-1 block font-semibold text-slate-600">{t('Warehouse', 'ឃ្លាំង')}</span>
+            <select value={mvWarehouse} onChange={(e) => setMvWarehouse(e.target.value)} className={fieldCls}>
+              {[...new Set([...warehouseNames, mvWarehouse])].map((w) => (
+                <option key={w} value={w}>
+                  {w}
+                  {selectedMoveProduct ? ` (${whQty(selectedMoveProduct, w)} ${selectedMoveProduct.unit})` : ''}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="block">
+            <span className="mb-1 block font-semibold text-slate-600">
+              {mvType === 'RECEIPT' ? t('Supplier invoice no. / note', 'លេខវិក្កយបត្រអ្នកផ្គត់ផ្គង់ / កំណត់ចំណាំ') : moveNeedsReason ? t('Reason (needed)', 'មូលហេតុ (ត្រូវការ)') : t('Note', 'កំណត់ចំណាំ')}
+            </span>
             <input
               value={mvReason}
+              required={moveNeedsReason}
               onChange={(e) => setMvReason(e.target.value)}
-              placeholder="Required for adjustments, damage, returns & transfers"
+              placeholder={mvType === 'RECEIPT' ? t('e.g. INV-2041 from ABC Trading', 'ឧ. INV-2041 ពី ABC Trading') : t('e.g. broken in delivery', 'ឧ. បែកពេលដឹក')}
               className={fieldCls}
             />
           </label>
+          {mvType === 'RECEIPT' && (
+            <p className="rounded-xl bg-sky-50 p-2.5 text-[11px] text-sky-900">
+              <Icon name="info" className="mr-1 align-[-3px] text-[14px]" />
+              {t('Buying from a supplier you will pay later? Use Vendors → Purchase orders → Receive, so the bill is matched too.', 'ទិញពីអ្នកផ្គត់ផ្គង់ ហើយបង់ពេលក្រោយ? ប្រើ Vendors → បញ្ជាទិញ → ទទួល ដើម្បីផ្គូផ្គងវិក្កយបត្រផង។')}{' '}
+              <Link to="/app/vendors/orders" className="font-bold underline">
+                {t('Open purchase orders', 'បើកបញ្ជាទិញ')}
+              </Link>
+            </p>
+          )}
           <div className="flex justify-end gap-2 pt-1">
             <button type="button" onClick={() => setMoveOpen(false)} className={btnSecondary}>
-              <Icon name="close" className="text-[15px]" /> Cancel
+              <Icon name="close" className="text-[15px]" /> {t('Cancel', 'បោះបង់')}
             </button>
-            <button type="submit" disabled={!mvProductId || moveMut.isPending} className={btnPrimary}>
-              <Icon name="check" className="text-[15px]" /> Apply Movement
+            <button type="submit" disabled={!mvProductId || moveMut.isPending || (moveNeedsReason && !mvReason.trim()) || !Number(mvQty)} className={btnPrimary}>
+              <Icon name="check" className="text-[15px]" /> {t('Save', 'រក្សាទុក')}
             </button>
           </div>
         </form>
       </Modal>
 
-      {/* MODAL: STOCK POLICY SETTINGS */}
-      <Modal open={Boolean(policyProduct)} onClose={() => setPolicyProduct(null)} title={policyProduct ? `Stock Policy — ${policyProduct.name}` : 'Stock Policy'}>
+      {/* MODAL: STOCK RULES */}
+      <Modal open={Boolean(policyProduct)} onClose={() => setPolicyProduct(null)} title={policyProduct ? `${t('Stock rules', 'ច្បាប់ស្តុក')} — ${pname(policyProduct)}` : t('Stock rules', 'ច្បាប់ស្តុក')}>
         <form
           className="space-y-3 text-xs"
           onSubmit={(e) => {
@@ -976,37 +1342,126 @@ export function StockManagementPanel() {
         >
           <div className="grid grid-cols-2 gap-3">
             <label className="block">
-              <span className="mb-1 block font-semibold text-slate-600">Reorder Level</span>
+              <span className="mb-1 block font-semibold text-slate-600">{t('Reorder when stock is at', 'បញ្ជាទិញពេលស្តុកនៅ')}</span>
               <input type="number" min={0} value={polReorder} onChange={(e) => setPolReorder(e.target.value)} className={cx(fieldCls, 'font-code-mono')} />
             </label>
             <label className="block">
-              <span className="mb-1 block font-semibold text-slate-600">Low-Stock Alert Threshold</span>
+              <span className="mb-1 block font-semibold text-slate-600">{t('Warn me at (low stock)', 'ជូនដំណឹងពេល (ស្តុកទាប)')}</span>
               <input type="number" min={0} value={polLow} onChange={(e) => setPolLow(e.target.value)} className={cx(fieldCls, 'font-code-mono')} />
             </label>
           </div>
           <div className="grid grid-cols-2 gap-3">
             <label className="block">
-              <span className="mb-1 block font-semibold text-slate-600">Default Warehouse</span>
-              <input value={polWh} onChange={(e) => setPolWh(e.target.value)} className={fieldCls} />
+              <span className="mb-1 block font-semibold text-slate-600">{t('Default warehouse', 'ឃ្លាំងលំនាំដើម')}</span>
+              <select value={polWh} onChange={(e) => setPolWh(e.target.value)} className={fieldCls}>
+                {[...new Set([...warehouseNames, polWh])].map((w) => (
+                  <option key={w} value={w}>
+                    {w}
+                  </option>
+                ))}
+              </select>
             </label>
             <label className="block">
-              <span className="mb-1 block font-semibold text-slate-600">Unit Cost / WAC ($)</span>
+              <span className="mb-1 block font-semibold text-slate-600">{t('Cost price ($)', 'ថ្លៃដើម ($)')}</span>
               <input type="number" step="any" min={0} value={polCost} onChange={(e) => setPolCost(e.target.value)} className={cx(fieldCls, 'font-code-mono')} />
             </label>
           </div>
           <label className="flex items-center gap-2 pt-1 font-semibold text-slate-700">
             <input type="checkbox" checked={polNeg} onChange={(e) => setPolNeg(e.target.checked)} className="rounded" />
-            Allow negative stock (backorders permitted when on-hand hits 0)
+            {t('Allow selling below zero (back-orders)', 'អនុញ្ញាតលក់ពេលស្តុកអស់ (បញ្ជាទុកមុន)')}
           </label>
           <div className="flex justify-end gap-2 pt-1">
             <button type="button" onClick={() => setPolicyProduct(null)} className={btnSecondary}>
-              <Icon name="close" className="text-[15px]" /> Cancel
+              <Icon name="close" className="text-[15px]" /> {t('Cancel', 'បោះបង់')}
             </button>
             <button type="submit" disabled={policyMut.isPending} className={btnPrimary}>
-              <Icon name="save" className="text-[15px]" /> Save Policy
+              <Icon name="save" className="text-[15px]" /> {t('Save', 'រក្សាទុក')}
             </button>
           </div>
         </form>
+      </Modal>
+
+      {/* MODAL: PURCHASE ORDERS FROM THE REORDER LIST */}
+      <Modal open={Boolean(poGroups)} onClose={() => setPoGroups(null)} title={t('Make purchase orders', 'បង្កើតបញ្ជាទិញ')}>
+        {poGroups && (
+          <div className="space-y-3 text-xs">
+            <p className="text-slate-500">{t('One purchase order per supplier. Check the quantities and prices, then make them. You receive the goods later from Vendors → Purchase orders.', 'មួយបញ្ជាទិញសម្រាប់អ្នកផ្គត់ផ្គង់ម្នាក់។ ពិនិត្យចំនួន និងតម្លៃ រួចបង្កើត។ ទទួលទំនិញពេលក្រោយក្នុង Vendors → បញ្ជាទិញ។')}</p>
+            <datalist id="stock-po-vendors">
+              {(vendorsQ.data?.items ?? []).map((v) => (
+                <option key={v.id} value={v.companyName} />
+              ))}
+            </datalist>
+            {poGroups.map((g, gi) => (
+              <div key={g.key} className="space-y-2 rounded-2xl border border-slate-200 p-3">
+                <label className="block">
+                  <span className="mb-1 block font-semibold text-slate-600">{t('Supplier', 'អ្នកផ្គត់ផ្គង់')}</span>
+                  <input
+                    list="stock-po-vendors"
+                    value={g.vendorName}
+                    onChange={(e) => setPoGroups((cur) => cur!.map((x, i) => (i === gi ? { ...x, vendorName: e.target.value } : x)))}
+                    placeholder={t('Type or choose a supplier', 'វាយ ឬជ្រើសអ្នកផ្គត់ផ្គង់')}
+                    className={cx(fieldCls, !g.vendorName.trim() && 'border-amber-400 bg-amber-50')}
+                  />
+                </label>
+                <table className="w-full">
+                  <thead className="text-[10px] uppercase text-outline">
+                    <tr>
+                      <th className="py-1 text-left">{t('Product', 'ផលិតផល')}</th>
+                      <th className="w-24 py-1 text-right">{t('Qty', 'ចំនួន')}</th>
+                      <th className="w-28 py-1 text-right">{t('Unit price $', 'តម្លៃឯកតា $')}</th>
+                      <th className="w-8" />
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {g.lines.map((l, li) => {
+                      const set = (patch: Partial<PoGroup['lines'][number]>) => setPoGroups((cur) => cur!.map((x, i) => (i === gi ? { ...x, lines: x.lines.map((y, j) => (j === li ? { ...y, ...patch } : y)) } : x)));
+                      return (
+                        <tr key={l.productId}>
+                          <td className="py-1 pr-2">
+                            <div className="font-semibold text-slate-800">{l.name}</div>
+                            <div className="font-code-mono text-[10px] text-outline">{l.sku}</div>
+                          </td>
+                          <td className="py-1">
+                            <input type="number" min={1} value={l.qty} onChange={(e) => set({ qty: e.target.value })} className={cx(fieldCls, 'text-right font-code-mono')} />
+                          </td>
+                          <td className="py-1 pl-1.5">
+                            <input type="number" min={0} step="any" value={l.unitCost} onChange={(e) => set({ unitCost: e.target.value })} className={cx(fieldCls, 'text-right font-code-mono')} />
+                          </td>
+                          <td className="py-1 text-right">
+                            <button
+                              type="button"
+                              onClick={() => setPoGroups((cur) => cur!.map((x, i) => (i === gi ? { ...x, lines: x.lines.filter((_, j) => j !== li) } : x)).filter((x) => x.lines.length))}
+                              className="flex h-8 w-8 items-center justify-center rounded-lg text-rose-500 hover:bg-rose-50"
+                              aria-label={t('Remove', 'លុប')}
+                            >
+                              <Icon name="close" className="text-[16px]" />
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+                <div className="text-right font-code-mono text-[12px] font-bold text-slate-800">
+                  {t('Total', 'សរុប')}: ${g.lines.reduce((s, l) => s + (Number(l.qty) || 0) * (Number(l.unitCost) || 0), 0).toFixed(2)}
+                </div>
+              </div>
+            ))}
+            <div className="flex items-center justify-between gap-2 pt-1">
+              <Link to="/app/vendors/orders" className="text-[11px] font-bold text-primary hover:underline">
+                {t('See all purchase orders', 'មើលបញ្ជាទិញទាំងអស់')} →
+              </Link>
+              <div className="flex gap-2">
+                <button type="button" onClick={() => setPoGroups(null)} className={btnSecondary}>
+                  {t('Cancel', 'បោះបង់')}
+                </button>
+                <button type="button" disabled={poMut.isPending || !poGroups.length || poGroups.some((g) => !g.vendorName.trim())} onClick={() => poMut.mutate(poGroups)} className={btnPrimary}>
+                  <Icon name="shopping_cart" className="text-[16px]" /> {t(`Make ${poGroups.length} purchase order(s)`, `បង្កើត ${poGroups.length} បញ្ជាទិញ`)}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </Modal>
     </div>
   );

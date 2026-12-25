@@ -1,4 +1,17 @@
 /** Thin fetch wrapper: same-origin cookies, CSRF header, typed errors. */
+/** Plan upgrade errors carry the message in both languages: show the one the user reads. */
+function localMessage(message: string, details: unknown): string {
+  const d = details as { messageEn?: unknown; messageKm?: unknown } | null | undefined;
+  if (!d || typeof d !== 'object' || typeof d.messageEn !== 'string') return message;
+  let lang = 'en';
+  try {
+    lang = window.localStorage.getItem('nexora-lang') ?? 'en';
+  } catch {
+    /* no storage */
+  }
+  return lang === 'km' && typeof d.messageKm === 'string' ? d.messageKm : d.messageEn;
+}
+
 export class ApiError extends Error {
   constructor(
     public status: number,
@@ -6,7 +19,11 @@ export class ApiError extends Error {
     public details?: unknown,
     public issues?: { path: string; message: string }[],
   ) {
-    super(message);
+    super(localMessage(message, details));
+  }
+  /** The plan does not allow this; Billing & Plan can fix it. */
+  get upgradeRequired(): boolean {
+    return Boolean((this.details as { upgrade?: unknown } | null | undefined)?.upgrade);
   }
 }
 
