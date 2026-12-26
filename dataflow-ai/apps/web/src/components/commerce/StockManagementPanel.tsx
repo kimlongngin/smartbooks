@@ -885,7 +885,6 @@ export function StockManagementPanel() {
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-outline-variant/15 p-4">
             <div>
               <h3 className="text-sm font-bold text-on-surface">{t('Products to reorder', 'ផលិតផលត្រូវបញ្ជាទិញ')}</h3>
-              <p className="text-xs text-outline">{t('The suggested quantity covers about 14 days of sales, or twice the reorder level.', 'ចំនួនណែនាំគ្រប់លក់ប្រហែល ១៤ថ្ងៃ ឬពីរដងនៃកម្រិតបញ្ជាទិញ។')}</p>
             </div>
             {lowItems.length > 0 && (
               <div className="flex flex-wrap items-center gap-2">
@@ -976,9 +975,6 @@ export function StockManagementPanel() {
                 <h3 className="flex items-center gap-1.5 text-sm font-bold text-on-surface">
                   <Icon name="fact_check" className="text-[18px] text-primary" /> {t('Count stock on the shelf', 'រាប់ស្តុកលើធ្នើ')}
                 </h3>
-                <p className="mt-0.5 text-xs text-outline">
-                  {t('Pick the warehouse, type what you counted, then post. Only the differences are saved, as adjustments in the books.', 'ជ្រើសឃ្លាំង វាយចំនួនដែលបានរាប់ រួចកត់ត្រា។ មានតែភាពខុសគ្នាប៉ុណ្ណោះត្រូវរក្សាទុក ជាការកែតម្រូវក្នុងបញ្ជី។')}
-                </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <select

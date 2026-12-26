@@ -12,6 +12,7 @@ import { loadTimeline, markWon, normalizePhone, onInbound, sendConversationReply
 import { englishGloss, khmerFromEnglish, translationAvailable } from './localTranslate';
 import { speak, spokenText, voiceRepliesAvailable } from './voiceMessages';
 import { thinks } from './ollamaText';
+import { aiNoticeSent, aiNoticeText, aiOutsideCambodia, hasAiConsent, isAgreement, recordAiConsent, recordAiNoticeSent } from './aiPrivacy';
 
 /**
  * AI Sales Agent: a local LLM (Ollama, e.g. Qwen2.5 / Qwen3) answering Sales Inbox customers.
@@ -2715,6 +2716,28 @@ async function answerOnce(conversationId: string, trigger: 'INBOUND' | 'MANUAL')
   }
   const autoAllowed = web || plan.aiAgentAuto;
   const mode: AgentMode = trigger === 'MANUAL' ? 'SUGGEST' : web || (rule.mode === 'AUTO' && autoAllowed) ? 'AUTO' : 'SUGGEST';
+  // Privacy: with an AI provider outside Cambodia, a Telegram / Facebook customer agrees first (the web chat asks on its page).
+  if (!web && (await aiOutsideCambodia()) && !(await hasAiConsent('sales_conversation', conv.id))) {
+    if (trigger === 'MANUAL') {
+      throw new HttpError(409, 'This customer has not agreed to AI replies yet (the AI provider is outside Cambodia). Answer them yourself, or wait until they reply OK to the privacy notice.');
+    }
+    const noticeSent = await aiNoticeSent(conv.id);
+    // Back-to-back customer messages are joined with new lines: the agreement is the latest one.
+    const latestLine = customerText.split('\n').filter((l) => l.trim()).at(-1) ?? '';
+    if (noticeSent && history.at(-1)?.role === 'user' && isAgreement(latestLine)) {
+      await recordAiConsent('sales_conversation', conv.id, conv.companyId, { channel: conv.channel });
+    } else {
+      // Comment threads are public: no notice there, staff answer by hand.
+      if (!noticeSent && !conv.channel.endsWith('_COMMENT')) {
+        const sent = await sendConversationReply({ conversation: conv, text: aiNoticeText(), byName: `${settings.agentName} (AI)`, userId: null, claim: false }).catch((e) => {
+          logger.warn({ err: e, conversationId: conv.id }, '[ai-sales] privacy notice not sent');
+          return null;
+        });
+        if (sent) await recordAiNoticeSent(conv.id, conv.companyId);
+      }
+      return null;
+    }
+  }
   // Every answer uses one AI reply from the month's allowance.
   try {
     await reserveQuota(conv.companyId, 'ai');

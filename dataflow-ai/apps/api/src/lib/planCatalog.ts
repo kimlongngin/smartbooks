@@ -25,6 +25,7 @@ export const PLAN_RANK: Record<string, number> = {
 /** The cheapest public plan that has a feature, for "upgrade to …" messages. */
 export const FEATURE_MIN_PLAN: Record<string, { en: string; km: string }> = {
   posAdvanced: { en: 'Starter', km: 'ចាប់ផ្តើម' },
+  offlinePos: { en: 'Starter', km: 'ចាប់ផ្តើម' },
   tableOrdering: { en: 'Starter', km: 'ចាប់ផ្តើម' },
   socialPublishingEnabled: { en: 'Starter', km: 'ចាប់ផ្តើម' },
   stockTransfers: { en: 'Business', km: 'អាជីវកម្ម' },
@@ -75,6 +76,7 @@ const FREE_LIMITS = {
   maxSocialAccounts: 0,
   maxSocialPostsPerMonth: 0,
   posAdvanced: false,
+  offlinePos: false,
   tableOrdering: false,
   stockTransfers: false,
   aiSalesAgent: false,
@@ -105,6 +107,7 @@ const STARTER_LIMITS = {
   maxSocialAccounts: 1,
   maxSocialPostsPerMonth: 100,
   posAdvanced: true,
+  offlinePos: true,
   tableOrdering: true,
   poweredByBranding: false,
 };

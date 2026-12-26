@@ -596,18 +596,23 @@ export default function SalesInvoicesPage() {
 
   // ── online / offline, the waiting-sales queue and the customer screen ──
   const online = useOnline();
-  // Plan: offline selling, the customer screen and split payments are on Starter and up.
+  // Plan: the customer screen and split payments are on Starter and up; offline selling too (and on Free during the launch offer).
   const planQ = useQuery({
     queryKey: ['subscriptions', 'entitlements', activeCompany?.id],
-    queryFn: () => api<{ quotas?: { posAdvanced?: boolean } }>('/subscriptions/entitlements'),
+    queryFn: () => api<{ quotas?: { posAdvanced?: boolean; offlinePos?: boolean } }>('/subscriptions/entitlements'),
     enabled: Boolean(activeCompany?.id),
     staleTime: 60_000,
     retry: false,
   });
   const posAdvanced = planQ.data?.quotas?.posAdvanced !== false;
+  const offlinePos = (planQ.data?.quotas?.offlinePos ?? planQ.data?.quotas?.posAdvanced) !== false;
   const posUpgradeMsg = tx(
-    'Offline selling, the customer screen and split payments are on the Starter plan and up. Upgrade in Billing & Plan.',
-    'ការលក់ពេលគ្មានអ៊ីនធឺណិត អេក្រង់អតិថិជន និងការបង់ច្រើនវិធី មានក្នុងគម្រោង ចាប់ផ្តើម ឡើងទៅ។ សូមដំឡើងគម្រោង។',
+    'The customer screen and split payments are on the Starter plan and up. Upgrade in Billing & Plan.',
+    'អេក្រង់អតិថិជន និងការបង់ច្រើនវិធី មានក្នុងគម្រោង ចាប់ផ្តើម ឡើងទៅ។ សូមដំឡើងគម្រោង។',
+  );
+  const offlineUpgradeMsg = tx(
+    'Selling with no internet is on the Starter plan and up. Upgrade in Billing & Plan.',
+    'ការលក់ពេលគ្មានអ៊ីនធឺណិត មានក្នុងគម្រោង ចាប់ផ្តើម ឡើងទៅ។ សូមដំឡើងគម្រោង។',
   );
   const offlineQ = useOfflineQueue(cid);
   const [showOfflineModal, setShowOfflineModal] = useState(false);
@@ -849,7 +854,7 @@ export default function SalesInvoicesPage() {
     mutationFn: async (): Promise<{ offline: OfflineSale } | { offline?: undefined; orderNumber: string; preview: SalesDoc | null }> => {
       if (cart.length === 0) throw new Error('Please select at least one product');
       const body = checkoutBody(paysForServer());
-      if (!online && !posAdvanced) throw new Error(posUpgradeMsg);
+      if (!online && !offlinePos) throw new Error(offlineUpgradeMsg);
       if (!online) return { offline: queueOffline(body) };
       let res: { order: { id: string; orderNumber: string }; invoiceDocumentId: string | null; receiptDocumentId: string | null; changeDue: number; replayed: boolean };
       try {
@@ -859,7 +864,7 @@ export default function SalesInvoicesPage() {
         // The internet dropped while sending: keep the sale (same key, so it is never made twice).
         if (isNetworkError(e)) {
           reportNetwork(false);
-          if (!posAdvanced) throw new Error(tx('No internet. Try again when you are back online.', 'គ្មានអ៊ីនធឺណិត។ សូមព្យាយាមម្ដងទៀតពេលមានអ៊ីនធឺណិត។'));
+          if (!offlinePos) throw new Error(tx('No internet. Try again when you are back online.', 'គ្មានអ៊ីនធឺណិត។ សូមព្យាយាមម្ដងទៀតពេលមានអ៊ីនធឺណិត។'));
           return { offline: queueOffline(body) };
         }
         throw e;

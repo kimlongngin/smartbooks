@@ -113,6 +113,184 @@ const DEFAULT_PLAN_FORM = {
   advancedRbac: false,
 };
 
+/** Riel per US dollar for plan prices shown in riel and for KHQR plan payments in riel. */
+type LaunchOfferResponse = {
+  state: { active: boolean; endedAt: string | null };
+  progress: {
+    weeklySellingShops: number;
+    targetWeeklySellingShops: number;
+    retention90dPct: number | null;
+    retentionCohort: number;
+    targetRetention90dPct: number;
+    starterSlotsUsed: number;
+    starterSlots: number;
+  };
+  rules: { freeProducts: number; trialDays: number; starterFirstYearCents: number; starterSlots: number; setupFreeShops: number };
+};
+
+/** Launch offer (business plan "Launch phase"): on until both targets are met, then the admin moves new shops to the standard plans. */
+function LaunchOfferCard({ km }: { km: boolean }) {
+  const qc = useQueryClient();
+  const launchQ = useQuery({ queryKey: ['admin', 'subscriptions', 'launch-offer'], queryFn: () => api<LaunchOfferResponse>('/admin/subscriptions/launch-offer') });
+  const saveMut = useMutation({
+    mutationFn: (active: boolean) => api<LaunchOfferResponse>('/admin/subscriptions/launch-offer', { method: 'PUT', body: { active } }),
+    onSuccess: (r) => {
+      toast.success(
+        r.state.active
+          ? km ? 'ការផ្តល់ជូនពេលបើកដំណើរការ បានបើក' : 'Launch offer is on'
+          : km ? 'ការផ្តល់ជូនបានបញ្ចប់។ ហាងថ្មីប្រើគម្រោងស្តង់ដារ' : 'Launch offer ended. New shops get the standard plans',
+      );
+      void qc.invalidateQueries({ queryKey: ['admin', 'subscriptions', 'launch-offer'] });
+      void qc.invalidateQueries({ queryKey: ['public', 'plans'] });
+    },
+    onError: (e) => toast.error(errorMessage(e)),
+  });
+  const d = launchQ.data;
+  const active = d?.state.active ?? true;
+  const p = d?.progress;
+  const weeklyMet = Boolean(p && p.weeklySellingShops >= p.targetWeeklySellingShops);
+  const retentionMet = Boolean(p && p.retention90dPct !== null && p.retention90dPct >= p.targetRetention90dPct);
+  const toggle = () => {
+    const ask = active
+      ? km
+        ? 'បញ្ចប់ការផ្តល់ជូនពេលបើកដំណើរការ? ហាងថ្មីនឹងទទួលគម្រោងស្តង់ដារ (សាកល្បង ១៤ ថ្ងៃ, ឥតគិតថ្លៃ ១០០ ទំនិញ / ៣០០ ការលក់)។ ហាងដែលចូលរួចហើយ រក្សាលក្ខខណ្ឌដដែល។'
+        : 'End the launch offer? New shops get the standard plans (14-day trial, Free with 100 products and 300 sales a month). Shops that joined already keep their launch terms.'
+      : km
+        ? 'បើកការផ្តល់ជូនពេលបើកដំណើរការម្ដងទៀត?'
+        : 'Turn the launch offer back on?';
+    if (window.confirm(ask)) saveMut.mutate(!active);
+  };
+  const Target = ({ met, label, value }: { met: boolean; label: string; value: string }) => (
+    <div className={cx('rounded-2xl px-3 py-2 ring-1', met ? 'bg-emerald-50 ring-emerald-200' : 'bg-surface-container-low ring-outline-variant/20')}>
+      <div className="flex items-center gap-1 text-[11px] font-semibold text-outline">
+        <Icon name={met ? 'check_circle' : 'radio_button_unchecked'} className={cx('text-[15px]', met ? 'text-emerald-600' : 'text-outline')} />
+        {label}
+      </div>
+      <div className="mt-0.5 font-code-mono text-sm font-bold text-on-surface">{value}</div>
+    </div>
+  );
+  return (
+    <div className="rounded-3xl bg-surface-container-lowest p-4 shadow-sm ring-1 ring-outline-variant/15 md:col-span-2 xl:col-span-4">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <span className={cx('flex h-10 w-10 items-center justify-center rounded-xl', active ? 'bg-amber-100 text-amber-700' : 'bg-slate-100 text-slate-500')}>
+            <Icon name="rocket_launch" className="text-[20px]" />
+          </span>
+          <div>
+            <div className="flex items-center gap-2 text-sm font-bold text-on-surface">
+              {km ? 'ការផ្តល់ជូនពេលបើកដំណើរការ' : 'Launch offer'}
+              <span className={cx('rounded-full px-2 py-0.5 text-[10px] font-bold', active ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600')}>
+                {active ? (km ? 'កំពុងបើក' : 'On') : km ? 'បានបញ្ចប់' : 'Ended'}
+              </span>
+            </div>
+            <div className="text-xs text-outline">
+              {km
+                ? `ឥតគិតថ្លៃ: លក់មិនកំណត់ ទំនិញ ${(d?.rules.freeProducts ?? 1000).toLocaleString('en-US')} លក់ពេលគ្មានអ៊ីនធឺណិត · សាកល្បង ${d?.rules.trialDays ?? 30} ថ្ងៃ · ចាប់ផ្តើម $${(d?.rules.starterFirstYearCents ?? 9000) / 100} ឆ្នាំដំបូង (${d?.rules.starterSlots ?? 100} ហាងដំបូង) · ការរៀបចំឥតគិតថ្លៃ ${d?.rules.setupFreeShops ?? 20} ហាងដំបូង`
+                : `Free: unlimited sales, ${(d?.rules.freeProducts ?? 1000).toLocaleString('en-US')} products, offline selling · ${d?.rules.trialDays ?? 30}-day trial · Starter $${(d?.rules.starterFirstYearCents ?? 9000) / 100} first year (first ${d?.rules.starterSlots ?? 100} shops) · free setup for the first ${d?.rules.setupFreeShops ?? 20} shops`}
+            </div>
+            {!active && d?.state.endedAt && (
+              <div className="text-[11px] text-outline">
+                {km ? 'បានបញ្ចប់' : 'Ended'} {new Date(d.state.endedAt).toLocaleDateString()}
+              </div>
+            )}
+          </div>
+        </div>
+        <button
+          type="button"
+          disabled={saveMut.isPending || launchQ.isLoading}
+          onClick={toggle}
+          className={cx(
+            'inline-flex h-9 items-center rounded-full px-4 text-xs font-bold disabled:opacity-40',
+            active ? 'bg-surface-container-low text-on-surface ring-1 ring-outline-variant/30 hover:bg-surface-container' : 'bg-primary text-white hover:bg-primary/90',
+          )}
+        >
+          {active ? (km ? 'បញ្ចប់ ហើយប្រើគម្រោងស្តង់ដារ' : 'End and use standard plans') : km ? 'បើកម្ដងទៀត' : 'Turn on again'}
+        </button>
+      </div>
+      {p && (
+        <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
+          <Target
+            met={weeklyMet}
+            label={km ? 'ហាងលក់ក្នុង ៧ ថ្ងៃចុងក្រោយ' : 'Shops selling in the last 7 days'}
+            value={`${p.weeklySellingShops} / ${p.targetWeeklySellingShops}`}
+          />
+          <Target
+            met={retentionMet}
+            label={km ? 'ហាងនៅលក់ក្រោយ ៩០ ថ្ងៃ' : 'Shops still selling after 90 days'}
+            value={p.retention90dPct === null ? (km ? 'មិនទាន់មានទិន្នន័យ' : 'No data yet') : `${p.retention90dPct}% / ${p.targetRetention90dPct}% (${p.retentionCohort} ${km ? 'ហាង' : 'shops'})`}
+          />
+          <Target
+            met={p.starterSlotsUsed >= p.starterSlots}
+            label={km ? 'ចាប់ផ្តើម $90 បានប្រើ' : 'Starter $90 places used'}
+            value={`${p.starterSlotsUsed} / ${p.starterSlots}`}
+          />
+        </div>
+      )}
+      {active && weeklyMet && retentionMet && (
+        <div className="mt-2 rounded-2xl bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-900 ring-1 ring-emerald-200">
+          {km ? 'គោលដៅទាំងពីរបានសម្រេច។ អ្នកអាចប្តូរហាងថ្មីទៅគម្រោងស្តង់ដារ។' : 'Both targets are met. You can move new shops to the standard plans.'}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function KhrRateCard({ km }: { km: boolean }) {
+  const qc = useQueryClient();
+  const rateQ = useQuery({ queryKey: ['admin', 'subscriptions', 'khr-rate'], queryFn: () => api<{ khrPerUsd: number }>('/admin/subscriptions/khr-rate') });
+  const [draft, setDraft] = useState('');
+  const saveMut = useMutation({
+    mutationFn: (khrPerUsd: number) => api<{ khrPerUsd: number }>('/admin/subscriptions/khr-rate', { method: 'PUT', body: { khrPerUsd } }),
+    onSuccess: (r) => {
+      toast.success(km ? `អត្រាប្តូរប្រាក់ ១ ដុល្លារ = ${r.khrPerUsd.toLocaleString('en-US')} ៛` : `Rate saved: $1 = ${r.khrPerUsd.toLocaleString('en-US')} ៛`);
+      setDraft('');
+      void qc.invalidateQueries({ queryKey: ['admin', 'subscriptions', 'khr-rate'] });
+      void qc.invalidateQueries({ queryKey: ['public', 'plans'] });
+    },
+    onError: (e) => toast.error(errorMessage(e)),
+  });
+  const current = rateQ.data?.khrPerUsd ?? 4100;
+  const value = draft === '' ? String(current) : draft;
+  const n = Math.round(Number(value));
+  const valid = Number.isFinite(n) && n >= 1000 && n <= 10000;
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl bg-surface-container-lowest p-4 shadow-sm ring-1 ring-outline-variant/15 md:col-span-2 xl:col-span-4">
+      <div className="flex items-center gap-3">
+        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700">
+          <Icon name="currency_exchange" className="text-[20px]" />
+        </span>
+        <div>
+          <div className="text-sm font-bold text-on-surface">{km ? 'តម្លៃជាដុល្លារ និងរៀល' : 'US dollar and riel prices'}</div>
+          <div className="text-xs text-outline">
+            {km
+              ? 'តម្លៃគម្រោងកំណត់ជាដុល្លារ។ អត្រានេះបង្ហាញតម្លៃជារៀល ហើយប្រើពេលអតិថិជនបង់ KHQR ជារៀល។'
+              : 'Plans are priced in US dollars. This rate shows the riel price and is used when a customer pays by KHQR in riel.'}
+          </div>
+        </div>
+      </div>
+      <div className="flex items-center gap-2">
+        <span className="font-code-mono text-sm font-bold text-on-surface">$1 =</span>
+        <input
+          value={value}
+          onChange={(e) => setDraft(e.target.value.replace(/[^\d]/g, ''))}
+          inputMode="numeric"
+          aria-label={km ? 'រៀលក្នុងមួយដុល្លារ' : 'Riel per US dollar'}
+          className="h-9 w-24 rounded-xl bg-surface-container-low px-3 text-right font-code-mono text-sm font-bold ring-1 ring-outline-variant/30 focus:outline-none focus:ring-2 focus:ring-primary/40"
+        />
+        <span className="font-code-mono text-sm font-bold text-on-surface">៛</span>
+        <button
+          type="button"
+          disabled={!valid || n === current || saveMut.isPending}
+          onClick={() => saveMut.mutate(n)}
+          className="inline-flex h-9 items-center rounded-full bg-primary px-4 text-xs font-bold text-white hover:bg-primary/90 disabled:opacity-40"
+        >
+          {km ? 'រក្សាទុក' : 'Save'}
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export default function AdminSubscriptionsPage() {
   const qc = useQueryClient();
   const { lang, setLang } = useI18n();
@@ -754,6 +932,8 @@ export default function AdminSubscriptionsPage() {
             ) : (
               /* Plans Management Tab */
               <section className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
+                <LaunchOfferCard km={km} />
+                <KhrRateCard km={km} />
                 {d.plans.map((p) => (
                   <div
                     key={p.id}
@@ -777,7 +957,7 @@ export default function AdminSubscriptionsPage() {
                       </div>
                       <div className="mt-3 space-y-1 font-code-mono text-xs text-on-surface-variant">
                         <div>Uploads: {String(p.entitlements.maxUploadsPerMonth ?? '—')}</div>
-                        <div>AI Calls: {String(p.entitlements.maxAiRequestsPerMonth ?? '—')}</div>
+                        <div>AI replies: {String(p.entitlements.maxAiRequestsPerMonth ?? '—')}</div>
                         <div>ETL Runs: {String(p.entitlements.maxEtlRunsPerMonth ?? '—')}</div>
                         <div>API: {p.entitlements.apiConnections ? '✓' : '✗'} · Studio: {p.entitlements.customDashboardEditing ? '✓' : '✗'}</div>
                       </div>
@@ -905,7 +1085,7 @@ export default function AdminSubscriptionsPage() {
                 <input type="number" value={planForm.maxUploadsPerMonth} onChange={(e) => setPlanForm({ ...planForm, maxUploadsPerMonth: e.target.value })} className="mt-1 h-9 w-full rounded-lg bg-surface-container-low px-3 text-sm" />
               </div>
               <div>
-                <label className="text-xs font-semibold">AI Calls / mo (-1=∞)</label>
+                <label className="text-xs font-semibold">AI replies / mo (-1=∞)</label>
                 <input type="number" value={planForm.maxAiRequestsPerMonth} onChange={(e) => setPlanForm({ ...planForm, maxAiRequestsPerMonth: e.target.value })} className="mt-1 h-9 w-full rounded-lg bg-surface-container-low px-3 text-sm" />
               </div>
               <div>

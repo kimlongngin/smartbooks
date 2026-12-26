@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { ah, audit, HttpError, prisma } from '../lib/core';
 import { requireAuth } from '../middleware/auth';
 import { requireCompany } from '../middleware/company';
-import { assertPurchasablePlan, getActiveSubscription, paidPeriodFor } from '../lib/subscriptions';
+import { assertPurchasablePlan, getActiveSubscription, getSubscriptionKhrRate, paidPeriodFor } from '../lib/subscriptions';
 import { calculateModularQuote, getNow, syncEntitlementsOnVerifiedPayment } from '../lib/entitlements';
 import { generateDynamicKhqr, getBakongConfig, recordSandboxSettlement, verifyBakongTransactionByMd5 } from '../lib/bakongKhqr';
 
@@ -253,6 +253,7 @@ bakongPaymentsRouter.post(
       getActiveSubscription(companyId),
       calculateModularQuote({
         planCode: body.planCode,
+        companyId,
         billingCycle: body.billingCycle,
         selectedModules: body.selectedModules,
         extraSeats: body.extraSeats,
@@ -264,7 +265,7 @@ bakongPaymentsRouter.post(
     }
 
     const usdCents = quote.totalPriceCents;
-    const amountCents = body.currency === 'KHR' ? usdCents * 4100 : usdCents;
+    const amountCents = body.currency === 'KHR' ? usdCents * (await getSubscriptionKhrRate()) : usdCents;
     const now = getNow();
     const expiresAt = new Date(now.getTime() + INTENT_TTL_MS);
     const shortRef = randomUUID().replace(/-/g, '').slice(0, 10).toUpperCase();

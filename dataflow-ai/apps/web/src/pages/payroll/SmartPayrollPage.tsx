@@ -692,30 +692,41 @@ export default function SmartPayrollPage() {
           })}
         </div>
 
-        {/* Statutory Rules Info & Sign-Off Banner */}
+        {/* Statutory Rules Compact Bar */}
         {kpis && !kpis.ruleProfessionallyApproved && (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-blue-200/80 bg-blue-50/70 px-4 py-3 text-xs text-slate-800">
-            <div className="flex items-start gap-2.5">
-              <Icon name="gavel" className="mt-0.5 shrink-0 text-[19px] text-blue-600" />
-              <div className="space-y-0.5">
-                <div className="font-bold text-slate-900">
-                  {km
-                    ? 'អត្រាពន្ធប្រាក់បៀវត្សរ៍ (GDT) និង ប.ស.ស. (NSSF) កម្ពុជាដែលកំពុងប្រើ — រង់ចាំការបញ្ជាក់'
-                    : 'Active Cambodia GDT & NSSF Rates — Pending Your Confirmation'}
-                </div>
-                <div className="text-[11.5px] text-slate-600">
-                  {km
-                    ? 'ពន្ធប្រាក់បៀវត្សរ៍ (ToS): 0%–20% (លើស 1,500,000៛ · កាត់បន្ថយអ្នកក្នុងបន្ទុក 150,000៛) · ប.ស.ស. (កម្រិត 400,000៛–1,200,000៛): និយោជក 5.4% (គ្រោះថ្នាក់ការងារ 0.8% + សុខភាព 2.6% + សោធន 2%) និងបុគ្គលិក 2%។ សូមពិនិត្យ និងចុចអនុម័តមុនដំណើរការប្រាក់ខែផ្លូវការ។'
-                    : 'Tax on Salary (ToS): 0%–20% (exempt up to 1.5M KHR · 150k KHR/dependent) · NSSF (400k–1.2M KHR cap): Employer 5.4% (Risk 0.8% + Health 2.6% + Pension 2%) & Employee Pension 2%. Review and approve once to dismiss this notice.'}
-                </div>
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/90 border-l-4 border-l-blue-600 bg-white px-4 py-3 shadow-sm">
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+                <Icon name="gavel" className="text-[19px]" />
+              </span>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-[13px] font-bold text-slate-900">
+                  {km ? 'អត្រាពន្ធ GDT និង ប.ស.ស. (NSSF)' : 'Cambodia GDT & NSSF Rates'}
+                </span>
+                <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[10.5px] font-bold text-amber-700 ring-1 ring-amber-200/80">
+                  {km ? 'រង់ចាំអនុម័ត' : 'Pending approval'}
+                </span>
+              </div>
+              <div className="flex flex-wrap items-center gap-1.5 text-[11.5px]">
+                <span className="rounded-lg bg-slate-100 px-2.5 py-1 font-semibold text-slate-700">
+                  {km ? 'ពន្ធប្រាក់ខែ 0%–20%' : 'ToS 0%–20%'}
+                  <span className="ml-1 font-normal text-slate-500">({km ? '≤1.5M៛ លើកលែង' : '≤1.5M KHR exempt'})</span>
+                </span>
+                <span className="rounded-lg bg-slate-100 px-2.5 py-1 font-semibold text-slate-700">
+                  {km ? 'និយោជក NSSF 5.4%' : 'NSSF Employer 5.4%'}
+                </span>
+                <span className="rounded-lg bg-slate-100 px-2.5 py-1 font-semibold text-slate-700">
+                  {km ? 'បុគ្គលិក NSSF 2%' : 'NSSF Employee 2%'}
+                </span>
               </div>
             </div>
             <button
               type="button"
               onClick={() => navigate('/app/payroll/components')}
-              className="shrink-0 rounded-xl bg-blue-600 px-3.5 py-2 font-semibold text-white transition hover:bg-blue-700"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-blue-700"
             >
-              {km ? 'ពិនិត្យ & អនុម័ត' : 'Review & Approve'}
+              <span>{km ? 'ពិនិត្យ & អនុម័ត' : 'Review & Approve'}</span>
+              <Icon name="arrow_forward" className="text-[15px]" />
             </button>
           </div>
         )}

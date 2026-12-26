@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { Prisma, type BillingCycle, type SubscriptionPlan, type SubscriptionStatus, type WorkspaceSubscription } from '@prisma/client';
-import { prisma, HttpError } from './core';
+import { getSetting, prisma, HttpError } from './core';
 import { getPaymentProvider } from './paymentProvider';
 import {
   calculateModularQuote,
@@ -11,6 +11,7 @@ import {
   syncPlanModulesForAdminPlanChange,
 } from './entitlements';
 import { FEATURE_MIN_PLAN, FREE_PLAN_CODE, newPlanModules } from './planCatalog';
+import { freeCustomEntitlements, trialDaysFor } from './launchOffer';
 
 async function writeAudit(data: { actorId?: string; companyId?: string; action: string; entityType: string; entityId?: string; details?: Record<string, unknown> }) {
   await prisma.auditLog.create({
@@ -68,8 +69,10 @@ export interface PlanEntitlements {
   maxSalesPerMonth: number;
   /** Active employees on payroll. */
   maxPayrollEmployees: number;
-  /** POS extras: selling with no internet, the customer screen and split payments. */
+  /** POS extras: the customer screen and split payments. */
   posAdvanced: boolean;
+  /** Selling at the till with no internet (queued, then synced). */
+  offlinePos: boolean;
   tableOrdering: boolean;
   stockTransfers: boolean;
   /** AI sales agent drafts replies in the inbox (Suggest mode). */
@@ -121,6 +124,7 @@ export const DEFAULT_ENTITLEMENTS: PlanEntitlements = {
   maxSalesPerMonth: -1,
   maxPayrollEmployees: -1,
   posAdvanced: true,
+  offlinePos: true,
   tableOrdering: true,
   stockTransfers: true,
   aiSalesAgent: true,
@@ -131,6 +135,13 @@ export const DEFAULT_ENTITLEMENTS: PlanEntitlements = {
   aiVideoFlow: false,
   poweredByBranding: false,
 };
+
+/** Riel per US dollar for plan prices and KHQR plan payments in riel (Admin → Subscriptions; default 4,100). */
+export const SUBSCRIPTION_KHR_RATE_KEY = 'billing.khr_per_usd';
+export async function getSubscriptionKhrRate(): Promise<number> {
+  const v = Number(await getSetting<number>(SUBSCRIPTION_KHR_RATE_KEY, 4100).catch(() => 4100));
+  return Number.isFinite(v) && v >= 1000 && v <= 10000 ? Math.round(v) : 4100;
+}
 
 export const GRACE_PERIOD_DAYS = Number(process.env.SUBSCRIPTION_GRACE_DAYS ?? 14);
 export const RETENTION_DAYS = Number(process.env.SUBSCRIPTION_RETENTION_DAYS ?? 60);
@@ -206,7 +217,7 @@ async function createWorkspaceTrial(companyId: string): Promise<SubWithPlan> {
     ? await prisma.workspaceSubscription.findFirst({ where: { businessIdentityHash: bizHash, trialUsed: true }, select: { id: true } })
     : null;
 
-  const trialDays = trialPlan.trialDays > 0 ? trialPlan.trialDays : 14;
+  const trialDays = await trialDaysFor(trialPlan.trialDays);
 
   // One free trial per account: every company the same person creates shares their first trial's days.
   // (Platform admins setting up workspaces for customers are exempt.)
@@ -236,6 +247,7 @@ async function createWorkspaceTrial(companyId: string): Promise<SubWithPlan> {
           currentPeriodStart: now,
           currentPeriodEnd: FREE_PERIOD_END,
           businessIdentityHash: bizHash,
+          customEntitlements: await freeCustomEntitlements(companyId),
         },
         include: { plan: true },
       });
@@ -361,6 +373,7 @@ export async function moveToFreePlan(sub: SubWithPlan, notice: { type: string; m
   if (!free) return sub;
   const now = getNow();
   const freeModules = newPlanModules(FREE_PLAN_CODE);
+  const freeCustom = await freeCustomEntitlements(sub.companyId);
   const moved = await prisma.$transaction(async (tx) => {
     const n = await tx.workspaceSubscription.updateMany({
       where: { id: sub.id, status: sub.status, planId: sub.planId },
@@ -372,7 +385,7 @@ export async function moveToFreePlan(sub: SubWithPlan, notice: { type: string; m
         currentPeriodEnd: FREE_PERIOD_END,
         gracePeriodEndsAt: null,
         cancelAtPeriodEnd: false,
-        customEntitlements: Prisma.DbNull,
+        customEntitlements: freeCustom,
         extraSeats: 0,
         pendingChange: Prisma.DbNull,
       },
@@ -428,7 +441,12 @@ export async function getActiveSubscription(companyId: string): Promise<SubWithP
   }
 
   const now = getNow();
-  const trialDays = sub.plan.trialDays > 0 ? sub.plan.trialDays : 14;
+  const trialDays =
+    sub.trialStartsAt && sub.trialEndsAt
+      ? Math.max(1, Math.round((sub.trialEndsAt.getTime() - sub.trialStartsAt.getTime()) / 86400_000))
+      : sub.plan.trialDays > 0
+        ? sub.plan.trialDays
+        : 14;
 
   if (sub.status === 'TRIALING' && sub.trialEndsAt) {
     const msLeft = sub.trialEndsAt.getTime() - now.getTime();
@@ -557,7 +575,8 @@ export type BooleanFeature = {
 }[keyof PlanEntitlements];
 
 const FEATURE_LABEL: Partial<Record<BooleanFeature, { en: string; km: string; plural?: boolean }>> = {
-  posAdvanced: { en: 'Offline selling, the customer screen and split payments', km: 'ការលក់ពេលគ្មានអ៊ីនធឺណិត អេក្រង់អតិថិជន និងការបង់ច្រើនវិធី', plural: true },
+  posAdvanced: { en: 'The customer screen and split payments', km: 'អេក្រង់អតិថិជន និងការបង់ច្រើនវិធី', plural: true },
+  offlinePos: { en: 'Selling with no internet', km: 'ការលក់ពេលគ្មានអ៊ីនធឺណិត' },
   tableOrdering: { en: 'Table ordering', km: 'ការកុម្ម៉ង់តាមតុ' },
   stockTransfers: { en: 'Stock transfers between warehouses', km: 'ការផ្ទេរស្តុករវាងឃ្លាំង', plural: true },
   aiSalesAgent: { en: 'The AI sales agent', km: 'ភ្នាក់ងារលក់ AI' },
@@ -813,6 +832,7 @@ export async function createPlanCheckout(params: {
   const sub = await getActiveSubscription(params.companyId);
   const quote = await calculateModularQuote({
     planCode: params.planCode,
+    companyId: params.companyId,
     billingCycle: params.billingCycle,
     selectedModules: params.selectedModules,
     extraSeats: params.extraSeats,

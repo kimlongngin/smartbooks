@@ -27,7 +27,7 @@ authRouter.post(
   authLimiter,
   ah(async (req, res) => {
     if (!(await getSetting('auth.allow_registration', true))) throw new HttpError(403, 'Self-service registration is disabled');
-    const body = parse(registerSchema.extend({ skipDefaultCompany: z.boolean().optional() }), req.body);
+    const body = parse(registerSchema.extend({ skipDefaultCompany: z.boolean().optional(), privacyAccepted: z.boolean().optional() }), req.body);
     const exists = await prisma.user.findUnique({ where: { email: body.email } });
     if (exists) throw new HttpError(409, 'An account with this email already exists');
     const role = await prisma.role.findUniqueOrThrow({ where: { name: 'USER' } });
@@ -59,6 +59,8 @@ authRouter.post(
     const { csrfToken } = await createSession(req, res, user.id);
     req.user = { ...publicUser(user), role: 'USER', sessionId: '', csrfToken };
     await audit(req, 'auth.register', 'user', user.id, defaultCompanyId ? { defaultCompanyId } : undefined);
+    // The privacy notice the person agreed to when signing up (the web sign-up form requires it).
+    if (body.privacyAccepted) await audit(req, 'privacy.accepted', 'user', user.id, { noticeVersion: '2026-12-26' });
     void emitNotification({
       companyId: null,
       category: 'REGISTRATION',

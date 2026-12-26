@@ -5,7 +5,7 @@ import { Icon, Skeleton } from '@/components/ui';
 import { api } from '@/lib/api';
 import { cx } from '@/lib/format';
 import { useI18n } from '@/lib/i18n';
-import { AddonsGrid, PlanCards, PlanCompareTable, PlanRules, type Cycle, type PlanAddon, type PublicPlan } from '@/components/billing/PlanCards';
+import { AddonsGrid, PlanCards, PlanCompareTable, PlanRules, type Cycle, type LaunchInfo, type PlanAddon, type PublicPlan } from '@/components/billing/PlanCards';
 
 /** Public AutoBooks pricing, in Khmer and English. No sign-in needed. */
 export default function PricingPage() {
@@ -14,10 +14,11 @@ export default function PricingPage() {
   const [cycle, setCycle] = useState<Cycle>('MONTHLY');
   const plansQ = useQuery({
     queryKey: ['public', 'plans'],
-    queryFn: () => api<{ items: PublicPlan[]; trialDays: number; addons: PlanAddon[] }>('/public/plans'),
+    queryFn: () => api<{ items: PublicPlan[]; trialDays: number; addons: PlanAddon[]; khrPerUsd?: number; launch?: LaunchInfo }>('/public/plans'),
   });
   const plans = plansQ.data?.items ?? [];
   const trialDays = plansQ.data?.trialDays ?? 14;
+  const khrRate = plansQ.data?.khrPerUsd ?? 4100;
 
   const switchLang = (next: 'en' | 'km') => {
     setLang(next);
@@ -90,6 +91,8 @@ export default function PricingPage() {
               plans={plans}
               cycle={cycle}
               km={km}
+              khrPerUsd={khrRate}
+              launch={plansQ.data?.launch}
               renderAction={(p) =>
                 p.isCustomPrice ? (
                   <a href="/autobooks#contact" className="inline-flex h-10 w-full items-center justify-center rounded-full bg-surface-container text-xs font-bold text-on-surface hover:bg-surface-container-high">
@@ -113,12 +116,12 @@ export default function PricingPage() {
 
         <section className="space-y-3">
           <h2 className="text-xl font-bold text-on-surface">{km ? 'ប្រៀបធៀបគម្រោង' : 'Compare plans'}</h2>
-          <PlanCompareTable plans={plans} km={km} cycle={cycle} />
+          <PlanCompareTable plans={plans} km={km} cycle={cycle} khrPerUsd={khrRate} />
         </section>
 
         <section className="space-y-3">
           <h2 className="text-xl font-bold text-on-surface">{km ? 'បន្ថែម' : 'Add-ons'}</h2>
-          <AddonsGrid addons={plansQ.data?.addons ?? []} km={km} />
+          <AddonsGrid addons={plansQ.data?.addons ?? []} km={km} khrPerUsd={khrRate} />
         </section>
 
         <section className="space-y-3">
@@ -128,7 +131,10 @@ export default function PricingPage() {
       </main>
 
       <footer className="border-t border-outline-variant/20 py-6 text-center text-xs text-outline">
-        © {new Date().getFullYear()} AutoBooks · {km ? 'តម្លៃជាដុល្លារអាមេរិក' : 'Prices in US dollars'}
+        © {new Date().getFullYear()} AutoBooks · {km ? `តម្លៃជាដុល្លារ និងរៀល (១ ដុល្លារ = ${khrRate.toLocaleString('en-US')} ៛)` : `Prices in US dollars and riel ($1 = ${khrRate.toLocaleString('en-US')} ៛)`} ·{' '}
+        <Link to="/privacy" className="font-semibold text-primary hover:underline">
+          {km ? 'ឯកជនភាព' : 'Privacy'}
+        </Link>
       </footer>
     </div>
   );

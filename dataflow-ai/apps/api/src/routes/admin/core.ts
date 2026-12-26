@@ -294,6 +294,8 @@ const SETTING_SCHEMAS: Record<string, z.ZodTypeAny> = {
   'etl.max_attempts': z.number().int().min(1).max(5),
   'etl.quarantine_retention_days': z.number().int().min(1).max(3650),
   'dashboards.auto_publish': z.boolean(),
+  'billing.khr_per_usd': z.number().int().min(1000).max(10000),
+  'privacy.ai_outside_cambodia': z.boolean(),
 };
 
 adminCoreRouter.get(

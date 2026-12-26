@@ -234,7 +234,7 @@ export default function SettingsLogsPage() {
                     </div>
                   </SettingsCard>
                   <SettingsCard id="access" icon="admin_panel_settings" title="Workspace & Access">
-                    <SettingRows keys={['company.name', 'auth.allow_registration']} {...{ draft, setDraft, current, errors, saving, saveOne, afterSave, hardLimit, items: settings.data.items }} />
+                    <SettingRows keys={['company.name', 'auth.allow_registration', 'privacy.ai_outside_cambodia']} {...{ draft, setDraft, current, errors, saving, saveOne, afterSave, hardLimit, items: settings.data.items }} />
                     <EnvironmentList env={settings.data.environment} note={settings.data.note} />
                   </SettingsCard>
                 </div>

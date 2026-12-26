@@ -242,7 +242,7 @@ export function SubscriptionDetailDrawer({
                   <div className="text-xs font-bold uppercase tracking-wider text-outline">{km ? 'ការប្រើប្រាស់ប្រចាំខែ' : `Usage (${d.usage.periodKey})`}</div>
                   {[
                     ['Uploads', d.usage.uploadsUsed, d.entitlements.maxUploadsPerMonth],
-                    ['AI Requests', d.usage.aiRequestsUsed, d.entitlements.maxAiRequestsPerMonth],
+                    ['AI replies', d.usage.aiRequestsUsed, d.entitlements.maxAiRequestsPerMonth],
                     ['ETL Runs', d.usage.etlRunsUsed, d.entitlements.maxEtlRunsPerMonth],
                     ['Dashboards', d.usage.dashboardsUsed, d.entitlements.maxDashboards],
                     ['Members', d.usage.membersUsed, d.entitlements.maxMembers],

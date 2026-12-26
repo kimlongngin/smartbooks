@@ -1047,7 +1047,6 @@ export default function CompanySetupHubPage() {
             {section === 'integrations' && (
               <div className="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200/70 text-xs space-y-3">
                 <h2 className="text-base font-bold text-slate-900">Integrations &amp; Automation</h2>
-                <p className="text-slate-600">Manage event-driven automation rules, Sales → Payroll commissions, Smart Forms sync, and Social Commerce pages.</p>
                 <div className="flex flex-wrap gap-2">
                   <Link to="/app/automation" className="rounded-xl bg-indigo-600 px-4 py-2 font-semibold text-white hover:bg-indigo-700">
                     Open Automation &amp; Auto Reports →

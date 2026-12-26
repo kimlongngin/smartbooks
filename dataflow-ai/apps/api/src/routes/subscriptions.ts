@@ -6,9 +6,12 @@ import { requireAuth, isAdmin } from '../middleware/auth';
 import { requireCompany, assertCompanyRole } from '../middleware/company';
 import { FREE_PLAN_CODE, PLAN_RANK } from '../lib/planCatalog';
 import { getPlanUsageCounts } from '../lib/planLimits';
+import { getLaunchProgress, getLaunchState, getPublicLaunchInfo, LAUNCH, LAUNCH_KEY, launchFreeOverrides } from '../lib/launchOffer';
 import {
   assertPurchasablePlan,
   createPlanCheckout,
+  getSubscriptionKhrRate,
+  SUBSCRIPTION_KHR_RATE_KEY,
   currentPeriodKey,
   getActiveSubscription,
   getSubscriptionDashboard,
@@ -77,8 +80,14 @@ publicPlansRouter.get(
       },
     };
 
+    const launch = await getPublicLaunchInfo();
     const enriched = plans.map((p) => ({
       ...p,
+      // Launch phase: Free shows its launch limits (1,000 products, unlimited sales, offline selling).
+      entitlements:
+        launch.active && p.code === FREE_PLAN_CODE && p.entitlements && typeof p.entitlements === 'object'
+          ? { ...(p.entitlements as Record<string, unknown>), ...launchFreeOverrides() }
+          : p.entitlements,
       targetCustomer: audienceMap[p.code]?.targetCustomer ?? p.description ?? '',
       targetCustomerKm: audienceMap[p.code]?.targetCustomerKm ?? p.descriptionKm ?? '',
       recommended: Boolean(audienceMap[p.code]?.recommended),
@@ -88,7 +97,13 @@ publicPlansRouter.get(
     }));
 
     const trial = await prisma.subscriptionPlan.findUnique({ where: { code: 'free_trial' }, select: { trialDays: true } });
-    res.json({ items: enriched, trialDays: trial?.trialDays ?? 14, addons: PLAN_ADDONS });
+    const trialDays = launch.active ? launch.trialDays : trial?.trialDays || 14;
+    const addons = PLAN_ADDONS.map((a) =>
+      a.code === 'setup' && launch.active
+        ? { ...a, note: `Free for the first ${LAUNCH.setupFreeShops} shops, then $49`, noteKm: `ឥតគិតថ្លៃសម្រាប់ហាង ${LAUNCH.setupFreeShops} ដំបូង បន្ទាប់មក $49` }
+        : a,
+    );
+    res.json({ items: enriched, trialDays, addons, khrPerUsd: await getSubscriptionKhrRate(), launch });
   }),
 );
 
@@ -191,7 +206,7 @@ subscriptionsRouter.post(
   '/quote',
   ah(async (req, res) => {
     const body = quoteSchema.parse(req.body);
-    const quote = await calculateModularQuote(body);
+    const quote = await calculateModularQuote({ ...body, companyId: req.company?.id ?? null });
     res.json({ quote });
   }),
 );
@@ -350,6 +365,53 @@ subscriptionsRouter.post(
 // ───────────────────────────── 4. Platform Admin Subscription Management ─────────────────────────────
 
 export const adminSubscriptionsRouter = Router();
+
+/** Riel rate for plan prices and KHQR plan payments in riel. */
+adminSubscriptionsRouter.get(
+  '/khr-rate',
+  ah(async (_req, res) => {
+    res.json({ khrPerUsd: await getSubscriptionKhrRate() });
+  }),
+);
+
+adminSubscriptionsRouter.put(
+  '/khr-rate',
+  ah(async (req, res) => {
+    const { khrPerUsd } = z.object({ khrPerUsd: z.number().int().min(1000).max(10000) }).parse(req.body);
+    const before = await getSubscriptionKhrRate();
+    await prisma.systemSetting.upsert({
+      where: { key: SUBSCRIPTION_KHR_RATE_KEY },
+      update: { value: khrPerUsd, updatedById: req.user!.id },
+      create: { key: SUBSCRIPTION_KHR_RATE_KEY, value: khrPerUsd, description: 'Riel per US dollar for plan prices and KHQR payments in riel', updatedById: req.user!.id },
+    });
+    await audit(req, 'subscription.khr_rate_update', 'system_setting', SUBSCRIPTION_KHR_RATE_KEY, { before, after: khrPerUsd });
+    res.json({ khrPerUsd });
+  }),
+);
+
+adminSubscriptionsRouter.get(
+  '/launch-offer',
+  ah(async (_req, res) => {
+    res.json({ state: await getLaunchState(), progress: await getLaunchProgress(), rules: LAUNCH });
+  }),
+);
+
+/** Turn the launch offer on or off. Ending it moves new shops to the standard plans; launch shops keep Free on launch terms. */
+adminSubscriptionsRouter.put(
+  '/launch-offer',
+  ah(async (req, res) => {
+    const { active } = z.object({ active: z.boolean() }).parse(req.body);
+    const before = await getLaunchState();
+    const next = active ? { active: true, endedAt: before.endedAt } : { active: false, endedAt: before.active ? new Date().toISOString() : before.endedAt };
+    await prisma.systemSetting.upsert({
+      where: { key: LAUNCH_KEY },
+      update: { value: next, updatedById: req.user!.id },
+      create: { key: LAUNCH_KEY, value: next, description: 'Launch offer for new shops (Free extras, 30-day trial, $90 Starter first year)', updatedById: req.user!.id },
+    });
+    await audit(req, 'subscription.launch_offer_update', 'system_setting', LAUNCH_KEY, { before, after: next });
+    res.json({ state: next, progress: await getLaunchProgress(), rules: LAUNCH });
+  }),
+);
 
 adminSubscriptionsRouter.get(
   '/catalog',

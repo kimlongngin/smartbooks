@@ -2,6 +2,7 @@ import { Router, type NextFunction, type Request, type Response } from 'express'
 import multer from 'multer';
 import { z } from 'zod';
 import { ah, parse, HttpError, prisma } from '../lib/core';
+import { aiOutsideCambodia, hasAiConsent, PRIVACY_NOTICE_VERSION, recordAiConsent } from '../lib/aiPrivacy';
 import { storeVoice, transcribeVoice, voiceFile, voiceLanguage } from '../lib/voiceMessages';
 import { confirmOffer, postMessage, sessionForKey, sessionView, shopForSlug, shopInfo, startSession, webChatUrl } from '../lib/webChat';
 
@@ -26,13 +27,28 @@ const limit = (name: string, max: number, windowMs = 60_000) => (req: Request, _
 
 const keyOf = (req: Request) => (req.get('x-chat-key') || '').trim() || undefined;
 
+/**
+ * Privacy: when the platform admin says customer chats go to an AI provider outside Cambodia
+ * (setting privacy.ai_outside_cambodia), a visitor must agree before the AI reads their messages.
+ * The agreement is kept in the audit log, one row per chat.
+ */
+async function consentNeeded(sessionId: string) {
+  return (await aiOutsideCambodia()) && !(await hasAiConsent('web_chat_session', sessionId));
+}
+async function assertAiConsent(sessionId: string) {
+  if (await consentNeeded(sessionId)) {
+    throw new HttpError(409, 'Please read the privacy notice and agree before you send a message.', { code: 'ai_consent_required' });
+  }
+}
+
 /** The chat page before the first message: shop, agent, and the product the link was made for. */
 publicWebChatRouter.get(
   '/:slug',
   limit('chat-info', 60),
   ah(async (req, res) => {
     const { companyId, settings } = await shopForSlug(req.params.slug);
-    res.json(await shopInfo(companyId, settings, typeof req.query.product === 'string' ? req.query.product : null));
+    const info = await shopInfo(companyId, settings, typeof req.query.product === 'string' ? req.query.product : null);
+    res.json({ ...info, privacy: { aiOutsideCambodia: await aiOutsideCambodia(), version: PRIVACY_NOTICE_VERSION } });
   }),
 );
 
@@ -63,7 +79,19 @@ publicWebChatRouter.get(
   ah(async (req, res) => {
     const { companyId, settings } = await shopForSlug(req.params.slug);
     const session = await sessionForKey(companyId, keyOf(req));
-    res.json(await sessionView(session, settings));
+    res.json({ ...(await sessionView(session, settings)), aiConsentNeeded: await consentNeeded(session.id) });
+  }),
+);
+
+/** The visitor agrees to the privacy notice (their messages may be read by an AI provider outside Cambodia). */
+publicWebChatRouter.post(
+  '/:slug/consent',
+  limit('chat-consent', 10),
+  ah(async (req, res) => {
+    const { companyId, settings } = await shopForSlug(req.params.slug);
+    const session = await sessionForKey(companyId, keyOf(req));
+    await recordAiConsent('web_chat_session', session.id, companyId, { aiOutsideCambodia: await aiOutsideCambodia() });
+    res.status(201).json({ ...(await sessionView(session, settings)), aiConsentNeeded: false });
   }),
 );
 
@@ -74,6 +102,7 @@ publicWebChatRouter.post(
     const { companyId, settings } = await shopForSlug(req.params.slug);
     const session = await sessionForKey(companyId, keyOf(req));
     if (!hit(`chat-send-session:${session.id}`, 8, 60_000)) throw new HttpError(429, 'You are sending messages too fast. Please wait a moment.');
+    await assertAiConsent(session.id);
     const { text } = parse(z.object({ text: z.string().trim().min(1).max(1000) }), req.body ?? {});
     await postMessage(session, settings, text);
     res.status(201).json(await sessionView(await sessionForKey(companyId, keyOf(req)), settings));
@@ -91,6 +120,7 @@ publicWebChatRouter.post(
     const { companyId, settings } = await shopForSlug(req.params.slug);
     const session = await sessionForKey(companyId, keyOf(req));
     if (!hit(`chat-send-session:${session.id}`, 8, 60_000)) throw new HttpError(429, 'You are sending messages too fast. Please wait a moment.');
+    await assertAiConsent(session.id);
     if (!req.file?.buffer?.length) throw new HttpError(400, 'No recording was received');
     const voice = await storeVoice(companyId, req.file.buffer).catch(() => {
       throw new HttpError(422, 'This recording could not be read. Please try again.');

@@ -14,6 +14,7 @@ const schema = z
     email: z.string().email('Enter a valid email'),
     password: z.string().min(10, 'At least 10 characters').regex(/[A-Za-z]/, 'Must contain a letter').regex(/[0-9]/, 'Must contain a digit'),
     confirm: z.string(),
+    privacy: z.literal(true, { errorMap: () => ({ message: 'Please agree to the privacy notice · សូមយល់ព្រមលើសេចក្តីជូនដំណឹងអំពីឯកជនភាព' }) }),
   })
   .refine((v) => v.password === v.confirm, { path: ['confirm'], message: 'Passwords do not match' });
 type Form = z.infer<typeof schema>;
@@ -26,7 +27,7 @@ export default function RegisterPage() {
   const onSubmit = async (v: Form) => {
     setError(null);
     try {
-      await registerUser(v.name, v.email, v.password);
+      await registerUser(v.name, v.email, v.password, { privacyAccepted: v.privacy });
       nav('/app/overview', { replace: true });
     } catch (e) {
       setError(errorMessage(e));
@@ -63,6 +64,22 @@ export default function RegisterPage() {
         <Field label="Confirm password" htmlFor="confirm" error={formState.errors.confirm?.message}>
           <input id="confirm" type="password" autoComplete="new-password" className={inputCls} {...register('confirm')} />
         </Field>
+        <div>
+          <label htmlFor="privacy" className="flex items-start gap-2 font-body-sm text-body-sm text-on-surface-variant">
+            <input id="privacy" type="checkbox" className="mt-1 h-4 w-4 accent-primary" {...register('privacy')} />
+            <span>
+              I agree to the{' '}
+              <Link to="/privacy" target="_blank" className="font-semibold text-primary hover:underline">
+                privacy notice
+              </Link>{' '}
+              · ខ្ញុំយល់ព្រមលើ{' '}
+              <Link to="/privacy" target="_blank" className="font-khmer font-semibold text-primary hover:underline">
+                សេចក្តីជូនដំណឹងអំពីឯកជនភាព
+              </Link>
+            </span>
+          </label>
+          {formState.errors.privacy?.message && <p className="mt-1 font-body-sm text-body-sm text-error">{formState.errors.privacy.message}</p>}
+        </div>
         <Button type="submit" className="w-full" loading={formState.isSubmitting} icon="person_add">
           Create account
         </Button>

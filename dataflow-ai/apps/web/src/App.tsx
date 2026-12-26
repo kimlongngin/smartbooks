@@ -103,6 +103,7 @@ const CompanySetupHubPage = lazy(() => import('@/pages/company/CompanySetupHubPa
 const AcceptInvitationPage = lazy(() => import('@/pages/company/AcceptInvitationPage'));
 const PublicCompanyProfilePage = lazy(() => import('@/pages/public/PublicCompanyProfilePage'));
 const PlansPricingPage = lazy(() => import('@/pages/public/PricingPage'));
+const PrivacyPage = lazy(() => import('@/pages/public/PrivacyPage'));
 const PublicDashboardPage = lazy(() => import('@/pages/public/PublicDashboardPage'));
 const LiveOperationsDashboardPage = lazy(() => import('@/pages/user/LiveOperationsDashboardPage'));
 // Admin console
@@ -173,6 +174,7 @@ export default function App() {
         <Route path="/nexora" element={<Suspense fallback={<PageLoader />}><PublicCompanyProfilePage defaultSlug="autobooks" /></Suspense>} />
         <Route path="/autobooks" element={<Suspense fallback={<PageLoader />}><PublicCompanyProfilePage defaultSlug="autobooks" /></Suspense>} />
         <Route path="/pricing" element={<Suspense fallback={<PageLoader />}><PlansPricingPage /></Suspense>} />
+        <Route path="/privacy" element={<Suspense fallback={<PageLoader />}><PrivacyPage /></Suspense>} />
         <Route path="/company/:slug" element={<Suspense fallback={<PageLoader />}><PublicCompanyProfilePage /></Suspense>} />
         <Route path="/share/dashboard/:token" element={<Suspense fallback={<PageLoader />}><PublicDashboardPage /></Suspense>} />
         <Route path="/p/:productId" element={<Suspense fallback={<PageLoader />}><PublicProductOrderPage /></Suspense>} />

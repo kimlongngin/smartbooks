@@ -18,8 +18,12 @@ interface Info {
   agent: { name: string; welcomeMessage: string; language: string };
   product: { id: string; name: string; nameKm: string | null; price: number; currency: string } | null;
   holdMinutes: number;
+  /** Set when the platform sends customer chats to an AI provider outside Cambodia: the visitor agrees first. */
+  privacy?: { aiOutsideCambodia: boolean; version: string };
 }
 interface View {
+  /** An older chat that has not agreed yet while chats go to an AI provider outside Cambodia. */
+  aiConsentNeeded?: boolean;
   chat: { customerName: string; customerPhone: string | null; expiresAt: string; messagesLeft: number; typing: boolean; handedOff: boolean };
   messages: { id: string; from: 'me' | 'shop'; text: string; at: string; by: string | null; voiceSeconds?: number | null }[];
   offer: {
@@ -185,8 +189,14 @@ type Say = (en: string, km: string) => string;
 function Start({ info, slug, productId, src, L, ended, onStarted }: { info: Info; slug: string; productId: string | null; src: string | null; L: Say; ended: string | null; onStarted: (key: string) => void }) {
   const [name, setName] = useState('');
   const [trap, setTrap] = useState('');
+  const needsConsent = Boolean(info.privacy?.aiOutsideCambodia);
+  const [agreed, setAgreed] = useState(false);
   const start = useMutation({
-    mutationFn: () => call<{ key: string }>(`/${slug}/sessions`, { method: 'POST', body: { name: name.trim() || null, productId, src, ...(trap ? { website: trap } : {}) } }),
+    mutationFn: async () => {
+      const r = await call<{ key: string }>(`/${slug}/sessions`, { method: 'POST', body: { name: name.trim() || null, productId, src, ...(trap ? { website: trap } : {}) } });
+      if (needsConsent) await call(`/${slug}/consent`, { method: 'POST', key: r.key });
+      return r;
+    },
     onSuccess: (r) => onStarted(r.key),
   });
   return (
@@ -212,12 +222,22 @@ function Start({ info, slug, productId, src, L, ended, onStarted }: { info: Info
       >
         <input className="h-11 rounded-xl border border-slate-300 bg-white px-3 text-sm" placeholder={L('Your name (optional)', 'ឈ្មោះរបស់បង (មិនចាំបាច់)')} value={name} maxLength={80} onChange={(e) => setName(e.target.value)} />
         <input tabIndex={-1} autoComplete="off" aria-hidden className="hidden" value={trap} onChange={(e) => setTrap(e.target.value)} name="website" />
-        <button type="submit" disabled={start.isPending} className="h-11 rounded-xl bg-indigo-600 text-sm font-bold text-white hover:bg-indigo-700 disabled:opacity-60">
+        {needsConsent && (
+          <label className="flex items-start gap-2 rounded-xl bg-amber-50 p-3 text-xs text-amber-900 ring-1 ring-amber-200">
+            <input type="checkbox" className="mt-0.5 h-4 w-4 accent-indigo-600" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
+            <span>
+              {L('I agree that an AI provider outside Cambodia reads my messages to answer me.', 'ខ្ញុំយល់ព្រមឱ្យក្រុមហ៊ុន AI នៅក្រៅប្រទេសកម្ពុជា អានសាររបស់ខ្ញុំដើម្បីឆ្លើយតប។')}{' '}
+              <PrivacyLink L={L} />
+            </span>
+          </label>
+        )}
+        <button type="submit" disabled={start.isPending || (needsConsent && !agreed)} className="h-11 rounded-xl bg-indigo-600 text-sm font-bold text-white hover:bg-indigo-700 disabled:opacity-60">
           {start.isPending ? '…' : L('Start chat', 'ចាប់ផ្តើមឆាត')}
         </button>
         {start.isError && <p className="text-sm text-rose-700">{(start.error as Error).message}</p>}
         <p className="text-center text-xs text-slate-500">
-          {L('You are chatting with an AI assistant. The shop keeps this chat to serve you. No app or account needed.', 'បងកំពុងឆាតជាមួយជំនួយការ AI។ ហាងរក្សាទុកឆាតនេះដើម្បីបម្រើបង។ មិនចាំបាច់មានកម្មវិធី ឬគណនីទេ។')}
+          {L('You are chatting with an AI assistant. The shop keeps this chat to serve you. No app or account needed.', 'បងកំពុងឆាតជាមួយជំនួយការ AI។ ហាងរក្សាទុកឆាតនេះដើម្បីបម្រើបង។ មិនចាំបាច់មានកម្មវិធី ឬគណនីទេ។')}{' '}
+          <PrivacyLink L={L} />
         </p>
       </form>
     </div>
@@ -252,6 +272,14 @@ function SaveChat({ slug, chatKey, L }: { slug: string; chatKey: string; L: Say 
   );
 }
 
+function PrivacyLink({ L }: { L: Say }) {
+  return (
+    <a href="/privacy" target="_blank" rel="noreferrer" className="font-semibold text-indigo-700 underline">
+      {L('Privacy notice', 'សេចក្តីជូនដំណឹងអំពីឯកជនភាព')}
+    </a>
+  );
+}
+
 function Chat({ slug, chatKey, info, view, setView, L }: { slug: string; chatKey: string; info: Info; view: View; setView: (v: View) => void; L: Say }) {
   const [text, setText] = useState(() => (info.product && view.messages.length === 0 ? L(`Hi, I'm interested in ${info.product.name}.`, `សួស្តី ខ្ញុំចាប់អារម្មណ៍ ${info.product.nameKm || info.product.name}។`) : ''));
   const [error, setError] = useState<string | null>(null);
@@ -271,6 +299,14 @@ function Chat({ slug, chatKey, info, view, setView, L }: { slug: string; chatKey
     onError: (e) => setError((e as Error).message),
   });
   const out = view.chat.messagesLeft <= 0;
+  const agree = useMutation({
+    mutationFn: () => call<View>(`/${slug}/consent`, { method: 'POST', key: chatKey }),
+    onSuccess: (v) => {
+      setError(null);
+      setView(v);
+    },
+    onError: (e) => setError((e as Error).message),
+  });
   // The visitor speaks instead of typing: the shop hears it and the AI answers (with voice too).
   const sendVoice = useMutation({
     mutationFn: async (audio: Blob) => {
@@ -328,7 +364,17 @@ function Chat({ slug, chatKey, info, view, setView, L }: { slug: string; chatKey
         }}
       >
         {error && <p className="mb-2 text-xs text-rose-700">{error}</p>}
-        {out ? (
+        {view.aiConsentNeeded ? (
+          <div className="flex flex-col gap-2 rounded-xl bg-amber-50 p-3 text-xs text-amber-900 ring-1 ring-amber-200">
+            <span>
+              {L('This shop now uses an AI provider outside Cambodia to answer. Please agree before you send a message.', 'ហាងនេះឥឡូវប្រើក្រុមហ៊ុន AI នៅក្រៅប្រទេសកម្ពុជាដើម្បីឆ្លើយ។ សូមយល់ព្រមមុនពេលផ្ញើសារ។')}{' '}
+              <PrivacyLink L={L} />
+            </span>
+            <button type="button" disabled={agree.isPending} onClick={() => agree.mutate()} className="h-9 rounded-lg bg-indigo-600 font-bold text-white hover:bg-indigo-700 disabled:opacity-60">
+              {L('I agree', 'ខ្ញុំយល់ព្រម')}
+            </button>
+          </div>
+        ) : out ? (
           <p className="text-center text-xs text-slate-500">{L('This chat has reached its message limit. A staff member will contact you.', 'ឆាតនេះដល់ចំនួនសារកំណត់ហើយ។ បុគ្គលិកនឹងទាក់ទងបង។')}</p>
         ) : (
           <div className="flex items-end gap-2">

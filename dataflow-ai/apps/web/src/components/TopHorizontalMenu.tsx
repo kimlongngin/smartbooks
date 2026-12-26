@@ -1304,19 +1304,24 @@ export function TopHorizontalMenu({
   };
   const canUseModule = (code?: string) => entryState(code) !== "hidden";
 
-  /** Opens a menu under its button, kept inside the window. */
+  /** Opens a menu under its button, kept inside the window even when CSS zoom (Medium/Large font) is active. */
   const open = (key: TopMenuKey) => {
     const btn = buttonRefs.current[key];
     if (btn) {
       const r = btn.getBoundingClientRect();
+      const rawZoom = parseFloat(getComputedStyle(document.documentElement).zoom || "1");
+      const zoom = Number.isFinite(rawZoom) && rawZoom > 0 ? rawZoom : 1;
+      const vw = Math.min(document.documentElement.clientWidth || window.innerWidth, window.innerWidth / zoom);
+      const btnLeft = r.left / zoom;
+      const btnBottom = r.bottom / zoom;
       const cols = TOP_MENUS.find((m) => m.key === key)?.sections.length ?? 3;
       // ~290px per column, so a 2-column menu is not stretched wide
-      const width = Math.min(cols >= 3 ? PANEL_WIDTH : cols * 300, window.innerWidth - 32);
+      const width = Math.min(cols >= 3 ? PANEL_WIDTH : cols * 300, Math.max(280, vw - 32));
       const left = Math.max(
         16,
-        Math.min(r.left, window.innerWidth - width - 16),
+        Math.min(btnLeft, vw - width - 16),
       );
-      setPanelPos({ left, top: r.bottom + 10, width });
+      setPanelPos({ left, top: btnBottom + 10, width });
     }
     setOpenKey(key);
   };
@@ -1397,27 +1402,35 @@ export function TopHorizontalMenu({
             {isOpen && (
               <div
                 role="menu"
-                style={{
-                  left: panelPos.left,
-                  top: panelPos.top,
-                  width: panelPos.width,
-                }}
-                className="fixed z-50 max-h-[calc(100vh-96px)] overflow-y-auto rounded-2xl border border-slate-200 bg-white shadow-2xl ring-1 ring-slate-900/5"
+                className={cx(
+                  "fixed left-4 right-4 top-[70px] z-50 flex max-h-[calc(100vh-92px)] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl ring-1 ring-slate-900/5 lg:left-[116px] lg:right-6",
+                  columns.length >= 3 ? "max-w-[920px]" : columns.length === 2 ? "max-w-[640px]" : "max-w-[360px]",
+                )}
               >
                 <div
                   className={cx(
-                    "flex items-center gap-2.5 rounded-t-2xl bg-gradient-to-r px-4 py-3 text-white",
+                    "flex shrink-0 items-center justify-between gap-2.5 rounded-t-2xl bg-gradient-to-r px-4 py-3 text-white",
                     theme.bar,
                   )}
                 >
-                  <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/20">
-                    <Icon name={menu.icon} className="text-[19px]" />
-                  </span>
-                  <span className="text-[16px] font-bold uppercase tracking-wide">
-                    {km ? menu.labelKm : menu.label}
-                  </span>
+                  <div className="flex items-center gap-2.5">
+                    <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/20">
+                      <Icon name={menu.icon} className="text-[19px]" />
+                    </span>
+                    <span className="text-[16px] font-bold uppercase tracking-wide">
+                      {km ? menu.labelKm : menu.label}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    aria-label="Close menu"
+                    onClick={() => setOpenKey(null)}
+                    className="flex h-7 w-7 items-center justify-center rounded-lg bg-white/15 text-white/90 hover:bg-white/25"
+                  >
+                    <Icon name="close" className="text-[16px]" />
+                  </button>
                 </div>
-                <div className="p-4">
+                <div className="scroll-thin min-h-0 flex-1 overflow-y-auto overflow-x-auto p-4">
                   <div
                     className={cx(
                       "grid gap-4",

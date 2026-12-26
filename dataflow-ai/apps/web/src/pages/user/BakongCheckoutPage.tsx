@@ -93,16 +93,12 @@ export default function BakongCheckoutPage() {
   const urlIntentId = params.get('intent');
 
   const [currency, setCurrency] = useState<'USD' | 'KHR'>('USD');
-  const { lang, setLang } = useI18n();
+  const { lang } = useI18n();
   const [intentData, setIntentData] = useState<IntentResponse | null>(null);
   const [nowMs, setNowMs] = useState(() => Date.now());
   const autoCreatedRef = useRef<string | null>(null);
 
   const km = lang === 'km';
-  const toggleLang = (next: 'en' | 'km') => {
-    setLang(next);
-    window.localStorage.setItem('nexora-lang', next);
-  };
 
   const plansQ = useQuery({
     queryKey: ['public', 'plans'],
@@ -278,37 +274,8 @@ export default function BakongCheckoutPage() {
                 ))}
               </div>
             )}
-            {/* Language Switcher */}
-            <div className="inline-flex rounded-full bg-surface-container-lowest p-1 shadow-sm ring-1 ring-outline-variant/20">
-              <button type="button" onClick={() => toggleLang('en')} className={cx('rounded-full px-2.5 py-1 text-xs font-bold', lang === 'en' ? 'bg-primary text-white' : 'text-on-surface-variant')}>
-                EN
-              </button>
-              <button
-                type="button"
-                onClick={() => toggleLang('km')}
-                className={cx('rounded-full px-2.5 py-1 text-xs font-bold', lang === 'km' ? 'bg-primary text-white' : 'text-on-surface-variant')}
-                style={{ fontFamily: "'Kantumruy Pro', sans-serif" }}
-              >
-                ខ្មែរ
-              </button>
-            </div>
           </div>
         </div>
-
-        {/* Sandbox / Live Eligibility Notice */}
-        {bakong && bakong.mode === 'sandbox' && (
-          <div className="flex flex-wrap items-start justify-between gap-3 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs text-amber-950">
-            <div className="flex items-start gap-2.5">
-              <Icon name="science" className="mt-0.5 text-[18px] text-amber-600" />
-              <div>
-                <div className="font-bold">
-                  {km ? 'របៀបសាកល្បង (Bakong Sandbox Mode)' : 'Bakong Sandbox Mode Active'}
-                </div>
-                <p className="mt-0.5 text-amber-900/90">{bakong.eligibilityNote}</p>
-              </div>
-            </div>
-          </div>
-        )}
 
         {createIntentMut.isPending && !intent ? (
           <Skeleton className="h-96 rounded-3xl" />

@@ -162,7 +162,7 @@ async function valuationReport(companyId: string): Promise<Omit<StockReport, 'ge
   return {
     type: 'valuation',
     title: 'Stock Valuation by Warehouse',
-    filtersLabel: 'All active warehouses, valued at current average cost',
+    filtersLabel: '',
     columns: [
       { key: 'code', label: 'Code', type: 'text' },
       { key: 'warehouse', label: 'Warehouse', type: 'text' },

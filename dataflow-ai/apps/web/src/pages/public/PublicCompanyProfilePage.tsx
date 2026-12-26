@@ -81,6 +81,7 @@ export default function PublicCompanyProfilePage({ defaultSlug }: { defaultSlug?
             exportFormats: string[];
           };
         }[];
+        trialDays?: number;
       }>('/public/plans'),
   });
 
@@ -410,13 +411,13 @@ export default function PublicCompanyProfilePage({ defaultSlug }: { defaultSlug?
                 : billingCycle === 'ANNUAL'
                   ? `$${Math.round(p.annualPriceCents / 1200)}`
                   : `$${Math.round(p.monthlyPriceCents / 100)}`;
-            const periodLabel = p.isCustomPrice ? '' : isTrial ? (lang === 'km' ? '/ ១៤ ថ្ងៃ' : '/ 14 days') : lang === 'km' ? '/ ខែ' : '/ month';
+            const periodLabel = p.isCustomPrice ? '' : isTrial ? (lang === 'km' ? `/ ${plansQ.data?.trialDays ?? 14} ថ្ងៃ` : `/ ${plansQ.data?.trialDays ?? 14} days`) : lang === 'km' ? '/ ខែ' : '/ month';
             const e = p.entitlements;
             const features = [
               `${e.maxWorkspaces < 0 ? (lang === 'km' ? 'គ្មានដែនកំណត់' : 'Unlimited') : e.maxWorkspaces} ${lang === 'km' ? 'ក្រុមហ៊ុន' : 'Workspaces'}`,
               `${e.maxUploadsPerMonth < 0 ? '∞' : e.maxUploadsPerMonth} ${lang === 'km' ? 'បង្ហោះ/ខែ' : 'Uploads / mo'}`,
               `${e.maxEtlRunsPerMonth < 0 ? '∞' : e.maxEtlRunsPerMonth} ${lang === 'km' ? 'របាយការណ៍ស្វ័យប្រវត្តិ/ខែ' : 'Auto Reports / mo'}`,
-              `${e.maxAiRequestsPerMonth < 0 ? '∞' : e.maxAiRequestsPerMonth} ${lang === 'km' ? 'វិភាគ AI/ខែ' : 'AI Requests / mo'}`,
+              `${e.maxAiRequestsPerMonth < 0 ? '∞' : e.maxAiRequestsPerMonth} ${lang === 'km' ? 'ការឆ្លើយតប AI/ខែ' : 'AI replies / mo'}`,
               `${(e.exportFormats ?? ['csv']).map((x) => x.toUpperCase()).join(', ')} ${lang === 'km' ? 'នាំចេញ' : 'Exports'}`,
               ...(e.apiConnections ? [lang === 'km' ? 'ភ្ជាប់ REST API និងគំរូផ្ទាល់ខ្លួន' : 'REST API & Custom Studio'] : []),
             ];
@@ -473,8 +474,8 @@ export default function PublicCompanyProfilePage({ defaultSlug }: { defaultSlug?
                       : 'Contact Sales'
                     : isTrial
                       ? lang === 'km'
-                        ? 'សាកល្បងឥតគិតថ្លៃ ១៤ ថ្ងៃ'
-                        : 'Start 14-Day Free Trial'
+                        ? `សាកល្បងឥតគិតថ្លៃ ${plansQ.data?.trialDays ?? 14} ថ្ងៃ`
+                        : `Start ${plansQ.data?.trialDays ?? 14}-Day Free Trial`
                       : lang === 'km'
                         ? 'ជ្រើសរើសកញ្ចប់'
                         : 'Choose Plan'}

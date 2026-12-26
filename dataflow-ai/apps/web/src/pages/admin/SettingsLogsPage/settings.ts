@@ -30,6 +30,12 @@ export const SETTING_DEFS: SettingDef[] = [
   { key: 'company.name', label: 'Company Name', kind: 'text', max: 80, help: 'Shown in the navigation, sign-in page and on exported reports (PDF, Excel, file names).' },
   { key: 'uploads.max_file_mb', label: 'Maximum Upload Size', kind: 'number', unit: 'MB', min: 1, help: 'Maximum upload size in MB (cannot exceed the MAX_UPLOAD_MB hard limit).' },
   { key: 'auth.allow_registration', label: 'Allow Self-Service Registration', kind: 'boolean', help: 'Allow new USER accounts to register themselves.' },
+  {
+    key: 'privacy.ai_outside_cambodia',
+    label: 'Customer chats use an AI provider outside Cambodia',
+    kind: 'boolean',
+    help: 'Turn on before AI replies use a provider outside Cambodia. Customers must then agree before the AI reads their messages: web chat visitors tick "I agree"; Telegram and Facebook customers get a one-time notice and reply OK. Until then staff answer by hand.',
+  },
   { key: 'etl.max_attempts', label: 'Automatic ETL Attempts', kind: 'number', unit: 'tries', min: 1, max: 5, help: 'Automatic BullMQ attempts per ETL job (manual retry is always available).' },
   { key: 'etl.quarantine_retention_days', label: 'Quarantined Rows Retention', kind: 'number', unit: 'days', min: 1, max: 3650, help: 'How long quarantined rows are retained.' },
   { key: 'dashboards.auto_publish', label: 'Auto-Publish Generated Dashboards', kind: 'boolean', help: 'Publish auto-generated dashboards immediately after a successful ETL commit.' },

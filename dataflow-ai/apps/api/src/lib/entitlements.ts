@@ -290,6 +290,8 @@ export async function ensureFeatureCatalogSeeded() {
   }
   const { syncAutoBooksPlanCatalog } = await import('./planCatalog');
   await syncAutoBooksPlanCatalog();
+  const { syncLaunchOffer } = await import('./launchOffer');
+  await syncLaunchOffer().catch((e) => console.error('[launch-offer] sync failed', e));
   catalogSeeded = true;
 }
 
@@ -351,6 +353,8 @@ export async function calculateModularQuote(params: {
   selectedModules?: string[];
   extraSeats?: number;
   promoCode?: string | null;
+  /** The buying company, for the launch Starter price (first year). */
+  companyId?: string | null;
 }) {
   await ensureFeatureCatalogSeeded();
 
@@ -397,7 +401,9 @@ export async function calculateModularQuote(params: {
   const extraSeats = Math.max(0, Math.min(500, Math.floor(Number(params.extraSeats ?? 0) || 0)));
   const isAnnual = params.billingCycle === 'ANNUAL';
 
-  const basePlanPriceCents = isAnnual ? plan.annualPriceCents : plan.monthlyPriceCents;
+  const { starterLaunchPriceCents } = await import('./launchOffer');
+  const launchPriceCents = await starterLaunchPriceCents({ companyId: params.companyId, planCode: plan.code, billingCycle: params.billingCycle });
+  const basePlanPriceCents = launchPriceCents ?? (isAnnual ? plan.annualPriceCents : plan.monthlyPriceCents);
   const addonModules = [...effectiveSet]
     .filter((code) => !includedSet.has(code))
     .map((code) => {
@@ -465,6 +471,7 @@ export async function calculateModularQuote(params: {
     billingCycle: params.billingCycle,
     currency: 'USD',
     basePlanPriceCents,
+    launchOffer: launchPriceCents != null,
     includedModules,
     addonModules,
     autoAddedDependencies,

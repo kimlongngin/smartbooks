@@ -8,7 +8,7 @@ import { ErrorState, Icon, Skeleton, StatusPill } from '@/components/ui';
 import { api, errorMessage } from '@/lib/api';
 import { cx, fmtBytes, fmtDateTime, fmtInt, relativeTime } from '@/lib/format';
 import { toast, useActiveCompany } from '@/stores';
-import { AddonsGrid, PlanCards, PlanCompareTable, PlanRules, type PlanAddon, type PublicPlan } from '@/components/billing/PlanCards';
+import { AddonsGrid, PlanCards, PlanCompareTable, PlanRules, type LaunchInfo, type PlanAddon, type PublicPlan } from '@/components/billing/PlanCards';
 
 type Plan = PublicPlan;
 
@@ -190,7 +190,7 @@ export default function BillingPage() {
   });
   const plansQ = useQuery({
     queryKey: ['public', 'plans'],
-    queryFn: () => api<{ items: Plan[]; trialDays: number; addons: PlanAddon[] }>('/public/plans'),
+    queryFn: () => api<{ items: Plan[]; trialDays: number; addons: PlanAddon[]; khrPerUsd?: number; launch?: LaunchInfo }>('/public/plans'),
   });
   const catalogQ = useQuery({
     queryKey: ['subscriptions', 'catalog', activeCompany?.id],
@@ -280,6 +280,7 @@ export default function BillingPage() {
   const ent = d?.entitlements;
   const u = d?.usage;
   const plans = plansQ.data?.items ?? [];
+  const khrRate = plansQ.data?.khrPerUsd ?? 4100;
   const catalogMods = catalogQ.data?.modules ?? [];
   const effectiveSeatLimit = ent ? (ent.maxMembers < 0 ? -1 : ent.maxMembers + (d?.extraSeats ?? 0)) : 0;
   const planName = (code?: string | null) => {
@@ -513,10 +514,18 @@ export default function BillingPage() {
                       <Icon name="workspace_premium" className="text-[20px] text-primary" />
                       <h2 className="text-lg font-bold text-on-surface">{km ? 'គម្រោង AutoBooks' : 'AutoBooks plans'}</h2>
                     </div>
-                    <span className="text-xs text-outline">{km ? 'តម្លៃជាដុល្លារ · ប្រចាំឆ្នាំ = បង់ ១០ ខែ' : 'Prices in US dollars · yearly = pay 10 months'}</span>
+                    <span className="text-xs text-outline">{km ? `តម្លៃជាដុល្លារ និងរៀល (១ ដុល្លារ = ${khrRate.toLocaleString('en-US')} ៛) · ប្រចាំឆ្នាំ = បង់ ១០ ខែ` : `Prices in US dollars and riel ($1 = ${khrRate.toLocaleString('en-US')} ៛) · yearly = pay 10 months`}</span>
                   </div>
                   <div className="pt-3">
-                    <PlanCards plans={plans} cycle={cycle} km={km} currentCode={sub.status === 'TRIALING' ? null : sub.plan.code} renderAction={planAction} />
+                    <PlanCards
+                      plans={plans}
+                      cycle={cycle}
+                      km={km}
+                      khrPerUsd={khrRate}
+                      launch={sub.status === 'TRIALING' || sub.plan.code === 'free' || sub.plan.code === 'free_trial' ? plansQ.data?.launch : null}
+                      currentCode={sub.status === 'TRIALING' ? null : sub.plan.code}
+                      renderAction={planAction}
+                    />
                   </div>
                   {sub.plan.code !== 'free' && !plans.some((p) => p.code === sub.plan.code) && sub.status !== 'TRIALING' && (
                     <p className="mt-3 rounded-2xl bg-surface-container-low px-4 py-2.5 text-xs text-on-surface-variant">
@@ -538,7 +547,7 @@ export default function BillingPage() {
                     <h2 className="text-base font-bold text-on-surface">{km ? 'បន្ថែម' : 'Add-ons'}</h2>
                     <span className="text-xs text-outline">{km ? 'អ្នកប្រើបន្ថែមអាចបន្ថែមពេលបង់ · ផ្សេងទៀតសូមទាក់ទងយើង' : 'Extra users can be added at checkout · ask us for the others'}</span>
                   </div>
-                  <AddonsGrid addons={plansQ.data?.addons ?? []} km={km} />
+                  <AddonsGrid addons={plansQ.data?.addons ?? []} km={km} khrPerUsd={khrRate} />
                 </section>
 
                 <section>
@@ -728,7 +737,7 @@ export default function BillingPage() {
             {/* ═══════════════ TAB 2: PLAN COMPARISON MATRIX ═══════════════ */}
             {tab === 'compare' && (
               <div className="space-y-4">
-                <PlanCompareTable plans={plans} km={km} cycle={cycle} />
+                <PlanCompareTable plans={plans} km={km} cycle={cycle} khrPerUsd={khrRate} />
                 <PlanRules km={km} trialDays={plansQ.data?.trialDays ?? 14} />
               </div>
             )}

@@ -29,6 +29,19 @@ export interface PlanAddon {
   unitKm?: string;
   oneTimeFromCents?: number;
   tiersCents?: number[];
+  note?: string;
+  noteKm?: string;
+}
+
+/** Launch offer from GET /public/plans (business plan "Launch phase"). */
+export interface LaunchInfo {
+  active: boolean;
+  freeProducts?: number;
+  trialDays?: number;
+  starterFirstYearCents?: number;
+  starterSlots?: number;
+  starterSlotsLeft?: number;
+  setupFreeShops?: number;
 }
 
 export type Cycle = 'MONTHLY' | 'ANNUAL';
@@ -37,6 +50,11 @@ const num = (e: Record<string, unknown>, k: string, fallback = -1) => (typeof e[
 const flag = (e: Record<string, unknown>, k: string, fallback = true) => (typeof e[k] === 'boolean' ? (e[k] as boolean) : fallback);
 const hasModule = (p: PublicPlan, code: string) => (p.includedModules ?? []).some((m) => m.code === code);
 const fmtN = (n: number) => n.toLocaleString('en-US');
+
+/** US-dollar cents shown in riel at the plan rate (the same rate KHQR uses when paying in riel). */
+export function khrText(usdCents: number, khrPerUsd: number) {
+  return `${Math.round((usdCents * khrPerUsd) / 100).toLocaleString('en-US')} ៛`;
+}
 
 export function limitText(v: number, km: boolean) {
   if (v < 0) return km ? 'មិនកំណត់' : 'Unlimited';
@@ -77,7 +95,8 @@ export const PLAN_ROWS: { group: { en: string; km: string }; rows: Row[] }[] = [
     group: { en: 'Selling', km: 'ការលក់' },
     rows: [
       { en: 'POS, receipts and stock', km: 'POS វិក្កយបត្រ និងស្តុក', value: () => true },
-      { en: 'Offline POS, customer screen, split pay', km: 'POS គ្មានអ៊ីនធឺណិត អេក្រង់អតិថិជន បង់ច្រើនវិធី', value: (p) => flag(p.entitlements, 'posAdvanced') },
+      { en: 'Selling with no internet', km: 'លក់ពេលគ្មានអ៊ីនធឺណិត', value: (p) => flag(p.entitlements, 'offlinePos', flag(p.entitlements, 'posAdvanced')) },
+      { en: 'Customer screen, split pay', km: 'អេក្រង់អតិថិជន បង់ច្រើនវិធី', value: (p) => flag(p.entitlements, 'posAdvanced') },
       { en: 'Table ordering (QR)', km: 'កុម្ម៉ង់តាមតុ (QR)', value: (p) => flag(p.entitlements, 'tableOrdering') },
       { en: 'Stock transfers', km: 'ផ្ទេរស្តុក', value: (p) => flag(p.entitlements, 'stockTransfers') },
       {
@@ -142,7 +161,9 @@ function highlights(p: PublicPlan, km: boolean): string[] {
       ? km ? 'ទំនិញ និងការលក់មិនកំណត់' : 'Unlimited products and sales'
       : km ? `ទំនិញ ${limitText(products, km)} · លក់ ${limitText(sales, km)}/ខែ` : `${limitText(products, km)} products · ${limitText(sales, km)} sales a month`,
   );
-  if (flag(e, 'posAdvanced')) out.push(km ? 'POS គ្មានអ៊ីនធឺណិត អេក្រង់អតិថិជន' : 'Offline POS and customer screen');
+  const offline = flag(e, 'offlinePos', flag(e, 'posAdvanced'));
+  if (offline && flag(e, 'posAdvanced')) out.push(km ? 'POS គ្មានអ៊ីនធឺណិត អេក្រង់អតិថិជន' : 'Offline POS and customer screen');
+  else if (offline) out.push(km ? 'លក់បានពេលគ្មានអ៊ីនធឺណិត' : 'Sell with no internet');
   if (flag(e, 'tableOrdering') && p.code === 'ab_starter') out.push(km ? 'កុម្ម៉ង់តាមតុ QR' : 'Table ordering (QR)');
   if (hasModule(p, 'accounting_finance')) out.push(km ? 'គណនេយ្យ ពន្ធ GDT បិទបញ្ជីចុងខែ' : 'Accounting, GDT tax, month-end close');
   const payroll = num(e, 'maxPayrollEmployees');
@@ -163,11 +184,15 @@ export function PlanCards({
   km,
   currentCode,
   renderAction,
+  khrPerUsd = 4100,
+  launch,
 }: {
   plans: PublicPlan[];
   cycle: Cycle;
   km: boolean;
   currentCode?: string | null;
+  khrPerUsd?: number;
+  launch?: LaunchInfo | null;
   renderAction: (p: PublicPlan, isCurrent: boolean) => React.ReactNode;
 }) {
   return (
@@ -213,16 +238,39 @@ export function PlanCards({
                   <span className="text-xs text-outline">/{km ? 'ខែ' : 'mo'}</span>
                 </div>
               )}
+              {p.monthlyPriceCents > 0 && (
+                <div className="mt-0.5 font-code-mono text-[12px] font-bold text-on-surface-variant">
+                  ≈ {khrText(!p.isCustomPrice && cycle === 'ANNUAL' ? p.annualPriceCents / 12 : p.monthlyPriceCents, khrPerUsd)} /{km ? 'ខែ' : 'mo'}
+                </div>
+              )}
               <div className="mt-0.5 h-4 text-[11px] font-semibold text-emerald-700">
                 {p.isCustomPrice
                   ? km ? 'តម្លៃតាមកិច្ចព្រមព្រៀង' : 'Price by agreement'
                   : p.monthlyPriceCents === 0
                     ? km ? 'ឥតគិតថ្លៃជានិច្ច' : 'Free for ever'
                     : price.yearly !== null
-                      ? km ? `$${price.yearly} ក្នុងមួយឆ្នាំ (បង់ ១០ ខែ)` : `$${price.yearly} a year (pay 10 months)`
+                      ? km ? `$${price.yearly} (${khrText(p.annualPriceCents, khrPerUsd)}) ក្នុងមួយឆ្នាំ` : `$${price.yearly} (${khrText(p.annualPriceCents, khrPerUsd)}) a year`
                       : km ? `ឬ $${Math.round(p.annualPriceCents / 100)} ក្នុងមួយឆ្នាំ` : `or $${Math.round(p.annualPriceCents / 100)} a year`}
               </div>
             </div>
+            {launch?.active && p.code === 'ab_starter' && (launch.starterSlotsLeft ?? 0) > 0 && launch.starterFirstYearCents ? (
+              <div className="rounded-2xl bg-amber-50 px-3 py-2 text-[11px] leading-snug text-amber-950 ring-1 ring-amber-300">
+                <div className="font-bold">
+                  {km ? 'ការផ្តល់ជូនពេលបើកដំណើរការ' : 'Launch offer'}: ${launch.starterFirstYearCents / 100} {km ? 'សម្រាប់ឆ្នាំដំបូង' : 'for the first year'}
+                </div>
+                <div className="text-amber-900/90">
+                  ≈ {khrText(launch.starterFirstYearCents, khrPerUsd)} ·{' '}
+                  {km
+                    ? `បង់ប្រចាំឆ្នាំ · នៅសល់ ${launch.starterSlotsLeft} កន្លែង ក្នុងចំណោម ${launch.starterSlots}`
+                    : `pay yearly · ${launch.starterSlotsLeft} of ${launch.starterSlots} places left`}
+                </div>
+              </div>
+            ) : null}
+            {launch?.active && p.code === 'free' && (
+              <div className="rounded-2xl bg-emerald-50 px-3 py-2 text-[11px] font-semibold leading-snug text-emerald-900 ring-1 ring-emerald-200">
+                {km ? 'ការផ្តល់ជូនពេលបើកដំណើរការ: លក់មិនកំណត់ ទំនិញ ១,០០០ និងលក់ពេលគ្មានអ៊ីនធឺណិត' : 'Launch offer: unlimited sales, 1,000 products and selling with no internet'}
+              </div>
+            )}
             <ul className="flex-1 space-y-1.5 border-t border-outline-variant/15 pt-3 text-xs text-on-surface-variant">
               {highlights(p, km).map((h) => (
                 <li key={h} className="flex items-start gap-1.5">
@@ -239,7 +287,7 @@ export function PlanCards({
   );
 }
 
-export function PlanCompareTable({ plans, km, cycle }: { plans: PublicPlan[]; km: boolean; cycle: Cycle }) {
+export function PlanCompareTable({ plans, km, cycle, khrPerUsd = 4100 }: { plans: PublicPlan[]; km: boolean; cycle: Cycle; khrPerUsd?: number }) {
   return (
     <div className="overflow-x-auto rounded-3xl bg-surface-container-lowest shadow-sm ring-1 ring-outline-variant/15">
       <table className="w-full min-w-[760px] text-left text-xs">
@@ -254,6 +302,11 @@ export function PlanCompareTable({ plans, km, cycle }: { plans: PublicPlan[]; km
                   <div className="font-code-mono text-[11px] text-primary">
                     {price.main === null ? `${km ? 'ចាប់ពី' : 'from'} $${price.from}` : `$${price.main}/${km ? 'ខែ' : 'mo'}`}
                   </div>
+                  {p.monthlyPriceCents > 0 && (
+                    <div className="font-code-mono text-[10px] font-semibold text-outline">
+                      ≈ {khrText(p.isCustomPrice || cycle !== 'ANNUAL' ? p.monthlyPriceCents : p.annualPriceCents / 12, khrPerUsd)}
+                    </div>
+                  )}
                 </th>
               );
             })}
@@ -302,16 +355,22 @@ function FragmentRows({ label, span, children }: { label: string; span: number; 
   );
 }
 
-export function AddonsGrid({ addons, km }: { addons: PlanAddon[]; km: boolean }) {
+export function AddonsGrid({ addons, km, khrPerUsd = 4100 }: { addons: PlanAddon[]; km: boolean; khrPerUsd?: number }) {
   return (
     <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
       {addons.map((a) => (
         <div key={a.code} className="flex items-center justify-between gap-2 rounded-2xl bg-surface-container-lowest px-4 py-3 text-xs shadow-sm ring-1 ring-outline-variant/15">
-          <span className="font-semibold text-on-surface">{km ? a.nameKm : a.name}</span>
-          <span className="shrink-0 font-code-mono font-bold text-primary">
+          <span className="font-semibold text-on-surface">
+            {km ? a.nameKm : a.name}
+            {(km ? a.noteKm : a.note) && <span className="block text-[10px] font-semibold text-emerald-700">{km ? a.noteKm : a.note}</span>}
+          </span>
+          <span className="shrink-0 text-right font-code-mono font-bold text-primary">
             {a.tiersCents
               ? a.tiersCents.map((c) => `$${c / 100}`).join(' / ')
               : `$${(a.monthlyPriceCents ?? 0) / 100}/${km ? 'ខែ' : 'mo'}`}
+            <span className="block text-[10px] font-semibold text-outline">
+              ≈ {a.tiersCents ? `${khrText(a.tiersCents[0], khrPerUsd)}+` : khrText(a.monthlyPriceCents ?? 0, khrPerUsd)}
+            </span>
           </span>
         </div>
       ))}
@@ -327,14 +386,16 @@ export function PlanRules({ km, trialDays }: { km: boolean; trialDays: number })
         'ដំឡើងគម្រោង ប្រើបានភ្លាម។ បន្ថយ ឬបោះបង់ មានប្រសិទ្ធភាពនៅចុងរយៈពេលដែលបានបង់។',
         'បើមិនទាន់បង់ អ្នកនៅប្រើបានធម្មតា ៧ ថ្ងៃ។ បន្ទាប់មកក្រុមហ៊ុនប្តូរទៅគម្រោងឥតគិតថ្លៃ ហើយនៅលក់បាន។',
         'ទិន្នន័យពីមុខងារបង់ប្រាក់ នៅអាចមើល និងនាំចេញបាន។ គ្មានទិន្នន័យណាត្រូវលុបទេ។',
-        'បង់ប្រចាំឆ្នាំ = បង់តែ ១០ ខែ។ បង់ដោយ KHQR (Bakong)។',
+        'បង់ប្រចាំឆ្នាំ = បង់តែ ១០ ខែ។ បង់ដោយ KHQR (Bakong) ជាដុល្លារ ឬជារៀល។',
+        'តម្លៃរួមបញ្ចូលអាករលើតម្លៃបន្ថែម (VAT) ១០% រួចហើយ — អ្នកបង់តាមតម្លៃដែលបង្ហាញ។',
       ]
     : [
         `${trialDays}-day trial with every Business feature — no card needed. One trial per business.`,
         'Upgrades work at once. A downgrade or cancel takes effect at the end of the paid period.',
         'If a payment is late you keep normal use for 7 days. After that the company moves to Free and keeps selling.',
         'Records from paid features stay readable and exportable. Nothing is deleted.',
-        'Yearly = pay for 10 months. Pay with KHQR (Bakong).',
+        'Yearly = pay for 10 months. Pay with KHQR (Bakong) in US dollars or riel.',
+        'Prices include 10% VAT — you pay the price shown.',
       ];
   return (
     <ul className="grid grid-cols-1 gap-2 text-xs text-on-surface-variant md:grid-cols-2">

@@ -90,7 +90,7 @@ interface AuthState {
   status: 'unknown' | 'authenticated' | 'anonymous';
   bootstrap: () => Promise<void>;
   login: (email: string, password: string) => Promise<User>;
-  register: (name: string, email: string, password: string, opts?: { skipDefaultCompany?: boolean }) => Promise<User>;
+  register: (name: string, email: string, password: string, opts?: { skipDefaultCompany?: boolean; privacyAccepted?: boolean }) => Promise<User>;
   logout: () => Promise<void>;
   clear: () => void;
 }
@@ -118,7 +118,7 @@ export const useAuth = create<AuthState>((set) => ({
   },
   register: async (name, email, password, opts) => {
     const r = await api<{ user: User; csrfToken: string; lastCompanyId?: string | null }>('/auth/register', {
-      body: { name, email, password, ...(opts?.skipDefaultCompany ? { skipDefaultCompany: true } : {}) },
+      body: { name, email, password, ...(opts?.skipDefaultCompany ? { skipDefaultCompany: true } : {}), ...(opts?.privacyAccepted ? { privacyAccepted: true } : {}) },
     });
     setCsrfToken(r.csrfToken);
     set({ user: r.user, status: 'authenticated' });
